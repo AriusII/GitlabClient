@@ -1,12 +1,4 @@
 using System.Diagnostics;
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-
-using GitLab.Client.Configuration;
-using GitLab.Client.Tests.TestSupport;
-
-using Microsoft.Extensions.DependencyInjection;
 
 namespace GitLab.Client.Tests.Infrastructure;
 

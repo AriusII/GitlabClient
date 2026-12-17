@@ -13,13 +13,13 @@ Only one package is required for public APIs, contracts, routing, and transport.
 
 ## Requirements
 
-| Item | Value |
-| :--- | :--- |
-| Runtime | .NET 11 (`net11.0`) |
-| Language | C# 15 |
-| GitLab REST baseline | 19.6 |
-| GitLab compatibility floor | 19.0 |
-| APIs | REST v4 and GraphQL |
+| Item                       | Value               |
+|:---------------------------|:--------------------|
+| Runtime                    | .NET 11 (`net11.0`) |
+| Language                   | C# 15               |
+| GitLab REST baseline       | 19.6                |
+| GitLab compatibility floor | 19.0                |
+| APIs                       | REST v4 and GraphQL |
 
 Supported authentication modes include personal access tokens, OAuth bearer
 tokens, and GitLab job tokens.

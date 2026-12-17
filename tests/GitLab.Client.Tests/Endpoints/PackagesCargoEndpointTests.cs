@@ -1,12 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class PackagesCargoEndpointTests
@@ -180,9 +171,7 @@ public sealed class PackagesCargoEndpointTests
         using MemoryStream crate = new(CrateBytes);
         GitLabFileUpload upload = new()
         {
-            Content = crate,
-            FileName = "my-crate.crate",
-            ContentType = "application/gzip"
+            Content = crate, FileName = "my-crate.crate", ContentType = "application/gzip"
         };
 
         await repository.PublishCrateAsync(ProjectId.FromPath("group/sub/crates"), upload,

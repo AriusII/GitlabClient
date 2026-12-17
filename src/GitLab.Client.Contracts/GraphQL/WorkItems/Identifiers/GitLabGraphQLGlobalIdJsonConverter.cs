@@ -1,6 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Identifiers;
 
 /// <summary>Serializes <see cref="GitLabGraphQLGlobalId" /> as GitLab's scalar GraphQL ID string.</summary>

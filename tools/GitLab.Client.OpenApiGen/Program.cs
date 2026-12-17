@@ -1,10 +1,3 @@
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.Json;
-using System.Net.Http;
-
-using YamlDotNet.RepresentationModel;
-
 namespace GitLab.Client.OpenApiGen;
 
 /// <summary>
@@ -87,7 +80,8 @@ internal static class Program
             "GraphQL no-deprecated introspection");
         VerifyBytes(fullGraphQl, provenance.GraphQl.Full.Sha256, provenance.GraphQl.Full.SizeBytes,
             "GraphQL full introspection");
-        VerifyBytes(noDeprecatedGraphQl, provenance.GraphQl.NoDeprecated.Sha256, provenance.GraphQl.NoDeprecated.SizeBytes,
+        VerifyBytes(noDeprecatedGraphQl, provenance.GraphQl.NoDeprecated.Sha256,
+            provenance.GraphQl.NoDeprecated.SizeBytes,
             "GraphQL no-deprecated introspection");
 
         GraphQlSchemaSummary fullSummary = ParseGraphQlSchemaSummary(fullGraphQl, "full GraphQL introspection");
@@ -103,7 +97,8 @@ internal static class Program
     private static Manifest BuildManifest(string openApiPath, string ledgerPath, string clientSourceRoot)
     {
         OpenApiCatalog catalog = ParseOpenApiCatalog(openApiPath);
-        CoverageLedger ledger = LoadCoverageLedger(ledgerPath, catalog.SpecVersion, clientSourceRoot, catalog.Operations);
+        CoverageLedger ledger =
+            LoadCoverageLedger(ledgerPath, catalog.SpecVersion, clientSourceRoot, catalog.Operations);
         Dictionary<string, CoverageEntry> coverageByOperation = ledger.Entries.ToDictionary(
             static entry => entry.OperationId,
             StringComparer.Ordinal);
@@ -259,7 +254,8 @@ internal static class Program
 
             if (!recordedOperationIds.Add(entry.OperationId))
             {
-                throw new JsonException($"OpenAPI coverage ledger contains duplicate operationId '{entry.OperationId}'.");
+                throw new JsonException(
+                    $"OpenAPI coverage ledger contains duplicate operationId '{entry.OperationId}'.");
             }
 
             if (entry.State == CoverageState.Mapped)
@@ -418,7 +414,8 @@ internal static class Program
                     $"{entryPath} client method '{entry.ClientInterface}.{method.ClientMethod}' is not declared in '{interfacePath}'.");
             }
 
-            string endpointMethodBody = ExtractMethodBody(endpointSource, method.EndpointMethod, endpointPath, entryPath);
+            string endpointMethodBody =
+                ExtractMethodBody(endpointSource, method.EndpointMethod, endpointPath, entryPath);
             string normalizedMethodBody = RemoveWhitespace(endpointMethodBody);
             if (!normalizedMethodBody.Contains("connection." + entry.TransportCall + "(", StringComparison.Ordinal))
             {
@@ -447,14 +444,16 @@ internal static class Program
         int schemaVersion = RequiredInt32(root, "schemaVersion", provenancePath);
         if (schemaVersion != 1)
         {
-            throw new JsonException($"Contract provenance '{provenancePath}' has schema version {schemaVersion}; expected 1.");
+            throw new JsonException(
+                $"Contract provenance '{provenancePath}' has schema version {schemaVersion}; expected 1.");
         }
 
         string gitLabTag = RequiredString(root, "gitLabTag", provenancePath);
         string gitLabCommit = RequiredString(root, "gitLabCommit", provenancePath);
 
         JsonElement restElement = RequiredObject(root, "rest", provenancePath);
-        EnsureOnlyProperties(restElement, provenancePath + " rest", "specVersion", "sourceUrl", "relativePath", "sha256",
+        EnsureOnlyProperties(restElement, provenancePath + " rest", "specVersion", "sourceUrl", "relativePath",
+            "sha256",
             "sizeBytes", "operationCount", "uniqueOperationIdCount", "uniqueRouteCount");
         RestProvenance rest = new(
             RequiredString(restElement, "specVersion", provenancePath),
@@ -468,7 +467,8 @@ internal static class Program
 
         JsonElement graphQlElement = RequiredObject(root, "graphql", provenancePath);
         EnsureOnlyProperties(graphQlElement, provenancePath + " graphql", "full", "noDeprecated");
-        GraphQlSourceProvenance full = ReadGraphQlSourceProvenance(RequiredObject(graphQlElement, "full", provenancePath),
+        GraphQlSourceProvenance full = ReadGraphQlSourceProvenance(
+            RequiredObject(graphQlElement, "full", provenancePath),
             provenancePath + " graphql.full");
         GraphQlSourceProvenance noDeprecated =
             ReadGraphQlSourceProvenance(RequiredObject(graphQlElement, "noDeprecated", provenancePath),
@@ -500,10 +500,12 @@ internal static class Program
 
         GraphQlInventoryEntry full = ReadGraphQlInventoryEntry(RequiredObject(root, "full", inventoryPath),
             inventoryPath + " full");
-        GraphQlInventoryEntry noDeprecated = ReadGraphQlInventoryEntry(RequiredObject(root, "noDeprecated", inventoryPath),
+        GraphQlInventoryEntry noDeprecated = ReadGraphQlInventoryEntry(
+            RequiredObject(root, "noDeprecated", inventoryPath),
             inventoryPath + " noDeprecated");
         JsonElement compatibilityElement = RequiredObject(root, "compatibility", inventoryPath);
-        EnsureOnlyProperties(compatibilityElement, inventoryPath + " compatibility", "noDeprecatedTypesMissingFromFull");
+        EnsureOnlyProperties(compatibilityElement, inventoryPath + " compatibility",
+            "noDeprecatedTypesMissingFromFull");
 
         return new GraphQlSemanticInventory(
             RequiredInt32(root, "schemaVersion", inventoryPath),
@@ -516,7 +518,8 @@ internal static class Program
 
     private static GraphQlInventoryEntry ReadGraphQlInventoryEntry(JsonElement element, string path)
     {
-        EnsureOnlyProperties(element, path, "typeCount", "directiveCount", "queryType", "mutationType", "subscriptionType");
+        EnsureOnlyProperties(element, path, "typeCount", "directiveCount", "queryType", "mutationType",
+            "subscriptionType");
         return new GraphQlInventoryEntry(
             RequiredInt32(element, "typeCount", path),
             RequiredInt32(element, "directiveCount", path),
@@ -543,7 +546,8 @@ internal static class Program
         }
         catch (Exception exception)
         {
-            throw new IOException($"Failed to download {sourceLabel} from '{sourceUrl}': {exception.Message}", exception);
+            throw new IOException($"Failed to download {sourceLabel} from '{sourceUrl}': {exception.Message}",
+                exception);
         }
     }
 
@@ -615,7 +619,8 @@ internal static class Program
         }
     }
 
-    private static void VerifyGraphQlInventoryEntry(GraphQlInventoryEntry expected, GraphQlSchemaSummary actual, string label)
+    private static void VerifyGraphQlInventoryEntry(GraphQlInventoryEntry expected, GraphQlSchemaSummary actual,
+        string label)
     {
         if (expected.TypeCount != actual.TypeCount)
         {
@@ -746,7 +751,8 @@ internal static class Program
                 writer.WriteBoolean("hasResponseBody", operation.HasResponseBody);
                 WriteSchemaReferences(writer, "requestSchemaRefs", operation.RequestSchemaRefs);
                 WriteSchemaReferences(writer, "responseSchemaRefs", operation.ResponseSchemaRefs);
-                WriteCoverage(writer, operation.Coverage ?? throw new InvalidOperationException("Coverage was not resolved."));
+                WriteCoverage(writer,
+                    operation.Coverage ?? throw new InvalidOperationException("Coverage was not resolved."));
                 writer.WriteEndObject();
             }
 
@@ -798,7 +804,8 @@ internal static class Program
         writer.WriteEndObject();
     }
 
-    private static void WriteSchemaReferences(Utf8JsonWriter writer, string propertyName, IReadOnlyList<string> references)
+    private static void WriteSchemaReferences(Utf8JsonWriter writer, string propertyName,
+        IReadOnlyList<string> references)
     {
         writer.WritePropertyName(propertyName);
         writer.WriteStartArray();
@@ -1115,12 +1122,14 @@ internal static class Program
 
     private static bool ContainsDeprecatedLanguage(YamlMappingNode methodMapping)
     {
-        return ContainsWord(methodMapping, "summary", "deprecated") || ContainsWord(methodMapping, "description", "deprecated");
+        return ContainsWord(methodMapping, "summary", "deprecated") ||
+               ContainsWord(methodMapping, "description", "deprecated");
     }
 
     private static bool ContainsWord(YamlMappingNode mapping, string key, string value)
     {
-        if (!mapping.Children.TryGetValue(new YamlScalarNode(key), out YamlNode? node) || node is not YamlScalarNode scalar ||
+        if (!mapping.Children.TryGetValue(new YamlScalarNode(key), out YamlNode? node) ||
+            node is not YamlScalarNode scalar ||
             scalar.Value is null)
         {
             return false;
@@ -1270,7 +1279,8 @@ internal static class Program
 
     private static YamlMappingNode RequiredMapping(YamlMappingNode parent, string key, string sourcePath)
     {
-        if (!parent.Children.TryGetValue(new YamlScalarNode(key), out YamlNode? value) || value is not YamlMappingNode mapping)
+        if (!parent.Children.TryGetValue(new YamlScalarNode(key), out YamlNode? value) ||
+            value is not YamlMappingNode mapping)
         {
             throw new JsonException($"OpenAPI document '{sourcePath}' does not have object '{key}'.");
         }
@@ -1300,7 +1310,8 @@ internal static class Program
 
         foreach (JsonElement item in list.EnumerateArray())
         {
-            if (!item.TryGetProperty("name", out JsonElement nameElement) || nameElement.ValueKind != JsonValueKind.String)
+            if (!item.TryGetProperty("name", out JsonElement nameElement) ||
+                nameElement.ValueKind != JsonValueKind.String)
             {
                 continue;
             }
@@ -1358,7 +1369,8 @@ internal static class Program
 
     private static JsonElement RequiredObject(JsonElement element, string propertyName, string sourcePath)
     {
-        if (!element.TryGetProperty(propertyName, out JsonElement property) || property.ValueKind != JsonValueKind.Object)
+        if (!element.TryGetProperty(propertyName, out JsonElement property) ||
+            property.ValueKind != JsonValueKind.Object)
         {
             throw new JsonException($"'{sourcePath}' does not have object '{propertyName}'.");
         }

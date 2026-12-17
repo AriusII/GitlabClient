@@ -12,24 +12,3 @@ namespace GitLab.Client.Tests.GraphQL.Client;
 [JsonSerializable(typeof(GraphQLClientMultipartTestVariables))]
 [JsonSerializable(typeof(GitLabGraphQLResponse<GraphQLClientTestData>))]
 internal sealed partial class GraphQLClientTestJsonContext : JsonSerializerContext;
-
-internal sealed record GraphQLClientTestVariables
-{
-    public required string FullPath { get; init; }
-}
-
-internal sealed record GraphQLClientMultipartTestVariables
-{
-    public required string FullPath { get; init; }
-    public required string File { get; init; }
-}
-
-internal sealed record GraphQLClientTestData
-{
-    public GraphQLClientTestProject? Project { get; init; }
-}
-
-internal sealed record GraphQLClientTestProject
-{
-    public required string Name { get; init; }
-}

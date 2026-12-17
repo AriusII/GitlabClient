@@ -60,5 +60,4 @@ public interface IPackagesPyPiClient
     /// <summary>Gets the PEP 503 Simple-index page listing every version of one package in the project.</summary>
     Task<GitLabFileResponse> GetSimplePackageForProjectAsync(ProjectId projectId, string packageName,
         CancellationToken cancellationToken = default);
-
 }

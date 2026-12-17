@@ -1,9 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-
 namespace GitLab.Client.Tests.Contracts.Groups;
 
 /// <summary>
@@ -124,9 +118,3 @@ public sealed class UpdateGroupRequestSerializationTests
                 UpdateGroupRequestTestJsonContext.Default.UpdateGroupRequest));
     }
 }
-
-[JsonSourceGenerationOptions(
-    PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
-    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(UpdateGroupRequest))]
-internal sealed partial class UpdateGroupRequestTestJsonContext : JsonSerializerContext;

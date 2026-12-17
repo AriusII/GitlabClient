@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>How an external agent session reached GitLab (<c>sync_type</c>).</summary>

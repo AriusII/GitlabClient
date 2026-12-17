@@ -1,9 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
 
 /// <summary>

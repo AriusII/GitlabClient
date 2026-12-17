@@ -1,15 +1,3 @@
-using System.Globalization;
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Tests.TestSupport;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Tests.Infrastructure;
 
 public sealed class GitLabApiExceptionMappingTests

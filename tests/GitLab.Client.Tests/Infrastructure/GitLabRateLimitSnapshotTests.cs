@@ -1,5 +1,3 @@
-using System.Globalization;
-
 using GitLab.Client.Infrastructure.RateLimiting;
 
 namespace GitLab.Client.Tests.Infrastructure;

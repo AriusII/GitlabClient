@@ -3,7 +3,7 @@
   <PropertyGroup>
     <AssemblyName>GitLab.Client.Contracts</AssemblyName>
     <RootNamespace>GitLab.Client</RootNamespace>
-    
+
     <NoWarn>CS1574;$(NoWarn)</NoWarn>
   </PropertyGroup>
 

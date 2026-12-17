@@ -1,7 +1,3 @@
-using System.Text;
-
-using GitLab.Client.Models.Requests;
-
 namespace GitLab.Client.Models;
 
 /// <summary>

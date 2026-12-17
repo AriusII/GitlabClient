@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 using GitLab.Client.GraphQL.Protocol;
 using GitLab.Client.GraphQL.WorkItems.Connections;
 using GitLab.Client.GraphQL.WorkItems.Models;

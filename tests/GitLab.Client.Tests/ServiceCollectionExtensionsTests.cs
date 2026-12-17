@@ -1,11 +1,5 @@
-using System.Net;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Configuration;
-using GitLab.Client.Infrastructure.Http;
 using GitLab.Client.Infrastructure.RateLimiting;
 
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 
 namespace GitLab.Client.Tests;
@@ -256,14 +250,5 @@ public sealed class ServiceCollectionExtensionsTests
         }
 
         return handler;
-    }
-}
-
-file static class ServiceCollectionExtensionsTestHelpers
-{
-    public static void AddGitLabClientWithNullServices(string accessToken)
-    {
-        IServiceCollection services = null!;
-        services.AddGitLabClient(accessToken);
     }
 }

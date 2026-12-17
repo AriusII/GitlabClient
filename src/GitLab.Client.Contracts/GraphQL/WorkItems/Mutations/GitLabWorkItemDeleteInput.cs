@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-
 namespace GitLab.Client.GraphQL.WorkItems.Mutations;
 
 /// <summary>The input for the GitLab GraphQL <c>workItemDelete</c> mutation.</summary>

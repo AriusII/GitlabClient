@@ -1,7 +1,4 @@
-﻿using System.Text.Json;
-using System.Text.Json.Serialization;
-
-namespace GitLab.Client.Models;
+﻿namespace GitLab.Client.Models;
 
 internal sealed class GitLabContainerRegistryProtectionAccessLevelOrUnsetConverter
     : JsonConverter<GitLabContainerRegistryProtectionAccessLevelOrUnset>

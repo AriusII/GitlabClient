@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.GraphQL.WorkItems.Mutations;
 
 /// <summary>The payload returned by the GitLab GraphQL <c>workItemUpdate</c> mutation.</summary>

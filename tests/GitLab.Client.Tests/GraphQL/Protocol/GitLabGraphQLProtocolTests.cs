@@ -1,5 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
 using GitLab.Client.GraphQL.Protocol;
@@ -196,23 +194,3 @@ public sealed class GitLabGraphQLProtocolTests
              ?? throw new InvalidOperationException("The test response envelope must have generated JSON metadata."));
     }
 }
-
-internal sealed record GraphQLProtocolVariables
-{
-    public required string NamespaceFullPath { get; init; }
-
-    public required string WorkItemIid { get; init; }
-}
-
-internal sealed record GraphQLProtocolResponseData
-{
-    public required string Title { get; init; }
-}
-
-[JsonSourceGenerationOptions(
-    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    RespectNullableAnnotations = true)]
-[JsonSerializable(typeof(GraphQLProtocolVariables))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GraphQLProtocolResponseData>))]
-internal sealed partial class GraphQLProtocolTestJsonContext : JsonSerializerContext;

@@ -155,5 +155,4 @@ internal sealed class OrganizationsClient(IGitLabApiConnection connection) : IOr
             throw new ArgumentException("Organizations users sort must be asc or desc.", nameof(options));
         }
     }
-
 }

@@ -1,5 +1,3 @@
-using GitLab.Client.Infrastructure.Http;
-
 namespace GitLab.Client.Tests.Infrastructure;
 
 public sealed class BorrowedStreamContentTests

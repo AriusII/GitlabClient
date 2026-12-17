@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>One registration page within <see cref="GitLabNugetPackagesMetadata" />.</summary>

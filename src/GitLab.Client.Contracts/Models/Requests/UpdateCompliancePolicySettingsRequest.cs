@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Request body for <c>PUT /admin/security/compliance_policy_settings</c>.</summary>

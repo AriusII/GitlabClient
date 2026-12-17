@@ -28,5 +28,4 @@ internal sealed class InternalClient(IGitLabApiConnection connection) : IInterna
             GitLabJsonContext.Default.JsonElement,
             cancellationToken);
     }
-
 }

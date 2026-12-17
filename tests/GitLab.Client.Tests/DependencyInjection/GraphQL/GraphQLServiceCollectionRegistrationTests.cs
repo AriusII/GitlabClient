@@ -1,7 +1,4 @@
-using GitLab.Client.Abstractions;
 using GitLab.Client.Infrastructure.GraphQL;
-
-using Microsoft.Extensions.DependencyInjection;
 
 namespace GitLab.Client.Tests.DependencyInjection.GraphQL;
 

@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using GitLab.Client.Abstractions;
 using GitLab.Client.Domain;
 using GitLab.Client.Infrastructure.Routing;
@@ -5,8 +7,6 @@ using GitLab.Client.Models;
 using GitLab.Client.Models.Requests;
 using GitLab.Client.Models.Responses;
 using GitLab.Client.Query;
-
-using System.Text.Json;
 
 using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
 
@@ -146,7 +146,7 @@ internal sealed class JobsClient(IGitLabApiConnection connection) : IJobsClient
         return new GitLabRuntimeEnvironmentKey
         {
             RuntimeEnvironmentKey = runtimeEnvironmentKey.GetString()
-                                   ?? throw new JsonException("runtime_environment_key was null.")
+                                    ?? throw new JsonException("runtime_environment_key was null.")
         };
     }
 

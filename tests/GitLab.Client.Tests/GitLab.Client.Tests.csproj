@@ -5,7 +5,7 @@
     <RootNamespace>GitLab.Client.Tests</RootNamespace>
     <OutputType>Exe</OutputType>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
-    
+
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>
 
@@ -13,7 +13,7 @@
     <PackageReference Include="xunit.v3"/>
 
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp"/>
-    
+
     <PackageReference Include="Microsoft.Extensions.Configuration"/>
   </ItemGroup>
 
@@ -23,12 +23,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\GitLab.Client\GitLab.Client.csproj"/>
-    
+
     <ProjectReference Include="..\..\src\GitLab.Client.Contracts\GitLab.Client.Contracts.csproj"/>
     <ProjectReference Include="..\..\src\GitLab.Client.Routing\GitLab.Client.Routing.csproj"/>
     <ProjectReference Include="..\..\src\GitLab.Client.Http\GitLab.Client.Http.csproj"/>
     <ProjectReference Include="..\..\tools\GitLab.Client.OpenApiGen\GitLab.Client.OpenApiGen.csproj"/>
-    
+
     <ProjectReference Include="..\..\generators\GitLab.Client.SourceGenerators\GitLab.Client.SourceGenerators.csproj"/>
   </ItemGroup>
 

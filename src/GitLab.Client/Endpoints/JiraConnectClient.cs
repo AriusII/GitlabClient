@@ -90,5 +90,4 @@ internal sealed class JiraConnectClient(IGitLabApiConnection connection) : IJira
             GitLabJsonContext.Default.GitLabJiraConnectResult,
             cancellationToken);
     }
-
 }

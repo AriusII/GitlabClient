@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The kind of event posted to a running flow (<c>POST /ai/duo_workflows/workflows/:id/events</c>).</summary>

@@ -127,7 +127,8 @@ internal sealed class DuoClient(IGitLabApiConnection connection) : IDuoClient
             cancellationToken);
     }
 
-    public Task<GitLabOrbitQueryResponse> ExecuteOrbitNamedQueryAsync(string name, OrbitNamedQueryRequest? request = null,
+    public Task<GitLabOrbitQueryResponse> ExecuteOrbitNamedQueryAsync(string name,
+        OrbitNamedQueryRequest? request = null,
         CancellationToken cancellationToken = default)
     {
         Uri route = GitLabRouteBuilder.Create("orbit").Literal("query").Escaped(name).Build();

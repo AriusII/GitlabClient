@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Request body for transferring users to an organization.</summary>

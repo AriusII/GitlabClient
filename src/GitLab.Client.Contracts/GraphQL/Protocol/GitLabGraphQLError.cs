@@ -1,6 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.Protocol;
 
 /// <summary>One top-level GraphQL error reported by GitLab.</summary>

@@ -1,8 +1,3 @@
-using System.Text.Json;
-
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Serialization;
-
 namespace GitLab.Client.Tests.Contracts;
 
 public sealed class GitLabMergeRequestJsonTests

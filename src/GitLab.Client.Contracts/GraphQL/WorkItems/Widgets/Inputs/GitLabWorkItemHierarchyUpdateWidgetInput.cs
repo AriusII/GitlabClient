@@ -1,8 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
 
 /// <summary>Input for the documented <c>hierarchyWidget</c> argument of <c>workItemUpdate</c>.</summary>

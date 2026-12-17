@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.Models.Responses;
-
 namespace GitLab.Client.Models;
 
 /// <summary>

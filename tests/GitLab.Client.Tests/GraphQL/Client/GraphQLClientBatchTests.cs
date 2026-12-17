@@ -1,16 +1,7 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 
-using GitLab.Client.Abstractions;
-using GitLab.Client.Configuration;
-using GitLab.Client.Endpoints;
 using GitLab.Client.GraphQL.Protocol;
 using GitLab.Client.Infrastructure.GraphQL;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
 
 using Microsoft.Extensions.Options;
 
@@ -139,24 +130,4 @@ public sealed class GraphQLClientBatchTests
             }
         }
     }
-}
-
-[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(GraphQLClientBatchTestVariables))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GraphQLClientBatchTestData>[]))]
-internal sealed partial class GraphQLClientBatchTestJsonContext : JsonSerializerContext;
-
-internal sealed record GraphQLClientBatchTestVariables
-{
-    public required string FullPath { get; init; }
-}
-
-internal sealed record GraphQLClientBatchTestData
-{
-    public GraphQLClientBatchTestProject? Project { get; init; }
-}
-
-internal sealed record GraphQLClientBatchTestProject
-{
-    public required string Name { get; init; }
 }

@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace GitLab.Client.Models;
 
 /// <summary>A push mirror configured on a project, as returned by the GitLab Remote Mirrors API.</summary>

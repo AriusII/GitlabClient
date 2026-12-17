@@ -1,6 +1,5 @@
 using System.Net;
 
-using GitLab.Client;
 using GitLab.Client.Abstractions;
 using GitLab.Client.Configuration;
 using GitLab.Client.Infrastructure.GraphQL;
@@ -8,6 +7,7 @@ using GitLab.Client.Infrastructure.Http;
 using GitLab.Client.Infrastructure.RateLimiting;
 
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
@@ -15,7 +15,7 @@ using Microsoft.Extensions.Options;
 // (AddHttpClient, AddDbContext, AddOpenTelemetry) lives here, so it shows up on `services.` with the
 // using a consumer already has. IDE0130 is a :suggestion in .editorconfig, so this does not break the
 // warnings-as-errors build.
-namespace Microsoft.Extensions.DependencyInjection;
+namespace GitLab.Client.DependencyInjection;
 
 /// <summary>Registers the GitLab REST v4 and GraphQL client facade on an <see cref="IServiceCollection" />.</summary>
 public static partial class GitLabClientServiceCollectionExtensions
@@ -74,7 +74,7 @@ public static partial class GitLabClientServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(accessToken);
 
-        return AddGitLabClient(services, options => options.AccessToken = accessToken);
+        return services.AddGitLabClient(options => options.AccessToken = accessToken);
     }
 
     /// <summary>
@@ -98,12 +98,13 @@ public static partial class GitLabClientServiceCollectionExtensions
     ///     registration uses <c>TryAdd</c>, but options and HTTP-client configuration delegates accumulate, so a
     ///     second call would otherwise become a silent last-writer-wins across two different configurations.
     /// </exception>
-    public static IHttpClientBuilder AddGitLabClient(this IServiceCollection services, Uri baseAddress, string accessToken)
+    public static IHttpClientBuilder AddGitLabClient(this IServiceCollection services, Uri baseAddress,
+        string accessToken)
     {
         ArgumentNullException.ThrowIfNull(baseAddress);
         ArgumentNullException.ThrowIfNull(accessToken);
 
-        return AddGitLabClient(services, options =>
+        return services.AddGitLabClient(options =>
         {
             options.BaseAddress = baseAddress;
             options.AccessToken = accessToken;

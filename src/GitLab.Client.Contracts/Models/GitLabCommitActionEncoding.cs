@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>How <see cref="CommitAction.Content" /> is encoded when a commit action carries file content.</summary>

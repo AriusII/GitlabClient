@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The status a client may move an MLflow run to with <c>POST .../mlflow/runs/update</c>.</summary>

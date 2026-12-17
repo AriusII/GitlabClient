@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Queries;
 
 /// <summary>Data returned by a curated namespace/IID work-item query.</summary>

@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-
 namespace GitLab.Client.GraphQL.WorkItems.Queries;
 
 /// <summary>Variables for a curated <c>workItem(id: …)</c> GraphQL query.</summary>

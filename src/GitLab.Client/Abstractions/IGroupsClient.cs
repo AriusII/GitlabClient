@@ -147,7 +147,8 @@ public interface IGroupsClient
         CancellationToken cancellationToken = default);
 
     /// <summary>Updates one group-owned OAuth application (<c>PUT /groups/:id/applications/:application_id</c>).</summary>
-    Task<GitLabApplication> UpdateApplicationAsync(GroupId groupId, long applicationId, UpdateApplicationRequest request,
+    Task<GitLabApplication> UpdateApplicationAsync(GroupId groupId, long applicationId,
+        UpdateApplicationRequest request,
         CancellationToken cancellationToken = default);
 
     /// <summary>Deletes one group-owned OAuth application (<c>DELETE /groups/:id/applications/:application_id</c>).</summary>

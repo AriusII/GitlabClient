@@ -1,11 +1,8 @@
-using System.Globalization;
-
 using GitLab.Client.Composition.WorkItems;
 using GitLab.Client.GraphQL.WorkItems.Connections;
 using GitLab.Client.GraphQL.WorkItems.Identifiers;
 using GitLab.Client.GraphQL.WorkItems.Models;
 using GitLab.Client.GraphQL.WorkItems.Widgets;
-using GitLab.Client.Models;
 
 namespace GitLab.Client.Tests.Contracts.Composition.WorkItems;
 

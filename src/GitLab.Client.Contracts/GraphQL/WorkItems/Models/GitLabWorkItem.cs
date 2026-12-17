@@ -1,8 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Widgets;
-
 namespace GitLab.Client.GraphQL.WorkItems.Models;
 
 /// <summary>The curated, non-widget projection of a GitLab GraphQL work item.</summary>

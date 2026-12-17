@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 using GitLab.Client.GraphQL.Protocol;
 using GitLab.Client.GraphQL.WorkItems.Connections;
 using GitLab.Client.GraphQL.WorkItems.Identifiers;
@@ -76,7 +74,7 @@ public sealed class GitLabWorkItemContractsTests
         ArgumentException blankCursor = Assert.Throws<ArgumentException>(() =>
             new GitLabWorkItemsQueryVariables("group/project", after: " "));
         ArgumentException mixedDirections = Assert.Throws<ArgumentException>(() =>
-            new GitLabWorkItemTypesQueryVariables("group/project", first: 20, last: 20));
+            new GitLabWorkItemTypesQueryVariables("group/project", 20, last: 20));
 
         Assert.Equal("first", zeroPage.ParamName);
         Assert.Equal("first", negativePage.ParamName);

@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Request body for <c>POST /projects/:id/badges</c> and <c>POST /groups/:id/badges</c>.</summary>

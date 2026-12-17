@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The file formats <c>POST /groups/:id/dependency_list_exports</c> can produce.</summary>

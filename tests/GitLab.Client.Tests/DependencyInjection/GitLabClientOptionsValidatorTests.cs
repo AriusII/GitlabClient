@@ -1,5 +1,3 @@
-using GitLab.Client.Configuration;
-
 using Microsoft.Extensions.Options;
 
 namespace GitLab.Client.Tests.DependencyInjection;

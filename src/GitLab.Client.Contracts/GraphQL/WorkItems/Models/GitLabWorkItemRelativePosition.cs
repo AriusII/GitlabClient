@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Models;
 
 /// <summary>The documented relative position used by a hierarchy-widget update.</summary>

@@ -1,13 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class PackagesPyPiEndpointTests
@@ -204,5 +194,4 @@ public sealed class PackagesPyPiEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/projects/7/packages/pypi/simple/my.pypi.package",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
     }
-
 }

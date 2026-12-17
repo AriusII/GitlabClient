@@ -1,16 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class OrganizationsEndpointTests
@@ -207,7 +194,11 @@ public sealed class OrganizationsEndpointTests
         await foreach (GitLabOrganizationUser user in repository.ListUsersAsync(1,
                            new OrganizationUserListOptions
                            {
-                               Pagination = "keyset", OrderBy = "id", Sort = "desc", Cursor = "abc", PerPage = 30
+                               Pagination = "keyset",
+                               OrderBy = "id",
+                               Sort = "desc",
+                               Cursor = "abc",
+                               PerPage = 30
                            },
                            TestContext.Current.CancellationToken))
         {

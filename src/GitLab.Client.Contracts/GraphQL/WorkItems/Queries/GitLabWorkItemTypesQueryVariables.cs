@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Queries;
 
 /// <summary>Variables for a curated cursor-paginated namespace work-item-types query.</summary>

@@ -1,5 +1,7 @@
 using System.Security.Cryptography;
 
+using GitLab.Client.OpenApiGen;
+
 namespace GitLab.Client.Tests.Infrastructure;
 
 public sealed class OpenApiContractToolingTests
@@ -13,28 +15,28 @@ public sealed class OpenApiContractToolingTests
         string outputPath = Path.Combine(temp.Path, "manifest.json");
 
         File.WriteAllText(openApiPath, """
-                                   openapi: 3.0.0
-                                   info:
-                                     version: "19.6"
-                                   paths:
-                                     /api/v4/application/appearance:
-                                       get:
-                                         operationId: getApiV4ApplicationAppearance
-                                         tags: [Instance]
-                                         deprecated: false
-                                         responses:
-                                           "200":
-                                             description: ok
-                                   """);
+                                       openapi: 3.0.0
+                                       info:
+                                         version: "19.6"
+                                       paths:
+                                         /api/v4/application/appearance:
+                                           get:
+                                             operationId: getApiV4ApplicationAppearance
+                                             tags: [Instance]
+                                             deprecated: false
+                                             responses:
+                                               "200":
+                                                 description: ok
+                                       """);
         File.WriteAllText(ledgerPath, """
-                                  {
-                                    "schemaVersion": 1,
-                                    "specVersion": "19.6",
-                                    "entries": []
-                                  }
-                                  """);
+                                      {
+                                        "schemaVersion": 1,
+                                        "specVersion": "19.6",
+                                        "entries": []
+                                      }
+                                      """);
 
-        int writeExitCode = GitLab.Client.OpenApiGen.Program.Main(
+        int writeExitCode = Program.Main(
         [
             "--write",
             "--openapi", openApiPath,
@@ -44,7 +46,7 @@ public sealed class OpenApiContractToolingTests
         ]);
         Assert.Equal(0, writeExitCode);
 
-        int verifyExitCode = GitLab.Client.OpenApiGen.Program.Main(
+        int verifyExitCode = Program.Main(
         [
             "--verify",
             "--openapi", openApiPath,
@@ -67,19 +69,19 @@ public sealed class OpenApiContractToolingTests
 
         string openApiPath = Path.Combine(openApiDir, "openapi_v3.yaml");
         File.WriteAllText(openApiPath, """
-                                   openapi: 3.0.0
-                                   info:
-                                     version: "19.6"
-                                   paths:
-                                     /api/v4/application/appearance:
-                                       get:
-                                         operationId: getApiV4ApplicationAppearance
-                                         tags: [Instance]
-                                         deprecated: false
-                                         responses:
-                                           "200":
-                                             description: ok
-                                   """);
+                                       openapi: 3.0.0
+                                       info:
+                                         version: "19.6"
+                                       paths:
+                                         /api/v4/application/appearance:
+                                           get:
+                                             operationId: getApiV4ApplicationAppearance
+                                             tags: [Instance]
+                                             deprecated: false
+                                             responses:
+                                               "200":
+                                                 description: ok
+                                       """);
 
         string fullGraphQlPath = Path.Combine(graphQlDir, "full.json");
         string noDeprecatedGraphQlPath = Path.Combine(graphQlDir, "noDeprecated.json");
@@ -145,31 +147,31 @@ public sealed class OpenApiContractToolingTests
                                             """);
 
         File.WriteAllText(inventoryPath, """
-                                        {
-                                          "schemaVersion": 1,
-                                          "gitLabTag": "v19.6.4-ee",
-                                          "gitLabCommit": "73923d277b865e0eb2463c9e362ac9eb819bf2f2",
-                                          "full": {
-                                            "typeCount": 3,
-                                            "directiveCount": 0,
-                                            "queryType": "Query",
-                                            "mutationType": "Mutation",
-                                            "subscriptionType": "Subscription"
-                                          },
-                                          "noDeprecated": {
-                                            "typeCount": 3,
-                                            "directiveCount": 0,
-                                            "queryType": "Query",
-                                            "mutationType": "Mutation",
-                                            "subscriptionType": "Subscription"
-                                          },
-                                          "compatibility": {
-                                            "noDeprecatedTypesMissingFromFull": 0
-                                          }
-                                        }
-                                        """);
+                                         {
+                                           "schemaVersion": 1,
+                                           "gitLabTag": "v19.6.4-ee",
+                                           "gitLabCommit": "73923d277b865e0eb2463c9e362ac9eb819bf2f2",
+                                           "full": {
+                                             "typeCount": 3,
+                                             "directiveCount": 0,
+                                             "queryType": "Query",
+                                             "mutationType": "Mutation",
+                                             "subscriptionType": "Subscription"
+                                           },
+                                           "noDeprecated": {
+                                             "typeCount": 3,
+                                             "directiveCount": 0,
+                                             "queryType": "Query",
+                                             "mutationType": "Mutation",
+                                             "subscriptionType": "Subscription"
+                                           },
+                                           "compatibility": {
+                                             "noDeprecatedTypesMissingFromFull": 0
+                                           }
+                                         }
+                                         """);
 
-        int exitCode = GitLab.Client.OpenApiGen.Program.Main(
+        int exitCode = Program.Main(
         [
             "--verify-contracts",
             "--provenance", provenancePath,
@@ -190,16 +192,17 @@ public sealed class OpenApiContractToolingTests
 
         public string Path { get; }
 
-        public static TempDirectory Create()
-        {
-            string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gitlab-client-tests", Guid.NewGuid().ToString("N"));
-            Directory.CreateDirectory(path);
-            return new TempDirectory(path);
-        }
-
         public void Dispose()
         {
             Directory.Delete(Path, true);
+        }
+
+        public static TempDirectory Create()
+        {
+            string path = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gitlab-client-tests",
+                Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(path);
+            return new TempDirectory(path);
         }
     }
 }

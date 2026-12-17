@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.Models.Requests;
-
 namespace GitLab.Client.Models;
 
 /// <summary>What one entry of <see cref="GenerateCodeCompletionRequest.Context" /> carries.</summary>

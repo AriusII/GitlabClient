@@ -1,10 +1,4 @@
-using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
 
 namespace GitLab.Client.Tests.Endpoints;
 

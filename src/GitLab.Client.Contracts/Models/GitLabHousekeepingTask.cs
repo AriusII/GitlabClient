@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>Which housekeeping task <c>POST /projects/:id/housekeeping</c> should run.</summary>

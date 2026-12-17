@@ -1,11 +1,4 @@
-﻿using System.Text.Json;
-using System.Text.Json.Serialization;
-
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-
-namespace GitLab.Client.Serialization;
+﻿namespace GitLab.Client.Serialization;
 
 // The single JsonSerializerContext for the whole library. Every [JsonSerializable] entry is
 // hand-written on purpose: System.Text.Json's own generator runs against the original compilation

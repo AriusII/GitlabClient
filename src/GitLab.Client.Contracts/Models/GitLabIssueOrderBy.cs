@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The <c>order_by</c> field of the issue listings. GitLab defaults to <see cref="CreatedAt" />.</summary>

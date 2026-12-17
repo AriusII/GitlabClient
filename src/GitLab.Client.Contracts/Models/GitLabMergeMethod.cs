@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>How merge requests are merged into the target branch (<c>merge_method</c>).</summary>

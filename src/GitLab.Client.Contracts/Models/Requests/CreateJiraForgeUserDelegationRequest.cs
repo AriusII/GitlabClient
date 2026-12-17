@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Request body for creating a Jira Forge user delegation token.</summary>

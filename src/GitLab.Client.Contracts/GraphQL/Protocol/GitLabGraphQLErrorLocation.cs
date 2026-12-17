@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.Protocol;
 
 /// <summary>One line-and-column location in a GraphQL document.</summary>

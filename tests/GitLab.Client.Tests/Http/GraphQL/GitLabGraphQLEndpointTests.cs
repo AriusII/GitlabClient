@@ -1,4 +1,3 @@
-using GitLab.Client.Configuration;
 using GitLab.Client.Infrastructure.GraphQL;
 
 using Microsoft.Extensions.Options;

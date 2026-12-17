@@ -1,19 +1,13 @@
-using System.Text.Json;
-
-using GitLab.Client.Endpoints;
-
 namespace GitLab.Client.Tests.GraphQL.Schema;
 
 public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
 {
     private const string FullSchemaSha256 = "8f4af6f75521409f002fdfe2599638e7686113760eda87d7b66b2c1549bddebc";
     private const string NoDeprecatedSchemaSha256 = "8645895fc48cc5d404fbd29233d27017374e4002ff44b4e27348e20e3dda7111";
+
     private static readonly HashSet<string> NoDeprecatedLegacyOperationExceptions = new(StringComparer.Ordinal)
     {
-        "GetWorkItemById",
-        "CreateWorkItem",
-        "UpdateWorkItem",
-        "DeleteWorkItem"
+        "GetWorkItemById", "CreateWorkItem", "UpdateWorkItem", "DeleteWorkItem"
     };
 
     [Fact]
@@ -30,8 +24,8 @@ public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
             IReadOnlyList<OperationDefinitionNode> operations = DocumentParser.Parse(document);
             Assert.NotEmpty(operations);
 
-            ValidateAgainstSchema(full, operations, documentName, requireNonDeprecatedFields: false);
-            ValidateAgainstSchema(noDeprecated, operations, documentName, requireNonDeprecatedFields: true);
+            ValidateAgainstSchema(full, operations, documentName, false);
+            ValidateAgainstSchema(noDeprecated, operations, documentName, true);
         }
     }
 
@@ -57,7 +51,8 @@ public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
                 _ => throw new InvalidOperationException($"Unknown operation kind '{operation.Kind}'.")
             };
 
-            Assert.False(string.IsNullOrEmpty(rootTypeName), $"{documentName}/{operation.Name}: missing root type for {operation.Kind}.");
+            Assert.False(string.IsNullOrEmpty(rootTypeName),
+                $"{documentName}/{operation.Name}: missing root type for {operation.Kind}.");
             ValidateSelectionSet(schema, rootTypeName!, operation.Selections, documentName, requireNonDeprecatedFields);
         }
     }
@@ -261,12 +256,19 @@ public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
 
     private abstract record SelectionNode;
 
-    private sealed record FieldNode(string Name, IReadOnlyList<string> Arguments, IReadOnlyList<SelectionNode> Selections)
+    private sealed record FieldNode(
+        string Name,
+        IReadOnlyList<string> Arguments,
+        IReadOnlyList<SelectionNode> Selections)
         : SelectionNode;
 
-    private sealed record InlineFragmentNode(string TypeCondition, IReadOnlyList<SelectionNode> Selections) : SelectionNode;
+    private sealed record InlineFragmentNode(string TypeCondition, IReadOnlyList<SelectionNode> Selections)
+        : SelectionNode;
 
-    private sealed record OperationDefinitionNode(OperationKind Kind, string? Name, IReadOnlyList<SelectionNode> Selections);
+    private sealed record OperationDefinitionNode(
+        OperationKind Kind,
+        string? Name,
+        IReadOnlyList<SelectionNode> Selections);
 
     private sealed class DocumentParser
     {

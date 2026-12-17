@@ -1,16 +1,7 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Configuration;
-using GitLab.Client.Endpoints;
 using GitLab.Client.GraphQL.Protocol;
 using GitLab.Client.Infrastructure.GraphQL;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
 
 using Microsoft.Extensions.Options;
 
@@ -265,12 +256,7 @@ public sealed class GraphQLClientTests
 
         GitLabGraphQLResponse<GraphQLClientTestData> response = await client.ExecuteMultipartAsync(
             CreateUploadRequest(),
-            new GitLabFileUpload
-            {
-                Content = upload,
-                FileName = "work-items.csv",
-                ContentType = "text/csv"
-            },
+            new GitLabFileUpload { Content = upload, FileName = "work-items.csv", ContentType = "text/csv" },
             ["variables.file"],
             ResponseTypeInfo,
             TestContext.Current.CancellationToken);

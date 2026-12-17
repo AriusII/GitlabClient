@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>What a <c>POST /code_suggestions/completions</c> call is asking the model to do.</summary>

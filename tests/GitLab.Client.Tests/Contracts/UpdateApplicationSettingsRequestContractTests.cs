@@ -1,9 +1,4 @@
-using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Serialization;
 
 namespace GitLab.Client.Tests.Contracts;
 

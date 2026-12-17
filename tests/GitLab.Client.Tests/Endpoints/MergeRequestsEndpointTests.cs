@@ -1,16 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class MergeRequestsEndpointTests
@@ -1370,10 +1357,7 @@ public sealed class MergeRequestsEndpointTests
                 [
                     new SuggestedReviewer
                     {
-                        UserId = 9,
-                        Reason = "Owns auth code",
-                        ApprovalRuleId = 3,
-                        ApprovalRuleType = "project_rule"
+                        UserId = 9, Reason = "Owns auth code", ApprovalRuleId = 3, ApprovalRuleType = "project_rule"
                     }
                 ]
             },

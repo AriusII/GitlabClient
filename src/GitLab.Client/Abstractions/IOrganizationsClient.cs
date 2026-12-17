@@ -52,7 +52,8 @@ public interface IOrganizationsClient
         CancellationToken cancellationToken = default);
 
     /// <summary>Updates an organization user's access level (<c>PUT /organizations/:id/users/:user_id</c>).</summary>
-    Task<GitLabOrganizationUser> UpdateUserAsync(long organizationId, long userId, UpdateOrganizationUserRequest request,
+    Task<GitLabOrganizationUser> UpdateUserAsync(long organizationId, long userId,
+        UpdateOrganizationUserRequest request,
         CancellationToken cancellationToken = default);
 
     /// <summary>Removes a user from an organization (<c>DELETE /organizations/:id/users/:user_id</c>).</summary>

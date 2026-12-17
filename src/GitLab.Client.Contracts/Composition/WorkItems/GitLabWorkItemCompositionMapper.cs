@@ -1,10 +1,3 @@
-using System.Globalization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Models;
-using GitLab.Client.GraphQL.WorkItems.Widgets;
-using GitLab.Client.Models;
-
 namespace GitLab.Client.Composition.WorkItems;
 
 /// <summary>

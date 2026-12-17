@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets;
 
 /// <summary>The color fragment of a work item returned by <c>WorkItemWidgetColor</c>.</summary>

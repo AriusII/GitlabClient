@@ -7,7 +7,7 @@
     <PublishAot>true</PublishAot>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <EnableAotAnalyzer>true</EnableAotAnalyzer>
-    
+
     <NoWarn>$(NoWarn);CA2007</NoWarn>
   </PropertyGroup>
 

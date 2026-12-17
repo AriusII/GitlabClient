@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Body of <c>POST /ai/duo_workflows/tools/risk_assessment/results</c>.</summary>

@@ -1,7 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
-
 namespace GitLab.Client.GraphQL.Protocol;
 
 /// <summary>
@@ -44,8 +40,7 @@ public sealed record GitLabGraphQLRequest
 
         return new GitLabGraphQLRequest
         {
-            Query = query,
-            OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName
+            Query = query, OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName
         };
     }
 
@@ -61,8 +56,7 @@ public sealed record GitLabGraphQLRequest
 
         return new GitLabGraphQLRequest
         {
-            Query = mutation,
-            OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName
+            Query = mutation, OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName
         };
     }
 
@@ -118,7 +112,8 @@ public sealed record GitLabGraphQLRequest
     ///     <see cref="JsonSerializerContext" />.
     /// </param>
     /// <returns>A copied request with serialized variables attached.</returns>
-    public GitLabGraphQLRequest WithVariables<TVariables>(TVariables variables, JsonTypeInfo<TVariables> variablesTypeInfo)
+    public GitLabGraphQLRequest WithVariables<TVariables>(TVariables variables,
+        JsonTypeInfo<TVariables> variablesTypeInfo)
     {
         ArgumentNullException.ThrowIfNull(variablesTypeInfo);
         return this with { Variables = JsonSerializer.SerializeToElement(variables, variablesTypeInfo) };

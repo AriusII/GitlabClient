@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-
 namespace GitLab.Client.GraphQL.WorkItems.Models;
 
 /// <summary>A deliberately non-recursive work-item projection for hierarchy links.</summary>

@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>How GitLab picks reviewers for a new merge request (<c>reviewer_assignment_strategy</c>).</summary>

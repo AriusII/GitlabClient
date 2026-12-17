@@ -1,8 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
-
 namespace GitLab.Client.GraphQL.WorkItems.Mutations;
 
 /// <summary>The curated input for the GitLab GraphQL <c>workItemCreate</c> mutation.</summary>

@@ -1,7 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
-using GitLab.Client.Domain;
-
 namespace GitLab.Client.Models;
 
 /// <summary>

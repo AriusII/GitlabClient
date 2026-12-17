@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>One categorical claim submitted by the Duo risk assessment tool.</summary>

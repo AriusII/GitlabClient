@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The authorization mode GitLab applies when adding a certificate-based Kubernetes cluster.</summary>

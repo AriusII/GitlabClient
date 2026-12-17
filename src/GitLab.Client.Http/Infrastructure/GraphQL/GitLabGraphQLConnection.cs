@@ -1,6 +1,6 @@
-using System.Text.Json.Serialization.Metadata;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.Json.Serialization.Metadata;
 
 using GitLab.Client.Abstractions;
 using GitLab.Client.Configuration;
@@ -68,9 +68,11 @@ internal sealed class GitLabGraphQLConnection : IGitLabGraphQLConnection
 
         Uri endpoint = GitLabGraphQLEndpoint.Resolve(_options.CurrentValue);
         JsonObject operations = JsonNode
-            .Parse(JsonSerializer.Serialize(request, GitLabGraphQLJsonContext.Default.GitLabGraphQLRequest))
-            ?.AsObject()
-            ?? throw new JsonException("GraphQL multipart operations payload must be a JSON object.");
+                                    .Parse(JsonSerializer.Serialize(request,
+                                        GitLabGraphQLJsonContext.Default.GitLabGraphQLRequest))
+                                    ?.AsObject()
+                                ?? throw new JsonException(
+                                    "GraphQL multipart operations payload must be a JSON object.");
 
         foreach (string variablePath in variablePaths)
         {
@@ -99,8 +101,7 @@ internal sealed class GitLabGraphQLConnection : IGitLabGraphQLConnection
             multipartFile,
             new Dictionary<string, string>(StringComparer.Ordinal)
             {
-                ["operations"] = operationsJson,
-                ["map"] = mapJson
+                ["operations"] = operationsJson, ["map"] = mapJson
             },
             responseTypeInfo,
             cancellationToken);

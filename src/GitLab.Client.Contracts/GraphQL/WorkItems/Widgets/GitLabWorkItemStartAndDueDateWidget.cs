@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets;
 
 /// <summary>The start/due-date fragment returned by <c>WorkItemWidgetStartAndDueDate</c>.</summary>

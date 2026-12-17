@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GitLab.Client.Models;
 
 /// <summary>One published version within a <see cref="GitLabTerraformModuleVersionsEntry" />.</summary>

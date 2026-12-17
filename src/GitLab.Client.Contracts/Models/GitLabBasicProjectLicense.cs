@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The <c>APIEntitiesLicenseBasic</c> projection embedded by a basic project.</summary>

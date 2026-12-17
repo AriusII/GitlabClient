@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The <c>APIEntitiesUserBasic</c> projection embedded by a board response.</summary>

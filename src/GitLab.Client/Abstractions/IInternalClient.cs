@@ -15,5 +15,4 @@ public interface IInternalClient
     /// </summary>
     Task<JsonElement> ListGitalyObjectPoolMembersAsync(IReadOnlyList<string> diskPaths, string storage,
         bool? upstreamOnly = null, CancellationToken cancellationToken = default);
-
 }

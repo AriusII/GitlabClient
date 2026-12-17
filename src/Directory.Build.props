@@ -3,7 +3,7 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))"/>
 
   <PropertyGroup>
-    
+
     <GitLabClientDistributionVersion Condition="'$(GitLabClientDistributionVersion)' == ''">2.0.0</GitLabClientDistributionVersion>
     <Version Condition="'$(Version)' == ''">$(GitLabClientDistributionVersion)</Version>
 
@@ -16,11 +16,11 @@
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    
+
     <GitLabEmitGeneratedSources Condition="'$(GitLabEmitGeneratedSources)' == ''">false</GitLabEmitGeneratedSources>
     <EmitCompilerGeneratedFiles Condition="'$(GitLabEmitGeneratedSources)' == 'true'">true</EmitCompilerGeneratedFiles>
     <CompilerGeneratedFilesOutputPath Condition="'$(GitLabEmitGeneratedSources)' == 'true'">obj\Generated</CompilerGeneratedFilesOutputPath>
-    
+
     <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
   </PropertyGroup>
 

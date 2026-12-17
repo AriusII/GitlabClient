@@ -1,8 +1,3 @@
-using System.Text.Json;
-
-using GitLab.Client.Models;
-using GitLab.Client.Serialization;
-
 namespace GitLab.Client.Tests.Contracts.Groups;
 
 public sealed class GitLabGroupJsonTests

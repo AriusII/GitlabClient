@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Body of <c>POST /ai/duo_workflows/workflows/:id/checkpoints</c>.</summary>

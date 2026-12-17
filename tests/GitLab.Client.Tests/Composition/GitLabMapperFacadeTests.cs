@@ -1,11 +1,7 @@
 using System.Reflection;
 
-using GitLab.Client.Abstractions;
 using GitLab.Client.Composition;
 using GitLab.Client.Composition.WorkItems;
-using GitLab.Client.Models;
-
-using Microsoft.Extensions.DependencyInjection;
 
 namespace GitLab.Client.Tests.Composition;
 

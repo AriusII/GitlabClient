@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>When and whether GitLab requires a new user to confirm their email address before signing in.</summary>

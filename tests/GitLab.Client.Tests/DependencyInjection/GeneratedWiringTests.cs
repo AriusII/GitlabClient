@@ -1,9 +1,5 @@
 using System.Reflection;
 
-using GitLab.Client.Abstractions;
-
-using Microsoft.Extensions.DependencyInjection;
-
 namespace GitLab.Client.Tests.DependencyInjection;
 
 /// <summary>

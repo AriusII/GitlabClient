@@ -1,9 +1,7 @@
 using System.Text.Json;
-using System.IO;
 
 using GitLab.Client.Abstractions;
 using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models;
 using GitLab.Client.Models.Requests;
 using GitLab.Client.Query;
 
@@ -330,5 +328,4 @@ internal sealed class DuoWorkflowsClient(IGitLabApiConnection connection) : IDuo
     {
         return Route().Literal("workflows").Escaped(workflowId).Literal("session_files");
     }
-
 }

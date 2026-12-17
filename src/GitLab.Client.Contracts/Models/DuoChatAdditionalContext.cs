@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GitLab.Client.Models;
 
 /// <summary>One extra piece of context attached to a <c>POST /chat/completions</c> question.</summary>

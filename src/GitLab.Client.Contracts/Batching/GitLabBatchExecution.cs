@@ -1,5 +1,3 @@
-using System.Collections.ObjectModel;
-
 namespace GitLab.Client.Batching;
 
 /// <summary>Contains the outcomes of one completed <see cref="GitLabBatchPlan" /> execution.</summary>

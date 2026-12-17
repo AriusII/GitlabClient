@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Connections;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets;
 
 /// <summary>The assignees fragment of a work item returned by <c>WorkItemWidgetAssignees</c>.</summary>

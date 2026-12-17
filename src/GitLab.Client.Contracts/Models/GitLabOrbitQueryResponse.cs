@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GitLab.Client.Models;
 
 /// <summary>Response body for <c>POST /orbit/query</c> and <c>POST /orbit/query/:name</c>.</summary>

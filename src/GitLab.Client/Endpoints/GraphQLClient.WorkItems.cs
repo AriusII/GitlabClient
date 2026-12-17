@@ -474,7 +474,8 @@ internal sealed partial class GraphQLClient
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(page);
-        GitLabWorkItemTypesQueryVariables variables = new(namespacePath, page.First, page.After, page.Last, page.Before);
+        GitLabWorkItemTypesQueryVariables
+            variables = new(namespacePath, page.First, page.After, page.Last, page.Before);
 
         return ExecuteWorkItemAsync(
             GetWorkItemTypesDocument,

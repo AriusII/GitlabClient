@@ -1,5 +1,3 @@
-using GitLab.Client.Serialization;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>

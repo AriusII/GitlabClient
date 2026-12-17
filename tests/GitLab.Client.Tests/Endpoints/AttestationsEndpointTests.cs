@@ -1,14 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class AttestationsEndpointTests
@@ -102,7 +91,7 @@ public sealed class AttestationsEndpointTests
         List<GitLabSupplyChainSigningCertificate> certificates = [];
 
         await foreach (GitLabSupplyChainSigningCertificate certificate in repository.ListSigningCertificatesAsync(
-                           "group/project", new() { Page = 2, PerPage = 50 },
+                           "group/project", new SigningCertificateListOptions { Page = 2, PerPage = 50 },
                            TestContext.Current.CancellationToken))
         {
             certificates.Add(certificate);

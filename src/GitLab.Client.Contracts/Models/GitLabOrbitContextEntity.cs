@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GitLab.Client.Models;
 
 /// <summary>One token-resolution entry in an Orbit context response.</summary>

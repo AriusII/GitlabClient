@@ -1,10 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Configuration;
-using GitLab.Client.Endpoints;
 using GitLab.Client.GraphQL.Protocol;
 using GitLab.Client.GraphQL.WorkItems;
 using GitLab.Client.GraphQL.WorkItems.Connections;
@@ -14,8 +7,6 @@ using GitLab.Client.GraphQL.WorkItems.Mutations;
 using GitLab.Client.GraphQL.WorkItems.Queries;
 using GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
 using GitLab.Client.Infrastructure.GraphQL;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
 
 using Microsoft.Extensions.Options;
 

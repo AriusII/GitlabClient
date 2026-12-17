@@ -1,9 +1,3 @@
-using System.Text.Json;
-
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitLab.Client.Serialization;
-
 namespace GitLab.Client.Tests.Models;
 
 public sealed class GitLabProjectTests

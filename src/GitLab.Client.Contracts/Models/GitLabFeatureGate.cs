@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GitLab.Client.Models;
 
 /// <summary>One Flipper gate on a <see cref="GitLabFeature" /> - what the feature is switched on for.</summary>

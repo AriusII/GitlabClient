@@ -1,11 +1,4 @@
-using System.Net;
-using System.Net.Http.Headers;
-
-using GitLab.Client.Configuration;
 using GitLab.Client.Infrastructure.RateLimiting;
-using GitLab.Client.Tests.TestSupport;
-
-using Microsoft.Extensions.DependencyInjection;
 
 namespace GitLab.Client.Tests.Infrastructure;
 

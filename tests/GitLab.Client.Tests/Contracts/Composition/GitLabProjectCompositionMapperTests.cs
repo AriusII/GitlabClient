@@ -1,6 +1,4 @@
 using GitLab.Client.Composition;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Responses;
 
 namespace GitLab.Client.Tests.Contracts.Composition;
 
