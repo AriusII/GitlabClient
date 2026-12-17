@@ -61,14 +61,4 @@ public interface IPackagesPyPiClient
     Task<GitLabFileResponse> GetSimplePackageForProjectAsync(ProjectId projectId, string packageName,
         CancellationToken cancellationToken = default);
 
-    /// <summary>
-    ///     Resolves a package file proxied through GitLab's PyPI Dependency Firewall. GitLab does not stream
-    ///     the file itself - it enforces the firewall policy, then answers with a <c>302 Found</c> pointing
-    ///     at the real upstream artifact, which is why this returns a <see cref="GitLabRedirectResponse" />
-    ///     rather than a <see cref="GitLabFileResponse" />. <paramref name="upstreamPath" /> comes verbatim
-    ///     from the link GitLab already rewrote into the Simple-index page - construct it by hand and GitLab
-    ///     will 404, since it is not just the upstream URL's path.
-    /// </summary>
-    Task<GitLabRedirectResponse> ForwardPackageFileAsync(ProjectId projectId, string packageName,
-        string upstreamPath, CancellationToken cancellationToken = default);
 }

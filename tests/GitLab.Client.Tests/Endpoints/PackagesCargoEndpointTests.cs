@@ -164,4 +164,37 @@ public sealed class PackagesCargoEndpointTests
             handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
+
+    [Fact]
+    public async Task PublishCrateAsync_UploadsTheBinaryAsTheFileMultipartPart()
+    {
+        string? content = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            content = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        PackagesCargoClient repository = new(new GitLabApiConnection(httpClient));
+        using MemoryStream crate = new(CrateBytes);
+        GitLabFileUpload upload = new()
+        {
+            Content = crate,
+            FileName = "my-crate.crate",
+            ContentType = "application/gzip"
+        };
+
+        await repository.PublishCrateAsync(ProjectId.FromPath("group/sub/crates"), upload,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Put, handler.LastRequest?.Method);
+        Assert.Equal(
+            "https://gitlab.example/api/v4/projects/group%2Fsub%2Fcrates/packages/cargo/api/v1/crates/new",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.NotNull(content);
+        string unquotedContent = content.Replace("\"", string.Empty, StringComparison.Ordinal);
+        Assert.Contains("name=file", unquotedContent);
+        Assert.Contains("filename=my-crate.crate", unquotedContent);
+    }
 }

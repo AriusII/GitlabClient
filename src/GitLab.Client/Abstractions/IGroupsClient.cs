@@ -134,6 +134,25 @@ public interface IGroupsClient
     Task<GitLabGroup> TransferToOrganizationAsync(GroupId groupId, TransferGroupToOrganizationRequest request,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Registers a group-owned OAuth application (<c>POST /groups/:id/applications</c>).</summary>
+    Task<GitLabApplicationWithSecret> CreateApplicationAsync(GroupId groupId, CreateApplicationRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Streams OAuth applications owned by the group (<c>GET /groups/:id/applications</c>).</summary>
+    IAsyncEnumerable<GitLabApplication> ListApplicationsAsync(GroupId groupId,
+        GroupApplicationListOptions? options = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Retrieves one group-owned OAuth application (<c>GET /groups/:id/applications/:application_id</c>).</summary>
+    Task<GitLabApplication> GetApplicationAsync(GroupId groupId, long applicationId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Updates one group-owned OAuth application (<c>PUT /groups/:id/applications/:application_id</c>).</summary>
+    Task<GitLabApplication> UpdateApplicationAsync(GroupId groupId, long applicationId, UpdateApplicationRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes one group-owned OAuth application (<c>DELETE /groups/:id/applications/:application_id</c>).</summary>
+    Task DeleteApplicationAsync(GroupId groupId, long applicationId, CancellationToken cancellationToken = default);
+
     /// <summary>
     ///     Streams issues across every project in the group and its subgroups
     ///     (<c>GET /groups/:id/issues</c>).

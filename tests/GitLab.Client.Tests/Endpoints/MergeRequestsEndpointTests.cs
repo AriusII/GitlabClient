@@ -1316,4 +1316,73 @@ public sealed class MergeRequestsEndpointTests
             "https://gitlab.example/api/v4/projects/42/merge_requests/7/versions",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
     }
+
+    [Fact]
+    public async Task CancelAutoMergeAsync_PostsAndDeserializesTheMergeRequest()
+    {
+        const string Json = """
+                            {
+                              "id": 501, "iid": 7, "title": "x", "state": "opened",
+                              "source_branch": "feature", "target_branch": "main",
+                              "web_url": "https://gitlab.example/group/project/-/merge_requests/7"
+                            }
+                            """;
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
+        {
+            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        MergeRequestsClient repository = new(new GitLabApiConnection(httpClient));
+
+        GitLabMergeRequest mergeRequest = await repository.CancelAutoMergeAsync(
+            "group/sub/project", 7, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
+        Assert.Equal(
+            "https://gitlab.example/api/v4/projects/group%2Fsub%2Fproject/merge_requests/7/cancel_auto_merge",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal(501, mergeRequest.Id);
+    }
+
+    [Fact]
+    public async Task SetSuggestedReviewersAsync_PostsSuggestionsAndDeserializesUsers()
+    {
+        string? sentBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(HttpStatusCode.Created)
+            {
+                Content = new StringContent(
+                    """[{"user":{"id":9,"username":"ada"},"reason":"Owns auth code","created_at":"2026-01-02T03:04:05Z"}]""",
+                    Encoding.UTF8,
+                    "application/json")
+            };
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        MergeRequestsClient repository = new(new GitLabApiConnection(httpClient));
+
+        IReadOnlyList<GitLabAiSuggestedReviewer> reviewers = await repository.SetSuggestedReviewersAsync(
+            42, 7,
+            new SetSuggestedReviewersRequest
+            {
+                Suggestions =
+                [
+                    new SuggestedReviewer
+                    {
+                        UserId = 9,
+                        Reason = "Owns auth code",
+                        ApprovalRuleId = 3,
+                        ApprovalRuleType = "project_rule"
+                    }
+                ]
+            },
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            "https://gitlab.example/api/v4/projects/42/merge_requests/7/suggested_reviewers",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Contains("\"approval_rule_type\":\"project_rule\"", sentBody);
+        Assert.Equal("ada", Assert.Single(reviewers).User?.Username);
+    }
 }

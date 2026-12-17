@@ -1,5 +1,7 @@
 using System.Text.Json;
 
+using GitLab.Client.Models;
+using GitLab.Client.Models.Requests;
 using GitLab.Client.Query;
 
 namespace GitLab.Client.Abstractions;
@@ -37,4 +39,25 @@ public interface ISidekiqClient
 
     /// <summary>Lists every Sidekiq metric - queue, process and job completion metrics combined.</summary>
     Task<JsonElement> GetCompoundMetricsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Retrieves the active concurrency controls for one worker class
+    ///     (<c>GET /admin/sidekiq/concurrency_limits/:worker_class</c>).
+    /// </summary>
+    Task<GitLabSidekiqConcurrencyLimit> GetConcurrencyLimitAsync(string workerClass,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Sets or clears a temporary concurrency-limit override for one worker class
+    ///     (<c>PUT /admin/sidekiq/concurrency_limits/:worker_class</c>).
+    /// </summary>
+    Task<GitLabSidekiqConcurrencyLimit> UpdateConcurrencyLimitAsync(string workerClass,
+        UpdateSidekiqConcurrencyLimitRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Removes any temporary concurrency-limit override for one worker class
+    ///     (<c>DELETE /admin/sidekiq/concurrency_limits/:worker_class</c>).
+    /// </summary>
+    Task<GitLabSidekiqConcurrencyLimit> DeleteConcurrencyLimitAsync(string workerClass,
+        CancellationToken cancellationToken = default);
 }

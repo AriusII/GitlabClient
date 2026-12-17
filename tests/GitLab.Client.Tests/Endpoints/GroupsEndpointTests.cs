@@ -830,6 +830,147 @@ public sealed class GroupsEndpointTests
         Assert.Equal("""{"organization_id":3}""", sentBody);
     }
 
+    [Fact]
+    public async Task CreateApplicationAsync_PostsApplicationBody_OnGroupApplicationsRoute()
+    {
+        string? sentBody = null;
+        const string Json = """
+                            {
+                              "id": 5,
+                              "application_id": "2a3e5b5b0a04d2d1b8a4b3e7f3e4e9c1",
+                              "application_name": "MyApp",
+                              "callback_url": "https://example.com/oauth/callback",
+                              "confidential": true,
+                              "scopes": ["api"],
+                              "secret": "topsecretvalue"
+                            }
+                            """;
+
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(HttpStatusCode.Created)
+            {
+                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            };
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        GroupsClient repository = new(new GitLabApiConnection(httpClient));
+
+        GitLabApplicationWithSecret application = await repository.CreateApplicationAsync(
+            "parent/child",
+            new CreateApplicationRequest
+            {
+                Name = "MyApp", RedirectUri = "https://example.com/oauth/callback", Scopes = "api"
+            },
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal("https://gitlab.example/api/v4/groups/parent%2Fchild/applications",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal(
+            """{"name":"MyApp","redirect_uri":"https://example.com/oauth/callback","scopes":"api"}""",
+            sentBody);
+        Assert.Equal("topsecretvalue", application.Secret);
+    }
+
+    [Fact]
+    public async Task ListApplicationsAsync_BuildsGroupApplicationsRoute_WithPagingFilters()
+    {
+        const string Json = """
+                            [{
+                              "id": 5,
+                              "application_id": "2a3e5b5b0a04d2d1b8a4b3e7f3e4e9c1",
+                              "application_name": "MyApp",
+                              "callback_url": "https://example.com/oauth/callback",
+                              "confidential": true,
+                              "scopes": ["api"]
+                            }]
+                            """;
+
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        GroupsClient repository = new(new GitLabApiConnection(httpClient));
+
+        List<GitLabApplication> applications = [];
+        await foreach (GitLabApplication application in repository.ListApplicationsAsync(
+                           "parent/child",
+                           new GroupApplicationListOptions { Page = 2, PerPage = 10 },
+                           TestContext.Current.CancellationToken))
+        {
+            applications.Add(application);
+        }
+
+        Assert.Equal(
+            "https://gitlab.example/api/v4/groups/parent%2Fchild/applications?page=2&per_page=10",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal("MyApp", Assert.Single(applications).ApplicationName);
+    }
+
+    [Fact]
+    public async Task GetUpdateAndDeleteApplicationAsync_UseTheGroupApplicationIdRoute()
+    {
+        const string Json = """
+                            {
+                              "id": 5,
+                              "application_id": "2a3e5b5b0a04d2d1b8a4b3e7f3e4e9c1",
+                              "application_name": "MyApp",
+                              "callback_url": "https://example.com/oauth/callback",
+                              "confidential": true,
+                              "scopes": ["api", "read_user"]
+                            }
+                            """;
+
+        int call = 0;
+        string? putBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            call++;
+            if (request.Method == HttpMethod.Put)
+            {
+                putBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            }
+
+            return request.Method switch
+            {
+                var method when method == HttpMethod.Get => new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                },
+                var method when method == HttpMethod.Put => new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                },
+                _ => new HttpResponseMessage(HttpStatusCode.NoContent)
+            };
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        GroupsClient repository = new(new GitLabApiConnection(httpClient));
+
+        GitLabApplication fetched = await repository.GetApplicationAsync("parent/child", 5,
+            TestContext.Current.CancellationToken);
+        Assert.Equal("MyApp", fetched.ApplicationName);
+        Assert.Equal("https://gitlab.example/api/v4/groups/parent%2Fchild/applications/5",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+
+        await repository.UpdateApplicationAsync("parent/child", 5,
+            new UpdateApplicationRequest { Scopes = "api read_user" }, TestContext.Current.CancellationToken);
+        Assert.Equal("""{"scopes":"api read_user"}""", putBody);
+        Assert.Equal("https://gitlab.example/api/v4/groups/parent%2Fchild/applications/5",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+
+        await repository.DeleteApplicationAsync("parent/child", 5, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpMethod.Delete, handler.LastRequest?.Method);
+        Assert.Equal("https://gitlab.example/api/v4/groups/parent%2Fchild/applications/5",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal(3, call);
+    }
+
     [Theory]
     [InlineData("Any", "None")]
     [InlineData("None", "Any")]

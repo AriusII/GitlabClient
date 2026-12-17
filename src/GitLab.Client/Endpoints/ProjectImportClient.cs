@@ -206,6 +206,13 @@ internal sealed class ProjectImportClient(IGitLabApiConnection connection) : IPr
             cancellationToken);
     }
 
+    public Task ReceiveGitHubWebhookAsync(ProjectId projectId, CancellationToken cancellationToken = default)
+    {
+        return connection.PostAsync(
+            GitLabRouteBuilder.Create("projects").Segment(projectId).Literal("github").Literal("webhooks").Build(),
+            cancellationToken);
+    }
+
     public Task<GitLabRemoteImportedProject> ImportFromBitbucketAsync(ImportProjectFromBitbucketRequest request,
         CancellationToken cancellationToken = default)
     {

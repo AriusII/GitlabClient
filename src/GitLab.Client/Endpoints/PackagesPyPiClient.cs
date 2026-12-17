@@ -88,15 +88,6 @@ internal sealed class PackagesPyPiClient(IGitLabApiConnection connection) : IPac
             cancellationToken);
     }
 
-    public Task<GitLabRedirectResponse> ForwardPackageFileAsync(ProjectId projectId, string packageName,
-        string upstreamPath, CancellationToken cancellationToken = default)
-    {
-        return connection.GetRedirectAsync(
-            GitLabRouteBuilder.Create("projects").Segment(projectId).Literal("packages").Literal("pypi")
-                .Literal("forward").Escaped(packageName).Escaped(upstreamPath).Build(),
-            cancellationToken);
-    }
-
     private static Dictionary<string, string> BuildFormFields(PyPiPackageUploadRequest metadata)
     {
         Dictionary<string, string> formFields = new(StringComparer.Ordinal) { ["name"] = metadata.Name };

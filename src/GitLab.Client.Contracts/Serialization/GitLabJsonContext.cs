@@ -701,17 +701,15 @@ namespace GitLab.Client.Serialization;
 // the JsonElement members on other DTOs are covered by their owning type's metadata. Spelled out in
 // full rather than adding a using: this file is merge=union across worktrees, and two branches both
 // appending the same using directive would collide as CS0105.
-[JsonSerializable(typeof(GitLabDuoWorkflowFlowCallbackHook))]
-[JsonSerializable(typeof(GitLabDuoWorkflowFlowCallbackHook[]))]
-[JsonSerializable(typeof(RegisterDuoWorkflowFlowCallbackRequest))]
 [JsonSerializable(typeof(CreateDuoWorkflowRequest))]
 [JsonSerializable(typeof(CreateDuoAgentWorkflowRequest))]
+[JsonSerializable(typeof(ExecuteDuoWorkflowRequest))]
+[JsonSerializable(typeof(SubmitDuoWorkflowRiskAssessmentRequest))]
+[JsonSerializable(typeof(DuoWorkflowRiskAssessmentClaim))]
 [JsonSerializable(typeof(DuoWorkflowAdditionalContext))]
 [JsonSerializable(typeof(UpdateDuoWorkflowStatusRequest))]
 [JsonSerializable(typeof(IngestDuoWorkflowAuditEventsRequest))]
 [JsonSerializable(typeof(DuoWorkflowAuditEvent))]
-[JsonSerializable(typeof(SubmitDuoWorkflowRiskClassificationRequest))]
-[JsonSerializable(typeof(DuoWorkflowRiskClassificationClaim))]
 [JsonSerializable(typeof(AddDuoCodeReviewCommentsRequest))]
 [JsonSerializable(typeof(RevokeDuoWorkflowTokenRequest))]
 [JsonSerializable(typeof(CreateDuoWorkflowCheckpointRequest))]
@@ -722,6 +720,9 @@ namespace GitLab.Client.Serialization;
 [JsonSerializable(typeof(UpdateDuoWorkflowEventRequest))]
 [JsonSerializable(typeof(DuoWorkflowDirectAccessRequest))]
 [JsonSerializable(typeof(ResumeDuoWorkflowRequest))]
+[JsonSerializable(typeof(SetSuggestedReviewersRequest))]
+[JsonSerializable(typeof(GitLabAiSuggestedReviewer))]
+[JsonSerializable(typeof(GitLabAiSuggestedReviewer[]))]
 // Every operation under /ai/duo_workflows except the flow callback hooks declares no response
 // schema in the spec, so those bodies are surfaced as a raw JsonElement rather than as invented
 // DTOs. Fully qualified because this file's using block is shared, append-only ground.
@@ -971,6 +972,8 @@ namespace GitLab.Client.Serialization;
 [JsonSerializable(typeof(RecalculateModelChecksumsRequest))]
 [JsonSerializable(typeof(GitLabDictionaryTable))]
 [JsonSerializable(typeof(GitLabDictionaryTable[]))]
+[JsonSerializable(typeof(GitLabSidekiqConcurrencyLimit))]
+[JsonSerializable(typeof(UpdateSidekiqConcurrencyLimitRequest))]
 // Applications (instance-wide /applications and per-user /user/applications OAuth app registration).
 [JsonSerializable(typeof(GitLabApplication))]
 [JsonSerializable(typeof(GitLabApplication[]))]
@@ -1009,8 +1012,27 @@ namespace GitLab.Client.Serialization;
 [JsonSerializable(typeof(GitLabNamespaceProjectLicense))]
 [JsonSerializable(typeof(GitLabOrganization))]
 [JsonSerializable(typeof(CreateOrganizationRequest))]
+[JsonSerializable(typeof(GitLabOrganizationUser))]
+[JsonSerializable(typeof(GitLabOrganizationUser[]))]
+[JsonSerializable(typeof(TransferOrganizationUsersRequest))]
+[JsonSerializable(typeof(AddOrganizationUserRequest))]
+[JsonSerializable(typeof(UpdateOrganizationUserRequest))]
 [JsonSerializable(typeof(GitLabGroupAuditEvent))]
 [JsonSerializable(typeof(UpdateGroupSecuritySettingsRequest))]
+[JsonSerializable(typeof(CreateJiraForgeUserDelegationRequest))]
+[JsonSerializable(typeof(GitLabRuntimeEnvironmentKey))]
+[JsonSerializable(typeof(OrbitQueryRequest))]
+[JsonSerializable(typeof(OrbitNamedQueryRequest))]
+[JsonSerializable(typeof(OrbitContextRequest))]
+[JsonSerializable(typeof(GitLabOrbitQueryResponse))]
+[JsonSerializable(typeof(GitLabOrbitContext))]
+[JsonSerializable(typeof(GitLabOrbitContextEntity))]
+[JsonSerializable(typeof(GitLabOrbitSkills))]
+[JsonSerializable(typeof(GitLabOrbitSkillSummary))]
+[JsonSerializable(typeof(GitLabOrbitSkill))]
+[JsonSerializable(typeof(GitLabOrbitSkillFile))]
+[JsonSerializable(typeof(GitLabSupplyChainSigningCertificate))]
+[JsonSerializable(typeof(GitLabSupplyChainSigningCertificate[]))]
 // Container registry repositories and tags (/projects/:id/registry/repositories,
 // /groups/:id/registry/repositories, /registry/repositories/:id and their tag sub-routes).
 [JsonSerializable(typeof(GitLabRegistryRepository))]

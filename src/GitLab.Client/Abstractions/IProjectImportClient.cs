@@ -215,6 +215,9 @@ public interface IProjectImportClient
     Task<GitLabRemoteImportedProject> CancelGitHubImportAsync(CancelGitHubImportRequest request,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Receives a GitHub webhook delivery for an OAuth-connected repository.</summary>
+    Task ReceiveGitHubWebhookAsync(ProjectId projectId, CancellationToken cancellationToken = default);
+
     /// <summary>Imports a repository from Bitbucket Cloud (<c>POST /import/bitbucket</c>).</summary>
     /// <param name="request">
     ///     The repository path, the target namespace, and an Atlassian account plus API token. A secret.

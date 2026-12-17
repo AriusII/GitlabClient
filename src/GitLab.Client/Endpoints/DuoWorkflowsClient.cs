@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.IO;
 
 using GitLab.Client.Abstractions;
 using GitLab.Client.Infrastructure.Routing;
@@ -12,42 +13,6 @@ namespace GitLab.Client.Endpoints;
 
 internal sealed class DuoWorkflowsClient(IGitLabApiConnection connection) : IDuoWorkflowsClient
 {
-    public IAsyncEnumerable<GitLabDuoWorkflowFlowCallbackHook> ListFlowCallbacksAsync(
-        DuoWorkflowFlowCallbackListOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        return connection.GetPagedAsync(
-            Route().Literal("flow_callbacks").QueryFrom(options).Build(),
-            GitLabJsonContext.Default.GitLabDuoWorkflowFlowCallbackHookArray,
-            cancellationToken);
-    }
-
-    public Task<GitLabDuoWorkflowFlowCallbackHook> RegisterFlowCallbackAsync(
-        RegisterDuoWorkflowFlowCallbackRequest request, CancellationToken cancellationToken = default)
-    {
-        return connection.PostAsync(
-            Route().Literal("flow_callbacks").Build(),
-            request,
-            GitLabJsonContext.Default.RegisterDuoWorkflowFlowCallbackRequest,
-            GitLabJsonContext.Default.GitLabDuoWorkflowFlowCallbackHook,
-            cancellationToken);
-    }
-
-    public Task<GitLabDuoWorkflowFlowCallbackHook> GetFlowCallbackAsync(long flowCallbackId,
-        CancellationToken cancellationToken = default)
-    {
-        return connection.GetAsync(
-            Route().Literal("flow_callbacks").Segment(flowCallbackId).Build(),
-            GitLabJsonContext.Default.GitLabDuoWorkflowFlowCallbackHook,
-            cancellationToken);
-    }
-
-    public Task DeleteFlowCallbackAsync(long flowCallbackId, CancellationToken cancellationToken = default)
-    {
-        return connection.DeleteAsync(
-            Route().Literal("flow_callbacks").Segment(flowCallbackId).Build(),
-            cancellationToken);
-    }
-
     public Task<JsonElement> CreateAsync(CreateDuoWorkflowRequest request,
         CancellationToken cancellationToken = default)
     {
@@ -274,13 +239,80 @@ internal sealed class DuoWorkflowsClient(IGitLabApiConnection connection) : IDuo
             cancellationToken);
     }
 
-    public Task SubmitRiskClassificationResultsAsync(SubmitDuoWorkflowRiskClassificationRequest request,
+    public Task SubmitRiskAssessmentResultsAsync(SubmitDuoWorkflowRiskAssessmentRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        return connection.PostAsync(
+            Route().Literal("tools").Literal("risk_assessment").Literal("results").Build(),
+            request,
+            GitLabJsonContext.Default.SubmitDuoWorkflowRiskAssessmentRequest,
+            cancellationToken);
+    }
+
+    public Task<JsonElement> GetCatalogItemsAsync(long workflowId,
+        CancellationToken cancellationToken = default)
+    {
+        return connection.GetAsync(
+            WorkflowRoute(workflowId).Literal("catalog_items").Build(),
+            GitLabJsonContext.Default.JsonElement,
+            cancellationToken);
+    }
+
+    public Task ExecuteAsync(string workflowId, ExecuteDuoWorkflowRequest? request = null,
+        CancellationToken cancellationToken = default)
+    {
+        Uri route = Route().Literal("workflows").Escaped(workflowId).Literal("execute").Build();
+        return request is null
+            ? connection.PostAsync(route, cancellationToken)
+            : connection.PostAsync(
+                route,
+                request,
+                GitLabJsonContext.Default.ExecuteDuoWorkflowRequest,
+                cancellationToken);
+    }
+
+    public Task RestartAsync(string workflowId, CancellationToken cancellationToken = default)
+    {
+        return connection.PostAsync(
+            Route().Literal("workflows").Escaped(workflowId).Literal("restart").Build(),
+            cancellationToken);
+    }
+
+    public Task<JsonElement> GetSessionFileAsync(string workflowId, long fileId,
+        CancellationToken cancellationToken = default)
+    {
+        return connection.GetAsync(
+            SessionFilesRoute(workflowId).Segment(fileId).Build(),
+            GitLabJsonContext.Default.JsonElement,
+            cancellationToken);
+    }
+
+    public Task<GitLabFileResponse> GetSessionFileRawAsync(string workflowId, long fileId,
+        CancellationToken cancellationToken = default)
+    {
+        return connection.GetFileAsync(
+            SessionFilesRoute(workflowId).Segment(fileId).Literal("raw").Build(),
+            cancellationToken);
+    }
+
+    public Task AuthorizeSessionFileUploadAsync(string workflowId,
         CancellationToken cancellationToken = default)
     {
         return connection.PostAsync(
-            Route().Literal("tools").Literal("risk_classification").Literal("results").Build(),
-            request,
-            GitLabJsonContext.Default.SubmitDuoWorkflowRiskClassificationRequest,
+            SessionFilesRoute(workflowId).Literal("authorize").Build(),
+            cancellationToken);
+    }
+
+    public Task UploadSessionFileAsync(string workflowId, GitLabFileUpload file,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        return connection.PostFileAsync(
+            SessionFilesRoute(workflowId).Build(),
+            file,
+            null,
             cancellationToken);
     }
 
@@ -293,4 +325,10 @@ internal sealed class DuoWorkflowsClient(IGitLabApiConnection connection) : IDuo
     {
         return Route().Literal("workflows").Segment(workflowId);
     }
+
+    private static GitLabRouteBuilder SessionFilesRoute(string workflowId)
+    {
+        return Route().Literal("workflows").Escaped(workflowId).Literal("session_files");
+    }
+
 }

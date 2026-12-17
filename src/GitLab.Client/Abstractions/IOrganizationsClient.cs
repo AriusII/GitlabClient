@@ -1,5 +1,6 @@
 using GitLab.Client.Models;
 using GitLab.Client.Models.Requests;
+using GitLab.Client.Query;
 
 namespace GitLab.Client.Abstractions;
 
@@ -30,5 +31,30 @@ public interface IOrganizationsClient
     Task DeleteAsync(long organizationId, CancellationToken cancellationToken = default);
 
     /// <summary>Restores a soft-deleted organization (<c>POST /organizations/:id/restore</c>).</summary>
-    Task RestoreAsync(long organizationId, CancellationToken cancellationToken = default);
+    Task<GitLabOrganization> RestoreAsync(long organizationId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Transfers ownership of users, their personal namespaces and projects to an organization
+    ///     (<c>POST /organizations/:id/transfer_users</c>).
+    /// </summary>
+    Task TransferUsersAsync(long organizationId, TransferOrganizationUsersRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Streams users in an organization (<c>GET /organizations/:id/users</c>). GitLab supports keyset
+    ///     pagination only for this route.
+    /// </summary>
+    IAsyncEnumerable<GitLabOrganizationUser> ListUsersAsync(long organizationId,
+        OrganizationUserListOptions? options = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Adds a user to an organization (<c>POST /organizations/:id/users</c>).</summary>
+    Task<GitLabOrganizationUser> AddUserAsync(long organizationId, AddOrganizationUserRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Updates an organization user's access level (<c>PUT /organizations/:id/users/:user_id</c>).</summary>
+    Task<GitLabOrganizationUser> UpdateUserAsync(long organizationId, long userId, UpdateOrganizationUserRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Removes a user from an organization (<c>DELETE /organizations/:id/users/:user_id</c>).</summary>
+    Task RemoveUserAsync(long organizationId, long userId, CancellationToken cancellationToken = default);
 }

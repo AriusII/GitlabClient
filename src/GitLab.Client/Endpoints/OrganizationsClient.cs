@@ -3,6 +3,7 @@ using GitLab.Client.Infrastructure.Http;
 using GitLab.Client.Infrastructure.Routing;
 using GitLab.Client.Models;
 using GitLab.Client.Models.Requests;
+using GitLab.Client.Query;
 
 using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
 
@@ -45,10 +46,114 @@ internal sealed class OrganizationsClient(IGitLabApiConnection connection) : IOr
             cancellationToken);
     }
 
-    public Task RestoreAsync(long organizationId, CancellationToken cancellationToken = default)
+    public Task<GitLabOrganization> RestoreAsync(long organizationId, CancellationToken cancellationToken = default)
     {
         return connection.PostAsync(
             GitLabRouteBuilder.Create("organizations").Segment(organizationId).Literal("restore").Build(),
+            GitLabJsonContext.Default.GitLabOrganization,
             cancellationToken);
     }
+
+    public Task TransferUsersAsync(long organizationId, TransferOrganizationUsersRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ValidateUserIds(request.UserIds);
+
+        return connection.PostAsync(
+            GitLabRouteBuilder.Create("organizations").Segment(organizationId).Literal("transfer_users").Build(),
+            request,
+            GitLabJsonContext.Default.TransferOrganizationUsersRequest,
+            cancellationToken);
+    }
+
+    public IAsyncEnumerable<GitLabOrganizationUser> ListUsersAsync(long organizationId,
+        OrganizationUserListOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        ValidateUserListOptions(options);
+
+        return connection.GetPagedAsync(
+            GitLabRouteBuilder.Create("organizations").Segment(organizationId).Literal("users")
+                .QueryFrom(options)
+                .Build(),
+            GitLabJsonContext.Default.GitLabOrganizationUserArray,
+            cancellationToken);
+    }
+
+    public Task<GitLabOrganizationUser> AddUserAsync(long organizationId, AddOrganizationUserRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        return connection.PostAsync(
+            GitLabRouteBuilder.Create("organizations").Segment(organizationId).Literal("users").Build(),
+            request,
+            GitLabJsonContext.Default.AddOrganizationUserRequest,
+            GitLabJsonContext.Default.GitLabOrganizationUser,
+            cancellationToken);
+    }
+
+    public Task<GitLabOrganizationUser> UpdateUserAsync(long organizationId, long userId,
+        UpdateOrganizationUserRequest request, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        return connection.PutAsync(
+            GitLabRouteBuilder.Create("organizations").Segment(organizationId).Literal("users").Segment(userId)
+                .Build(),
+            request,
+            GitLabJsonContext.Default.UpdateOrganizationUserRequest,
+            GitLabJsonContext.Default.GitLabOrganizationUser,
+            cancellationToken);
+    }
+
+    public Task RemoveUserAsync(long organizationId, long userId, CancellationToken cancellationToken = default)
+    {
+        return connection.DeleteAsync(
+            GitLabRouteBuilder.Create("organizations").Segment(organizationId).Literal("users").Segment(userId)
+                .Build(),
+            cancellationToken);
+    }
+
+    private static void ValidateUserIds(IReadOnlyList<long>? userIds)
+    {
+        if (userIds is null)
+        {
+            return;
+        }
+
+        if (userIds.Count > 50)
+        {
+            throw new ArgumentOutOfRangeException(nameof(userIds), "user_ids must contain at most 50 entries.");
+        }
+    }
+
+    private static void ValidateUserListOptions(OrganizationUserListOptions? options)
+    {
+        if (options is null)
+        {
+            return;
+        }
+
+        if (options.Value.Pagination is { Length: > 0 } pagination
+            && !string.Equals(pagination, "keyset", StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Organizations users only support keyset pagination.",
+                nameof(options));
+        }
+
+        if (options.Value.OrderBy is { Length: > 0 } orderBy
+            && !string.Equals(orderBy, "id", StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Organizations users can only order by id.", nameof(options));
+        }
+
+        if (options.Value.Sort is { Length: > 0 } sort
+            && !string.Equals(sort, "asc", StringComparison.Ordinal)
+            && !string.Equals(sort, "desc", StringComparison.Ordinal))
+        {
+            throw new ArgumentException("Organizations users sort must be asc or desc.", nameof(options));
+        }
+    }
+
 }

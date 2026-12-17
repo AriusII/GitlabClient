@@ -125,6 +125,29 @@ internal sealed class MergeRequestsClient(IGitLabApiConnection connection) : IMe
             cancellationToken);
     }
 
+    public Task<GitLabMergeRequest> CancelAutoMergeAsync(ProjectId projectId, long mergeRequestIid,
+        CancellationToken cancellationToken = default)
+    {
+        return connection.PostAsync(
+            MergeRequestRoute(projectId, mergeRequestIid).Literal("cancel_auto_merge").Build(),
+            GitLabJsonContext.Default.GitLabMergeRequest,
+            cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<GitLabAiSuggestedReviewer>> SetSuggestedReviewersAsync(
+        ProjectId projectId, long mergeRequestIid, SetSuggestedReviewersRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        return await connection.PostAsync(
+            MergeRequestRoute(projectId, mergeRequestIid).Literal("suggested_reviewers").Build(),
+            request,
+            GitLabJsonContext.Default.SetSuggestedReviewersRequest,
+            GitLabJsonContext.Default.GitLabAiSuggestedReviewerArray,
+            cancellationToken).ConfigureAwait(false);
+    }
+
     public Task<GitLabMergeRequest> GetChangesAsync(ProjectId projectId, long mergeRequestIid, bool? unidiff = null,
         CancellationToken cancellationToken = default)
     {

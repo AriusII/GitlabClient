@@ -61,6 +61,27 @@ internal sealed class JiraConnectClient(IGitLabApiConnection connection) : IJira
             cancellationToken);
     }
 
+    public Task<GitLabJiraConnectResult> CreateForgeUserDelegationAsync(CreateJiraForgeUserDelegationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        return connection.PostAsync(
+            GitLabRouteBuilder.Create("integrations").Literal("jira_forge").Literal("user_delegation").Build(),
+            request,
+            GitLabJsonContext.Default.CreateJiraForgeUserDelegationRequest,
+            GitLabJsonContext.Default.GitLabJiraConnectResult,
+            cancellationToken);
+    }
+
+    public Task<GitLabJiraConnectResult> DeleteForgeInstallationAsync(CancellationToken cancellationToken = default)
+    {
+        return connection.DeleteAsync(
+            GitLabRouteBuilder.Create("integrations").Literal("jira_forge").Literal("installation").Build(),
+            GitLabJsonContext.Default.GitLabJiraConnectResult,
+            cancellationToken);
+    }
+
     public Task<GitLabJiraConnectResult> RegisterForgeTokenAsync(CancellationToken cancellationToken = default)
     {
         return connection.PostAsync(
@@ -69,4 +90,5 @@ internal sealed class JiraConnectClient(IGitLabApiConnection connection) : IJira
             GitLabJsonContext.Default.GitLabJiraConnectResult,
             cancellationToken);
     }
+
 }

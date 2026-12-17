@@ -559,9 +559,8 @@ public interface IGitLabClient
     IContainerRegistryClient ContainerRegistry { get; }
 
     /// <summary>
-    ///     A handful of GitLab REST operations that carry no OpenAPI tag and share no natural home with any
-    ///     other resource client: the Gitaly-internal object pool RPC (<c>/internal/gitaly/object_pool_members</c>)
-    ///     and the Swagger compatible API description endpoints (<c>/swagger_doc</c>).
+    ///     The non-OpenAPI Gitaly-internal object pool RPC
+    ///     (<c>/internal/gitaly/object_pool_members</c>).
     /// </summary>
     IInternalClient Internal { get; }
 

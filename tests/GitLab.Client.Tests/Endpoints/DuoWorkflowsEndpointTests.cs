@@ -15,152 +15,9 @@ namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class DuoWorkflowsEndpointTests
 {
-    private const string FlowCallbackJson = """
-                                            {
-                                              "id": 42,
-                                              "url": "https://autoflow.example.com/duo/callbacks",
-                                              "name": "AutoFlow",
-                                              "signing_token_set": true,
-                                              "token_set": false,
-                                              "created_at": "2026-07-22T11:37:00Z"
-                                            }
-                                            """;
-
     private static readonly Uri BaseAddress = new("https://gitlab.example/api/v4/");
 
     private static readonly int[] ExpectedAgentPrivileges = [1, 2];
-
-    [Fact]
-    public async Task ListFlowCallbacksAsync_BuildsTheFlowCallbacksRoute_AndDeserializesThePayload()
-    {
-        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = new StringContent($"[{FlowCallbackJson}]", Encoding.UTF8, "application/json")
-        });
-
-        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
-        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
-
-        List<GitLabDuoWorkflowFlowCallbackHook> hooks = [];
-        await foreach (GitLabDuoWorkflowFlowCallbackHook hook in
-                       repository.ListFlowCallbacksAsync(cancellationToken: TestContext.Current.CancellationToken))
-        {
-            hooks.Add(hook);
-        }
-
-        Assert.Equal(HttpMethod.Get, handler.LastRequest?.Method);
-        Assert.Equal("https://gitlab.example/api/v4/ai/duo_workflows/flow_callbacks",
-            handler.LastRequest?.RequestUri?.AbsoluteUri);
-
-        GitLabDuoWorkflowFlowCallbackHook single = Assert.Single(hooks);
-        Assert.Equal(42, single.Id);
-        Assert.Equal(new Uri("https://autoflow.example.com/duo/callbacks"), single.Url);
-        Assert.Equal("AutoFlow", single.Name);
-        Assert.True(single.SigningTokenSet);
-        Assert.False(single.TokenSet);
-        Assert.Equal(new DateTimeOffset(2026, 7, 22, 11, 37, 0, TimeSpan.Zero), single.CreatedAt);
-    }
-
-    [Fact]
-    public async Task ListFlowCallbacksAsync_ProjectsThePagingOptionsOntoTheQueryString()
-    {
-        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = new StringContent("[]", Encoding.UTF8, "application/json")
-        });
-
-        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
-        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
-
-        List<GitLabDuoWorkflowFlowCallbackHook> hooks = [];
-        await foreach (GitLabDuoWorkflowFlowCallbackHook hook in repository.ListFlowCallbacksAsync(
-                           new DuoWorkflowFlowCallbackListOptions { Page = 2, PerPage = 75 },
-                           TestContext.Current.CancellationToken))
-        {
-            hooks.Add(hook);
-        }
-
-        Assert.Empty(hooks);
-
-        Assert.Equal("https://gitlab.example/api/v4/ai/duo_workflows/flow_callbacks?page=2&per_page=75",
-            handler.LastRequest?.RequestUri?.AbsoluteUri);
-    }
-
-    [Fact]
-    public async Task RegisterFlowCallbackAsync_PostsTheEndpointAndItsSecrets()
-    {
-        string? sentBody = null;
-
-        using StubHttpMessageHandler handler = new(request =>
-        {
-            sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
-
-            return new HttpResponseMessage(HttpStatusCode.Created)
-            {
-                Content = new StringContent(FlowCallbackJson, Encoding.UTF8, "application/json")
-            };
-        });
-
-        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
-        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
-
-        GitLabDuoWorkflowFlowCallbackHook hook = await repository.RegisterFlowCallbackAsync(
-            new RegisterDuoWorkflowFlowCallbackRequest
-            {
-                Url = new Uri("https://autoflow.example.com/duo/callbacks"),
-                Name = "AutoFlow",
-                SigningToken = "whsec_abc"
-            },
-            TestContext.Current.CancellationToken);
-
-        Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
-        Assert.Equal("https://gitlab.example/api/v4/ai/duo_workflows/flow_callbacks",
-            handler.LastRequest?.RequestUri?.AbsoluteUri);
-
-        // "token" is unset and must be omitted rather than sent as null.
-        Assert.Equal(
-            """
-            {"url":"https://autoflow.example.com/duo/callbacks","name":"AutoFlow","signing_token":"whsec_abc"}
-            """,
-            sentBody);
-
-        Assert.Equal(42, hook.Id);
-    }
-
-    [Fact]
-    public async Task GetFlowCallbackAsync_BuildsTheSingleFlowCallbackRoute()
-    {
-        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = new StringContent(FlowCallbackJson, Encoding.UTF8, "application/json")
-        });
-
-        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
-        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
-
-        GitLabDuoWorkflowFlowCallbackHook hook =
-            await repository.GetFlowCallbackAsync(42, TestContext.Current.CancellationToken);
-
-        Assert.Equal("https://gitlab.example/api/v4/ai/duo_workflows/flow_callbacks/42",
-            handler.LastRequest?.RequestUri?.AbsoluteUri);
-        Assert.Equal(42, hook.Id);
-        Assert.Equal(new Uri("https://autoflow.example.com/duo/callbacks"), hook.Url);
-    }
-
-    [Fact]
-    public async Task DeleteFlowCallbackAsync_SendsDeleteAndExpectsNoBody()
-    {
-        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NoContent));
-
-        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
-        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
-
-        await repository.DeleteFlowCallbackAsync(42, TestContext.Current.CancellationToken);
-
-        Assert.Equal(HttpMethod.Delete, handler.LastRequest?.Method);
-        Assert.Equal("https://gitlab.example/api/v4/ai/duo_workflows/flow_callbacks/42",
-            handler.LastRequest?.RequestUri?.AbsoluteUri);
-    }
 
     [Fact]
     public async Task CreateAsync_SendsTheEnumWireValues_AndReturnsTheRawBody()
@@ -189,7 +46,6 @@ public sealed class DuoWorkflowsEndpointTests
                 Environment = GitLabDuoWorkflowEnvironment.ChatPartial,
                 Source = GitLabDuoWorkflowSource.MergeRequestFixPipeline,
                 AgentPrivileges = [1, 2],
-                CallbackHookId = 42,
                 AdditionalContext =
                 [
                     new DuoWorkflowAdditionalContext { Category = "file", Content = "README.md" }
@@ -208,7 +64,6 @@ public sealed class DuoWorkflowsEndpointTests
         Assert.Equal("gitlab-org/gitlab", root.GetProperty("project_id").GetString());
         Assert.Equal("chat_partial", root.GetProperty("environment").GetString());
         Assert.Equal("merge_request_fix_pipeline", root.GetProperty("source").GetString());
-        Assert.Equal(42, root.GetProperty("callback_hook_id").GetInt64());
         Assert.Equal(ExpectedAgentPrivileges,
             root.GetProperty("agent_privileges").EnumerateArray().Select(static e => e.GetInt32()).ToArray());
 
@@ -839,7 +694,59 @@ public sealed class DuoWorkflowsEndpointTests
     }
 
     [Fact]
-    public async Task SubmitRiskClassificationResultsAsync_PostsTheClaimsAndExpectsNoContent()
+    public async Task ExecuteAsync_OmitsNullFieldsAndEscapesWorkflowId()
+    {
+        string? sentBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
+
+        await repository.ExecuteAsync("session/7 beta",
+            new ExecuteDuoWorkflowRequest { ProjectId = "group/project", Detached = true },
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal("https://gitlab.example/api/v4/ai/duo_workflows/workflows/session%2F7%20beta/execute",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal("""{"project_id":"group/project","detached":true}""", sentBody);
+    }
+
+    [Fact]
+    public async Task UploadSessionFileAsync_EscapesWorkflowIdAndUsesFilePart()
+    {
+        string? content = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            content = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(HttpStatusCode.Created)
+            {
+                Content = new StringContent("{}", Encoding.UTF8, "application/json")
+            };
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
+        using MemoryStream fileBytes = new([1, 2, 3]);
+
+        await repository.UploadSessionFileAsync("session/7 beta", new GitLabFileUpload
+        {
+            Content = fileBytes,
+            FileName = "image.png",
+            ContentType = "image/png"
+        }, TestContext.Current.CancellationToken);
+
+        Assert.Equal("https://gitlab.example/api/v4/ai/duo_workflows/workflows/session%2F7%20beta/session_files",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.NotNull(content);
+        string unquotedContent = content.Replace("\"", string.Empty, StringComparison.Ordinal);
+        Assert.Contains("name=file", unquotedContent);
+        Assert.Contains("filename=image.png", unquotedContent);
+    }
+
+    [Fact]
+    public async Task SubmitRiskAssessmentResultsAsync_PostsTheClaimsAndExpectsNoContent()
     {
         string? sentBody = null;
 
@@ -852,15 +759,16 @@ public sealed class DuoWorkflowsEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
 
-        await repository.SubmitRiskClassificationResultsAsync(
-            new SubmitDuoWorkflowRiskClassificationRequest
+        await repository.SubmitRiskAssessmentResultsAsync(
+            new SubmitDuoWorkflowRiskAssessmentRequest
             {
                 ProjectId = "7",
                 MergeRequestIid = 12,
                 DiffSha = "0123456789abcdef0123456789abcdef01234567",
+                WorkflowId = 42,
                 Claims =
                 [
-                    new DuoWorkflowRiskClassificationClaim
+                    new DuoWorkflowRiskAssessmentClaim
                     {
                         Name = "touches_auth", Value = "true", Evidence = "lib/auth.rb:42"
                     }
@@ -870,12 +778,115 @@ public sealed class DuoWorkflowsEndpointTests
             TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
-        Assert.Equal("https://gitlab.example/api/v4/ai/duo_workflows/tools/risk_classification/results",
+        Assert.Equal("https://gitlab.example/api/v4/ai/duo_workflows/tools/risk_assessment/results",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
 
         Assert.NotNull(sentBody);
         using JsonDocument sent = JsonDocument.Parse(sentBody!);
         Assert.Equal("touches_auth", sent.RootElement.GetProperty("claims")[0].GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task SubmitRiskAssessmentResultsAsync_OmitsNullOptionalFields()
+    {
+        string? sentBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(HttpStatusCode.NoContent);
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
+
+        await repository.SubmitRiskAssessmentResultsAsync(new SubmitDuoWorkflowRiskAssessmentRequest
+        {
+            ProjectId = "7",
+            MergeRequestIid = 12,
+            DiffSha = "0123456789abcdef0123456789abcdef01234567",
+            WorkflowId = 42,
+            Claims =
+            [
+                new DuoWorkflowRiskAssessmentClaim { Name = "touches_auth", Value = "false" }
+            ]
+        }, TestContext.Current.CancellationToken);
+
+        Assert.DoesNotContain("evidence", sentBody);
+        Assert.DoesNotContain("summary", sentBody);
+    }
+
+    [Fact]
+    public async Task GetCatalogItemsAsync_UsesTheInternalWorkflowRoute()
+    {
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""{"item":{"id":3},"sub_items":[]}""", Encoding.UTF8, "application/json")
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
+
+        JsonElement result = await repository.GetCatalogItemsAsync(42,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            "https://gitlab.example/api/v4/ai/duo_workflows/workflows/42/catalog_items",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal(3, result.GetProperty("item").GetProperty("id").GetInt32());
+    }
+
+    [Fact]
+    public async Task SessionFileOperations_EscapeWorkflowIdsAndPreserveFileSemantics()
+    {
+        byte[] bytes = [1, 2, 3];
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            if (request.RequestUri?.AbsolutePath.EndsWith("/raw", StringComparison.Ordinal) == true)
+            {
+                return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) };
+            }
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""{"id":7,"content":"AQID"}""", Encoding.UTF8, "application/json")
+            };
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
+
+        JsonElement metadata = await repository.GetSessionFileAsync("session/7 beta", 9,
+            TestContext.Current.CancellationToken);
+        Assert.Equal(
+            "https://gitlab.example/api/v4/ai/duo_workflows/workflows/session%2F7%20beta/session_files/9",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal("AQID", metadata.GetProperty("content").GetString());
+
+        using GitLabFileResponse raw = await repository.GetSessionFileRawAsync(
+            "session/7 beta", 9, TestContext.Current.CancellationToken);
+        using MemoryStream copy = new();
+        await raw.Content.CopyToAsync(copy, TestContext.Current.CancellationToken);
+        Assert.Equal(bytes, copy.ToArray());
+
+        await repository.AuthorizeSessionFileUploadAsync("session/7 beta",
+            TestContext.Current.CancellationToken);
+        Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
+        Assert.Equal(
+            "https://gitlab.example/api/v4/ai/duo_workflows/workflows/session%2F7%20beta/session_files/authorize",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+    }
+
+    [Fact]
+    public async Task RestartAsync_PostsTheEscapedWorkflowRouteWithoutABody()
+    {
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created));
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        DuoWorkflowsClient repository = new(new GitLabApiConnection(httpClient));
+
+        await repository.RestartAsync("session/7 beta", TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
+        Assert.Null(handler.LastRequest?.Content);
+        Assert.Equal(
+            "https://gitlab.example/api/v4/ai/duo_workflows/workflows/session%2F7%20beta/restart",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
     }
 
     [Fact]

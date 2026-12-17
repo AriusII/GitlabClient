@@ -967,6 +967,21 @@ public sealed class ProjectImportEndpointTests
             handler.LastRequest?.RequestUri?.AbsoluteUri);
     }
 
+    [Fact]
+    public async Task ReceiveGitHubWebhookAsync_PostsTheNamespacedProjectRouteWithoutABody()
+    {
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK));
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        ProjectImportClient repository = new(new GitLabApiConnection(httpClient));
+
+        await repository.ReceiveGitHubWebhookAsync(27, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
+        Assert.Null(handler.LastRequest?.Content);
+        Assert.Equal("https://gitlab.example/api/v4/projects/27/github/webhooks",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+    }
+
     [Theory]
     [MemberData(nameof(SecretBearingRequests))]
     public void SecretBearingImportRequests_ToString_RedactsCredentialsAndPresignedUrls(object request,

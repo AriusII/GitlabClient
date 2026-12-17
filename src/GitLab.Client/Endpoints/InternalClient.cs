@@ -29,25 +29,4 @@ internal sealed class InternalClient(IGitLabApiConnection connection) : IInterna
             cancellationToken);
     }
 
-    /// <summary>The spec declares no response schema, so the answer is a raw <see cref="JsonElement" />.</summary>
-    public Task<JsonElement> GetSwaggerDocumentationAsync(CancellationToken cancellationToken = default)
-    {
-        return connection.GetAsync(
-            GitLabRouteBuilder.Create("swagger_doc").Build(),
-            GitLabJsonContext.Default.JsonElement,
-            cancellationToken);
-    }
-
-    /// <summary>The spec declares no response schema, so the answer is a raw <see cref="JsonElement" />.</summary>
-    public Task<JsonElement> GetSwaggerDocumentationAsync(string name, string? locale = null,
-        CancellationToken cancellationToken = default)
-    {
-        return connection.GetAsync(
-            GitLabRouteBuilder.Create("swagger_doc")
-                .Escaped(name)
-                .Query("locale", locale)
-                .Build(),
-            GitLabJsonContext.Default.JsonElement,
-            cancellationToken);
-    }
 }

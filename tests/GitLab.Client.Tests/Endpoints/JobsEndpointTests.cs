@@ -939,6 +939,31 @@ public sealed class JobsEndpointTests
     }
 
     [Fact]
+    public async Task GetRuntimeEnvironmentKeyAsync_BuildsRunnerScopedRoute_WithOptionalTokenQuery()
+    {
+        const string Json = """{"runtime_environment_key":"42/s_machineid/data"}""";
+
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        JobsClient repository = new(connection);
+
+        GitLabRuntimeEnvironmentKey result = await repository.GetRuntimeEnvironmentKeyAsync(
+            469,
+            new JobRuntimeEnvironmentKeyOptions { Token = "job-token" },
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Get, handler.LastRequest?.Method);
+        Assert.Equal("https://gitlab.example/api/v4/jobs/469/runtime_environment_key?token=job-token",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal("42/s_machineid/data", result.RuntimeEnvironmentKey);
+    }
+
+    [Fact]
     public async Task UploadArtifactsAsync_PostsMultipartFormData_WithTheFileAndTheOptionalFields()
     {
         string? sentBody = null;

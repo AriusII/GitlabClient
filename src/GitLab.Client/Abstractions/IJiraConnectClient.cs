@@ -123,6 +123,19 @@ public interface IJiraConnectClient
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    ///     Creates a short-lived GitLab-signed delegation token for a Jira user and Jira site
+    ///     (<c>POST /integrations/jira_forge/user_delegation</c>).
+    /// </summary>
+    Task<GitLabJiraConnectResult> CreateForgeUserDelegationAsync(CreateJiraForgeUserDelegationRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Removes the GitLab for Jira (Forge) installation
+    ///     (<c>DELETE /integrations/jira_forge/installation</c>).
+    /// </summary>
+    Task<GitLabJiraConnectResult> DeleteForgeInstallationAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
     ///     Registers the Forge app's system token with GitLab
     ///     (<c>POST /integrations/jira_forge/installation/forge_token</c>), so GitLab can push development
     ///     information straight to Jira instead of waiting to be polled.

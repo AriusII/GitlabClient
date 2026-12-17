@@ -97,6 +97,13 @@ public interface IMergeRequestsClient
     Task<GitLabMergeRequest> CancelMergeWhenPipelineSucceedsAsync(ProjectId projectId, long mergeRequestIid,
         CancellationToken cancellationToken = default);
 
+    Task<GitLabMergeRequest> CancelAutoMergeAsync(ProjectId projectId, long mergeRequestIid,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<GitLabAiSuggestedReviewer>> SetSuggestedReviewersAsync(
+        ProjectId projectId, long mergeRequestIid, SetSuggestedReviewersRequest request,
+        CancellationToken cancellationToken = default);
+
     /// <summary>
     ///     Reads the merge request together with its per-file diffs
     ///     (<c>GET /projects/:id/merge_requests/:iid/changes</c>), which land on

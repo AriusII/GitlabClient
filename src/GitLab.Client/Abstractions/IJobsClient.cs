@@ -97,6 +97,13 @@ public interface IJobsClient
         JobArtifactsByTokenDownloadOptions? options = null, CancellationToken cancellationToken = default);
 
     /// <summary>
+    ///     Retrieves the runtime environment key linked to a job
+    ///     (<c>GET /jobs/:id/runtime_environment_key</c>).
+    /// </summary>
+    Task<GitLabRuntimeEnvironmentKey> GetRuntimeEnvironmentKeyAsync(long jobId,
+        JobRuntimeEnvironmentKeyOptions? options = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
     ///     Uploads a job's artifacts (<c>POST /jobs/:id/artifacts</c>) - the runner side of artifact
     ///     storage. <paramref name="file" /> becomes the multipart <c>file</c> part; the spec also allows a
     ///     second, optional binary <c>metadata</c> part, which cannot be represented here because the

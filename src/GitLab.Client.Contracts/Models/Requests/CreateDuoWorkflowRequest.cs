@@ -66,13 +66,6 @@ public sealed record CreateDuoWorkflowRequest
     public GitLabDuoWorkflowSource? Source { get; init; }
 
     /// <summary>
-    ///     <see cref="GitLabDuoWorkflowFlowCallbackHook.Id" /> of a registered callback endpoint. When set,
-    ///     GitLab POSTs flow lifecycle events there instead of leaving the client to poll. The hook must
-    ///     belong to the project or namespace the flow runs in, or to one of its ancestor groups.
-    /// </summary>
-    public long? CallbackHookId { get; init; }
-
-    /// <summary>
     ///     An opaque string echoed back in every callback payload, for correlating callbacks with the
     ///     request that triggered them. At most 255 characters.
     /// </summary>
