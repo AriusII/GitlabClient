@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for <c>GET /projects/:id/ai_agent/sessions</c>.</summary>

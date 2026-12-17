@@ -1,11 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.GraphQL.Protocol;
-
-using GitLabGraphQLJsonContext = GitLab.Client.GraphQL.Serialization.GitLabGraphQLJsonContext;
-
 namespace GitLab.Client.Tests.GraphQL.Protocol;
 
 /// <summary>
@@ -13,18 +5,18 @@ namespace GitLab.Client.Tests.GraphQL.Protocol;
 ///     envelope itself must remain source-generated and camelCase so native-AOT callers can supply arbitrary typed
 ///     operation variables without a reflection serialization fallback.
 /// </summary>
-public sealed class GitLabGraphQLProtocolTests
+public sealed class GitLabGraphQlProtocolTests
 {
     [Fact]
     public void Create_SerializesCamelCaseVariablesAndOperationNameThroughSourceGeneratedContexts()
     {
-        GitLabGraphQLRequest request = GitLabGraphQLRequest.Create(
+        GitLabGraphQlRequest request = GitLabGraphQlRequest.Create(
             "query GetWorkItem($namespaceFullPath: ID!, $workItemIid: String!) { workItem { id } }",
             CreateVariables(),
-            GraphQLProtocolTestJsonContext.Default.GraphQLProtocolVariables,
+            GraphQlProtocolTestJsonContext.Default.GraphQlProtocolVariables,
             "GetWorkItem");
 
-        string json = JsonSerializer.Serialize(request, GitLabGraphQLJsonContext.Default.GitLabGraphQLRequest);
+        string json = JsonSerializer.Serialize(request, GitLabGraphQLJsonContext.Default.GitLabGraphQlRequest);
 
         using JsonDocument document = JsonDocument.Parse(json);
         JsonElement envelope = document.RootElement;
@@ -43,13 +35,13 @@ public sealed class GitLabGraphQLProtocolTests
     [Fact]
     public void Create_NormalizesWhitespaceOperationNameAndOmitsItFromTheWireEnvelope()
     {
-        GitLabGraphQLRequest request = GitLabGraphQLRequest.Create(
+        GitLabGraphQlRequest request = GitLabGraphQlRequest.Create(
             "query { currentUser { id } }",
             CreateVariables(),
-            GraphQLProtocolTestJsonContext.Default.GraphQLProtocolVariables,
+            GraphQlProtocolTestJsonContext.Default.GraphQlProtocolVariables,
             " \t\r\n ");
 
-        string json = JsonSerializer.Serialize(request, GitLabGraphQLJsonContext.Default.GitLabGraphQLRequest);
+        string json = JsonSerializer.Serialize(request, GitLabGraphQLJsonContext.Default.GitLabGraphQlRequest);
 
         using JsonDocument document = JsonDocument.Parse(json);
 
@@ -58,13 +50,45 @@ public sealed class GitLabGraphQLProtocolTests
     }
 
     [Fact]
+    public void QueryAndMutation_FactoryMethods_CreateNormalizedEnvelopesWithoutVariables()
+    {
+        GitLabGraphQlRequest query = GitLabGraphQlRequest.CreateQuery("query { currentUser { id } }", "CurrentUser");
+        GitLabGraphQlRequest mutation = GitLabGraphQlRequest.CreateMutation(
+            "mutation { workItemDelete(input: { id: \"gid://gitlab/WorkItem/1\" }) { errors } }");
+
+        Assert.Equal("query { currentUser { id } }", query.Query);
+        Assert.Equal("CurrentUser", query.OperationName);
+        Assert.Null(query.Variables);
+        Assert.Equal("mutation { workItemDelete(input: { id: \"gid://gitlab/WorkItem/1\" }) { errors } }",
+            mutation.Query);
+        Assert.Null(mutation.OperationName);
+        Assert.Null(mutation.Variables);
+    }
+
+    [Fact]
+    public void WithVariablesAndWithOperationName_CopyAndNormalizeTheRequest()
+    {
+        GitLabGraphQlRequest request = GitLabGraphQlRequest.CreateQuery(
+                "query GetWorkItem($namespaceFullPath: ID!, $workItemIid: String!) { workItem { id } }")
+            .WithVariables(CreateVariables(), GraphQlProtocolTestJsonContext.Default.GraphQlProtocolVariables)
+            .WithOperationName("GetWorkItem");
+
+        string json = JsonSerializer.Serialize(request, GitLabGraphQLJsonContext.Default.GitLabGraphQlRequest);
+        using JsonDocument document = JsonDocument.Parse(json);
+
+        Assert.Equal("GetWorkItem", request.OperationName);
+        Assert.Equal("group/project",
+            document.RootElement.GetProperty("variables").GetProperty("namespaceFullPath").GetString());
+    }
+
+    [Fact]
     public void Create_RejectsANullQuery()
     {
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() =>
-            GitLabGraphQLRequest.Create(
+            GitLabGraphQlRequest.Create(
                 null!,
                 CreateVariables(),
-                GraphQLProtocolTestJsonContext.Default.GraphQLProtocolVariables));
+                GraphQlProtocolTestJsonContext.Default.GraphQlProtocolVariables));
 
         Assert.Equal("query", exception.ParamName);
     }
@@ -75,10 +99,10 @@ public sealed class GitLabGraphQLProtocolTests
     public void Create_RejectsAnEmptyOrWhitespaceQuery(string query)
     {
         ArgumentException exception = Assert.Throws<ArgumentException>(() =>
-            GitLabGraphQLRequest.Create(
+            GitLabGraphQlRequest.Create(
                 query,
                 CreateVariables(),
-                GraphQLProtocolTestJsonContext.Default.GraphQLProtocolVariables));
+                GraphQlProtocolTestJsonContext.Default.GraphQlProtocolVariables));
 
         Assert.Equal("query", exception.ParamName);
     }
@@ -87,7 +111,7 @@ public sealed class GitLabGraphQLProtocolTests
     public void Create_RejectsNullSourceGeneratedVariablesMetadata()
     {
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() =>
-            GitLabGraphQLRequest.Create(
+            GitLabGraphQlRequest.Create(
                 "query { currentUser { id } }",
                 CreateVariables(),
                 null!));
@@ -114,15 +138,15 @@ public sealed class GitLabGraphQLProtocolTests
             }
             """;
 
-        JsonTypeInfo<GitLabGraphQLResponse<GraphQLProtocolResponseData>> typeInfo =
+        JsonTypeInfo<GitLabGraphQlResponse<GraphQlProtocolResponseData>> typeInfo =
             GetResponseTypeInfo();
-        GitLabGraphQLResponse<GraphQLProtocolResponseData> response =
+        GitLabGraphQlResponse<GraphQlProtocolResponseData> response =
             JsonSerializer.Deserialize(json, typeInfo)
             ?? throw new InvalidOperationException(
                 "The source-generated GraphQL response metadata should deserialize.");
 
-        GitLabGraphQLError error = Assert.Single(response.Errors!);
-        GitLabGraphQLErrorLocation location = Assert.Single(error.Locations!);
+        GitLabGraphQlError error = Assert.Single(response.Errors!);
+        GitLabGraphQlErrorLocation location = Assert.Single(error.Locations!);
 
         Assert.Equal("Visible work item", response.Data?.Title);
         Assert.True(response.HasErrors);
@@ -141,46 +165,26 @@ public sealed class GitLabGraphQLProtocolTests
     [Fact]
     public void Response_HasErrorsIsFalseWhenErrorsAreAbsentOrEmpty()
     {
-        GitLabGraphQLResponse<GraphQLProtocolResponseData> absent = new()
+        GitLabGraphQlResponse<GraphQlProtocolResponseData> absent = new()
         {
-            Data = new GraphQLProtocolResponseData { Title = "Visible work item" }
+            Data = new GraphQlProtocolResponseData { Title = "Visible work item" }
         };
-        GitLabGraphQLResponse<GraphQLProtocolResponseData> empty = new() { Errors = Array.Empty<GitLabGraphQLError>() };
+        GitLabGraphQlResponse<GraphQlProtocolResponseData> empty = new() { Errors = [] };
 
         Assert.False(absent.HasErrors);
         Assert.False(empty.HasErrors);
     }
 
-    private static GraphQLProtocolVariables CreateVariables()
+    private static GraphQlProtocolVariables CreateVariables()
     {
-        return new GraphQLProtocolVariables { NamespaceFullPath = "group/project", WorkItemIid = "42" };
+        return new GraphQlProtocolVariables { NamespaceFullPath = "group/project", WorkItemIid = "42" };
     }
 
-    private static JsonTypeInfo<GitLabGraphQLResponse<GraphQLProtocolResponseData>> GetResponseTypeInfo()
+    private static JsonTypeInfo<GitLabGraphQlResponse<GraphQlProtocolResponseData>> GetResponseTypeInfo()
     {
-        return (JsonTypeInfo<GitLabGraphQLResponse<GraphQLProtocolResponseData>>)
-            (GraphQLProtocolTestJsonContext.Default.GetTypeInfo(
-                 typeof(GitLabGraphQLResponse<GraphQLProtocolResponseData>))
+        return (JsonTypeInfo<GitLabGraphQlResponse<GraphQlProtocolResponseData>>)
+            (GraphQlProtocolTestJsonContext.Default.GetTypeInfo(
+                 typeof(GitLabGraphQlResponse<GraphQlProtocolResponseData>))
              ?? throw new InvalidOperationException("The test response envelope must have generated JSON metadata."));
     }
 }
-
-internal sealed record GraphQLProtocolVariables
-{
-    public required string NamespaceFullPath { get; init; }
-
-    public required string WorkItemIid { get; init; }
-}
-
-internal sealed record GraphQLProtocolResponseData
-{
-    public required string Title { get; init; }
-}
-
-[JsonSourceGenerationOptions(
-    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    RespectNullableAnnotations = true)]
-[JsonSerializable(typeof(GraphQLProtocolVariables))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GraphQLProtocolResponseData>))]
-internal sealed partial class GraphQLProtocolTestJsonContext : JsonSerializerContext;

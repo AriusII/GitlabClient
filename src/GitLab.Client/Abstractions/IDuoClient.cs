@@ -1,8 +1,3 @@
-using System.Text.Json;
-
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>
@@ -141,6 +136,40 @@ public interface IDuoClient
     ///     licence, so read it rather than hard-coding a vocabulary.
     /// </remarks>
     Task<JsonElement> GetGlqlSchemaAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Executes an Orbit query against the connected knowledge graph service (<c>POST /orbit/query</c>).</summary>
+    Task<GitLabOrbitQueryResponse> ExecuteOrbitQueryAsync(OrbitQueryRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Executes a named Orbit query against the connected knowledge graph service
+    ///     (<c>POST /orbit/query/:name</c>).
+    /// </summary>
+    /// <param name="name">The deployed named-query identifier.</param>
+    /// <param name="request">
+    ///     Optional. Passing <see langword="null" /> sends no body at all; pass an object to send
+    ///     parameters, response format and source type.
+    /// </param>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    Task<GitLabOrbitQueryResponse> ExecuteOrbitNamedQueryAsync(string name, OrbitNamedQueryRequest? request = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Resolves one Orbit token to summary context and optional graph expansion (<c>POST /orbit/context</c>).</summary>
+    Task<GitLabOrbitContext> GetOrbitContextAsync(OrbitContextRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Lists Orbit skills deployed with the connected knowledge graph service (<c>GET /orbit/skills</c>).</summary>
+    Task<GitLabOrbitSkills> GetOrbitSkillsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>Retrieves one deployed Orbit skill tree (<c>GET /orbit/skills/:name</c>).</summary>
+    Task<GitLabOrbitSkill> GetOrbitSkillAsync(string name, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Downloads one deployed Orbit skill file as raw UTF-8 bytes
+    ///     (<c>GET /orbit/skills/:name/:path</c>).
+    /// </summary>
+    Task<GitLabFileResponse> GetOrbitSkillFileAsync(string name, string path,
+        CancellationToken cancellationToken = default);
 
     /// <summary>
     ///     Sends one JSON-RPC 2.0 request to GitLab's Model Context Protocol server - <c>initialize</c>,

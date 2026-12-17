@@ -1,12 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class PackagesCargoEndpointTests
@@ -163,5 +154,36 @@ public sealed class PackagesCargoEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/projects/7/packages/cargo/my-crate/1.2.3%2Bbuild.4/download",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task PublishCrateAsync_UploadsTheBinaryAsTheFileMultipartPart()
+    {
+        string? content = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            content = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        PackagesCargoClient repository = new(new GitLabApiConnection(httpClient));
+        using MemoryStream crate = new(CrateBytes);
+        GitLabFileUpload upload = new()
+        {
+            Content = crate, FileName = "my-crate.crate", ContentType = "application/gzip"
+        };
+
+        await repository.PublishCrateAsync(ProjectId.FromPath("group/sub/crates"), upload,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Put, handler.LastRequest?.Method);
+        Assert.Equal(
+            "https://gitlab.example/api/v4/projects/group%2Fsub%2Fcrates/packages/cargo/api/v1/crates/new",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.NotNull(content);
+        string unquotedContent = content.Replace("\"", string.Empty, StringComparison.Ordinal);
+        Assert.Contains("name=file", unquotedContent);
+        Assert.Contains("filename=my-crate.crate", unquotedContent);
     }
 }

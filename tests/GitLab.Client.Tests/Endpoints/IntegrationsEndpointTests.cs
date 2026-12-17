@@ -1,16 +1,3 @@
-using System.Net;
-using System.Reflection;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 /// <summary>
@@ -388,11 +375,11 @@ public sealed class IntegrationsEndpointTests
     [Fact]
     public async Task GetForGroupAsync_OnAnUnconfiguredIntegration_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Service Not Found" }""";
+        const string json = """{ "message": "404 Service Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -557,16 +544,20 @@ public sealed class IntegrationsEndpointTests
 
         Assert.Equal(51, TypedProjectIntegrationSetters.Count);
 
-        string[] declaredSlugs = typeof(GitLabIntegrationSlug)
-            .GetFields(BindingFlags.Public | BindingFlags.Static)
-            .Where(static field => field.IsLiteral && field.FieldType == typeof(string))
-            .Select(static field => (string)field.GetRawConstantValue()!)
-            .Order(StringComparer.Ordinal)
-            .ToArray();
-        string[] typedSetterSlugs = TypedProjectIntegrationSetters
-            .Select(static setter => setter.Slug)
-            .Order(StringComparer.Ordinal)
-            .ToArray();
+        string[] declaredSlugs =
+        [
+            .. typeof(GitLabIntegrationSlug)
+                .GetFields(BindingFlags.Public | BindingFlags.Static)
+                .Where(static field => field.IsLiteral && field.FieldType == typeof(string))
+                .Select(static field => (string)field.GetRawConstantValue()!)
+                .Order(StringComparer.Ordinal)
+        ];
+        string[] typedSetterSlugs =
+        [
+            .. TypedProjectIntegrationSetters
+                .Select(static setter => setter.Slug)
+                .Order(StringComparer.Ordinal)
+        ];
 
         Assert.Equal(declaredSlugs, typedSetterSlugs);
 
@@ -620,11 +611,11 @@ public sealed class IntegrationsEndpointTests
     [Fact]
     public async Task GetAsync_OnAnUnconfiguredIntegration_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Service Not Found" }""";
+        const string json = """{ "message": "404 Service Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

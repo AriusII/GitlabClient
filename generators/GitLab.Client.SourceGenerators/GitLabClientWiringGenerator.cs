@@ -1,11 +1,3 @@
-using System.Collections.Immutable;
-using System.Text;
-
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
-
 namespace GitLab.Client.SourceGenerators;
 
 /// <summary>
@@ -147,10 +139,12 @@ public sealed class GitLabClientWiringGenerator : IIncrementalGenerator
             return null;
         }
 
-        ImmutableArray<string> implementedInterfaces = endpoint.AllInterfaces
-            .Select(static candidate => candidate.ToDisplayString(TypeFormat))
-            .OrderBy(static candidate => candidate, StringComparer.Ordinal)
-            .ToImmutableArray();
+        ImmutableArray<string> implementedInterfaces =
+        [
+            .. endpoint.AllInterfaces
+                .Select(static candidate => candidate.ToDisplayString(TypeFormat))
+                .OrderBy(static candidate => candidate, StringComparer.Ordinal)
+        ];
 
         return new EndpointClientModel(
             endpoint.Name,
@@ -163,7 +157,7 @@ public sealed class GitLabClientWiringGenerator : IIncrementalGenerator
     private static List<ResourceClient> CollectResources(ImmutableArray<RootPropertyModel> properties,
         ImmutableArray<EndpointClientModel> endpointClients, SourceProductionContext context)
     {
-        Dictionary<string, EndpointClientModel> endpoints = new(StringComparer.Ordinal);
+        Dictionary<string, EndpointClientModel> endpoints = [with(StringComparer.Ordinal)];
 
         foreach (EndpointClientModel endpoint in endpointClients.OrderBy(static candidate => candidate.Name,
                      StringComparer.Ordinal))
@@ -177,7 +171,7 @@ public sealed class GitLabClientWiringGenerator : IIncrementalGenerator
             }
         }
 
-        List<ResourceClient> resources = new(properties.Length);
+        List<ResourceClient> resources = [with(properties.Length)];
 
         foreach (RootPropertyModel property in properties.OrderBy(static candidate => candidate.Name,
                      StringComparer.Ordinal))

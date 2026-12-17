@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
 
 /// <summary>Input for the documented <c>colorWidget</c> work-item mutation argument.</summary>

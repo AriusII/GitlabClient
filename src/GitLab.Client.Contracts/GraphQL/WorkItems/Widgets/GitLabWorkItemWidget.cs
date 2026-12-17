@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets;
 
 /// <summary>The closed polymorphic union of work-item widgets covered by the curated GraphQL operations.</summary>

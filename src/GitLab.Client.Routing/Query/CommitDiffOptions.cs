@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Options for a commit's diff (<c>GET /projects/:id/repository/commits/:sha/diff</c>).</summary>

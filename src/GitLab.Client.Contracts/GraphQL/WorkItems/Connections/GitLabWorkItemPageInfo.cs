@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Connections;
 
 /// <summary>Cursor pagination metadata emitted by GitLab GraphQL connections.</summary>

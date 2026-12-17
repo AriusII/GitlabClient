@@ -1,9 +1,3 @@
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>Wraps the GitLab "Merge Requests" API area (<c>/projects/{id}/merge_requests</c>).</summary>
@@ -95,6 +89,13 @@ public interface IMergeRequestsClient
     ///     (<c>POST /projects/:id/merge_requests/:iid/cancel_merge_when_pipeline_succeeds</c>).
     /// </summary>
     Task<GitLabMergeRequest> CancelMergeWhenPipelineSucceedsAsync(ProjectId projectId, long mergeRequestIid,
+        CancellationToken cancellationToken = default);
+
+    Task<GitLabMergeRequest> CancelAutoMergeAsync(ProjectId projectId, long mergeRequestIid,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<GitLabAiSuggestedReviewer>> SetSuggestedReviewersAsync(
+        ProjectId projectId, long mergeRequestIid, SetSuggestedReviewersRequest request,
         CancellationToken cancellationToken = default);
 
     /// <summary>

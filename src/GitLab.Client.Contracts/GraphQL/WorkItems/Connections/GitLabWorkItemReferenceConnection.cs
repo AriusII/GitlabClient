@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.GraphQL.WorkItems.Connections;
 
 /// <summary>A cursor-paginated, non-recursive GraphQL connection of hierarchy work-item references.</summary>

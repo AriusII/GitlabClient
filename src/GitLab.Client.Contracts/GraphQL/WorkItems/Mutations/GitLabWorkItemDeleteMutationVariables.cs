@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Mutations;
 
 /// <summary>The <c>variables</c> object for a curated <c>workItemDelete</c> operation.</summary>

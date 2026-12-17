@@ -6,7 +6,7 @@ namespace GitLab.Client.Models.Requests;
 ///     <para>
 ///         Unlike <see cref="CreatePersonalAccessTokenRequest" /> (the administrator route for another
 ///         user) only the name is mandatory here, because GitLab deliberately restricts what this route
-///         may grant: the accepted scopes are <see cref="GitLabTokenScopes.K8sProxy" /> and
+///         may grant: the accepted scopes are <see cref="GitLabTokenScopes.K8SProxy" /> and
 ///         <see cref="GitLabTokenScopes.SelfRotate" />. Anything wider must go through the UI or an
 ///         administrator route.
 ///     </para>

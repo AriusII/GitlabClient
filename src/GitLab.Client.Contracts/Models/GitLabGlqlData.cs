@@ -1,6 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The payload half of a <c>POST /glql</c> result: what was found, and where the page ends.</summary>

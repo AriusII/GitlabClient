@@ -1,12 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class KnowledgeGraphEndpointTests
@@ -14,7 +5,7 @@ public sealed class KnowledgeGraphEndpointTests
     [Fact]
     public async Task ListNamespacesAsync_GetsTheNamespacesRoute_AndDeserializesTheUnpaginatedArray()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1234,
@@ -26,7 +17,7 @@ public sealed class KnowledgeGraphEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -49,11 +40,11 @@ public sealed class KnowledgeGraphEndpointTests
     [Fact]
     public async Task EnableNamespaceAsync_PutsWithNoBody_AndEscapesANamespacePathId()
     {
-        const string Json = """{"id":1234,"root_namespace_id":5678,"created_at":"2025-01-01T00:00:00Z"}""";
+        const string json = """{"id":1234,"root_namespace_id":5678,"created_at":"2025-01-01T00:00:00Z"}""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -108,11 +99,11 @@ public sealed class KnowledgeGraphEndpointTests
     [Fact]
     public async Task EnableNamespaceAsync_OnForbidden_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

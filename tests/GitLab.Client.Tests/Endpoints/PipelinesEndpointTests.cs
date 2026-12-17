@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class PipelinesEndpointTests
@@ -16,7 +5,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task GetAsync_BuildsPipelineRoute_AndDeserializesPipeline()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 47,
                               "iid": 12,
@@ -51,7 +40,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -81,11 +70,11 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -102,7 +91,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task ListAsync_EncodesNamespacedProjectPath_AndAppliesQueryOptions()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 47,
@@ -123,7 +112,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -146,7 +135,7 @@ public sealed class PipelinesEndpointTests
             PerPage = 20
         };
 
-        List<GitLabPipeline> pipelines = new();
+        List<GitLabPipeline> pipelines = [];
         await foreach (GitLabPipeline pipeline in repository.ListAsync("gitlab-org/gitlab", options,
                            TestContext.Current.CancellationToken))
         {
@@ -175,7 +164,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task CreateAsync_PostsToSingularPipelineRoute_WithSerializedBody_AndDeserializesCreatedPipeline()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 61,
                               "sha": "384c444e840a515b23f21915ee5766b87068a70",
@@ -191,7 +180,7 @@ public sealed class PipelinesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -241,7 +230,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task CancelAsync_PostsToCancelRoute_WithNoBody_AndDeserializesUpdatedPipeline()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 47,
                               "sha": "a91957a858320c0e17f3a0eca7cfacbff50ea29a",
@@ -253,7 +242,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -272,7 +261,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task RetryAsync_PostsToRetryRoute_WithNoBody_AndDeserializesUpdatedPipeline()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 47,
                               "sha": "a91957a858320c0e17f3a0eca7cfacbff50ea29a",
@@ -284,7 +273,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -318,11 +307,11 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task DeleteAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -339,7 +328,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task ListForCurrentUserAsync_BuildsTheRootPipelinesRoute_AndAppliesQueryOptions()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 47,
@@ -367,7 +356,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -416,7 +405,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task GetLatestAsync_BuildsTheLatestRoute_AndEscapesASlashBearingRef()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 287,
                               "sha": "b91957a858320c0e17f3a0eca7cfacbff50ea29a",
@@ -437,7 +426,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -460,7 +449,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task GetLatestAsync_WithoutARef_SendsNoQueryString()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 287,
                               "sha": "b91957a858320c0e17f3a0eca7cfacbff50ea29a",
@@ -472,7 +461,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -488,7 +477,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task UpdateMetadataAsync_PutsTheNameToTheMetadataRoute_AndReturnsTheRenamedPipeline()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 47,
                               "sha": "a91957a858320c0e17f3a0eca7cfacbff50ea29a",
@@ -505,7 +494,7 @@ public sealed class PipelinesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -529,7 +518,7 @@ public sealed class PipelinesEndpointTests
         // execution_time is a float on the wire even though the spec types it as an integer, which is why
         // every duration in the test report DTOs is a double. A JUnit report with sub-second cases would
         // otherwise fail to deserialize on the very first call.
-        const string Json = """
+        const string json = """
                             {
                               "total_time": 5.6,
                               "total_count": 3,
@@ -567,7 +556,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -603,7 +592,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task GetTestReportSummaryAsync_BuildsTheSummaryRoute_AndDeserializesTotalsAndBuildIds()
     {
-        const string Json = """
+        const string json = """
                             {
                               "total": {
                                 "time": 0.42,
@@ -632,7 +621,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -658,7 +647,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task ListJobsAsync_BuildsThePipelineJobsRoute_AndAppliesPipelineOnlyFilters()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 81,
@@ -678,7 +667,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -709,7 +698,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task ListTriggerJobsAsync_BuildsTheTriggerJobsRoute_AndDeserializesTypedBridge()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 7,
@@ -736,7 +725,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -771,7 +760,7 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task ListVariablesAsync_BuildsThePipelineVariablesRoute_AndDeserializesVariables()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "key": "RUN_NIGHTLY_BUILD",
@@ -783,7 +772,7 @@ public sealed class PipelinesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -808,11 +797,11 @@ public sealed class PipelinesEndpointTests
     [Fact]
     public async Task ListVariablesAsync_OnForbiddenResponse_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

@@ -13,32 +13,32 @@ public sealed record GitLabWorkItemCompositionSources
     public required GitLabWorkItemCompositionSourceStatus LegacyRestEpic { get; init; }
 
     /// <summary>Status of the stable GraphQL work-item DTO.</summary>
-    public required GitLabWorkItemCompositionSourceStatus GraphQLCore { get; init; }
+    public required GitLabWorkItemCompositionSourceStatus GraphQlCore { get; init; }
 
     /// <summary>Status of the GraphQL description widget fragment.</summary>
-    public required GitLabWorkItemCompositionSourceStatus GraphQLDescriptionWidget { get; init; }
+    public required GitLabWorkItemCompositionSourceStatus GraphQlDescriptionWidget { get; init; }
 
     /// <summary>Status of the GraphQL assignees widget fragment.</summary>
-    public required GitLabWorkItemCompositionSourceStatus GraphQLAssigneesWidget { get; init; }
+    public required GitLabWorkItemCompositionSourceStatus GraphQlAssigneesWidget { get; init; }
 
     /// <summary>Status of the GraphQL health-status widget fragment.</summary>
-    public required GitLabWorkItemCompositionSourceStatus GraphQLHealthStatusWidget { get; init; }
+    public required GitLabWorkItemCompositionSourceStatus GraphQlHealthStatusWidget { get; init; }
 
     /// <summary>Status of the GraphQL start/due-date widget fragment.</summary>
-    public required GitLabWorkItemCompositionSourceStatus GraphQLStartAndDueDateWidget { get; init; }
+    public required GitLabWorkItemCompositionSourceStatus GraphQlStartAndDueDateWidget { get; init; }
 
     /// <summary>Status of the GraphQL color widget fragment.</summary>
-    public required GitLabWorkItemCompositionSourceStatus GraphQLColorWidget { get; init; }
+    public required GitLabWorkItemCompositionSourceStatus GraphQlColorWidget { get; init; }
 
     /// <summary>Status of the GraphQL labels widget fragment.</summary>
-    public required GitLabWorkItemCompositionSourceStatus GraphQLLabelsWidget { get; init; }
+    public required GitLabWorkItemCompositionSourceStatus GraphQlLabelsWidget { get; init; }
 
     /// <summary>Status of the GraphQL milestone widget fragment.</summary>
-    public required GitLabWorkItemCompositionSourceStatus GraphQLMilestoneWidget { get; init; }
+    public required GitLabWorkItemCompositionSourceStatus GraphQlMilestoneWidget { get; init; }
 
     /// <summary>Status of the GraphQL iteration widget fragment.</summary>
-    public required GitLabWorkItemCompositionSourceStatus GraphQLIterationWidget { get; init; }
+    public required GitLabWorkItemCompositionSourceStatus GraphQlIterationWidget { get; init; }
 
     /// <summary>Status of the GraphQL shallow hierarchy widget fragment.</summary>
-    public required GitLabWorkItemCompositionSourceStatus GraphQLHierarchyWidget { get; init; }
+    public required GitLabWorkItemCompositionSourceStatus GraphQlHierarchyWidget { get; init; }
 }

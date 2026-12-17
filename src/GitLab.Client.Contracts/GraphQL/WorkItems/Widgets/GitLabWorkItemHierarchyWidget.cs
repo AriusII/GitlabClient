@@ -1,8 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Connections;
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets;
 
 /// <summary>The shallow hierarchy fragment of a work item returned by <c>WorkItemWidgetHierarchy</c>.</summary>

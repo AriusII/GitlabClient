@@ -1,11 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 /// <summary>
@@ -25,11 +17,11 @@ public sealed class PackagesDebianRepositoryBTests
     [Fact]
     public async Task GetReleaseForProjectAsync_StreamsTheUnsignedReleaseFile()
     {
-        const string ReleaseBody = "Origin: Grep\nCodename: sid\n";
+        const string releaseBody = "Origin: Grep\nCodename: sid\n";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(ReleaseBody, Encoding.UTF8, "text/plain")
+            Content = new StringContent(releaseBody, Encoding.UTF8, "text/plain")
         });
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         GitLabApiConnection connection = new(httpClient);
@@ -45,7 +37,7 @@ public sealed class PackagesDebianRepositoryBTests
                 handler.LastRequest?.RequestUri?.AbsoluteUri);
 
             using StreamReader reader = new(response.Content);
-            Assert.Equal(ReleaseBody, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+            Assert.Equal(releaseBody, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
         }
     }
 

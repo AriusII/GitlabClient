@@ -1,8 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-
 namespace GitLab.Client.Tests.Generators;
 
 /// <summary>Tests the direct endpoint composition generator independently of the compiled client package.</summary>

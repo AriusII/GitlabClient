@@ -1,12 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class WorkspacesEndpointTests
@@ -16,11 +7,11 @@ public sealed class WorkspacesEndpointTests
     [Fact]
     public async Task GetAgentInfoAsync_BuildsTheInternalAgentwRoute_AndSurfacesTheRawPayload()
     {
-        const string Json = """{ "workspace_id": 7, "state": "running" }""";
+        const string json = """{ "workspace_id": 7, "state": "running" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -38,11 +29,11 @@ public sealed class WorkspacesEndpointTests
     [Fact]
     public async Task AuthorizeUserAccessAsync_SendsTheWorkspaceHostAndUserIdAsQueryParameters()
     {
-        const string Json = """{ "authorized": true }""";
+        const string json = """{ "authorized": true }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -61,11 +52,11 @@ public sealed class WorkspacesEndpointTests
     [Fact]
     public async Task AuthorizeUserAccessAsync_PercentEncodesTheWorkspaceHost()
     {
-        const string Json = """{ "authorized": true }""";
+        const string json = """{ "authorized": true }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -86,11 +77,11 @@ public sealed class WorkspacesEndpointTests
     [Fact]
     public async Task AuthorizeUserAccessAsync_OnUnauthorized_ThrowsGitLabAuthenticationException()
     {
-        const string Json = """{ "message": "401 Unauthorized" }""";
+        const string json = """{ "message": "401 Unauthorized" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Unauthorized)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

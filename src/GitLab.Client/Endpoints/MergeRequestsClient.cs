@@ -1,13 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class MergeRequestsClient(IGitLabApiConnection connection) : IMergeRequestsClient
@@ -123,6 +113,29 @@ internal sealed class MergeRequestsClient(IGitLabApiConnection connection) : IMe
             MergeRequestRoute(projectId, mergeRequestIid).Literal("cancel_merge_when_pipeline_succeeds").Build(),
             GitLabJsonContext.Default.GitLabMergeRequest,
             cancellationToken);
+    }
+
+    public Task<GitLabMergeRequest> CancelAutoMergeAsync(ProjectId projectId, long mergeRequestIid,
+        CancellationToken cancellationToken = default)
+    {
+        return connection.PostAsync(
+            MergeRequestRoute(projectId, mergeRequestIid).Literal("cancel_auto_merge").Build(),
+            GitLabJsonContext.Default.GitLabMergeRequest,
+            cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<GitLabAiSuggestedReviewer>> SetSuggestedReviewersAsync(
+        ProjectId projectId, long mergeRequestIid, SetSuggestedReviewersRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        return await connection.PostAsync(
+            MergeRequestRoute(projectId, mergeRequestIid).Literal("suggested_reviewers").Build(),
+            request,
+            GitLabJsonContext.Default.SetSuggestedReviewersRequest,
+            GitLabJsonContext.Default.GitLabAiSuggestedReviewerArray,
+            cancellationToken).ConfigureAwait(false);
     }
 
     public Task<GitLabMergeRequest> GetChangesAsync(ProjectId projectId, long mergeRequestIid, bool? unidiff = null,

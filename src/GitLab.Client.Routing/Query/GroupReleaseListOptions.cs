@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for listing every release in a group (<c>GET /groups/:id/releases</c>).</summary>

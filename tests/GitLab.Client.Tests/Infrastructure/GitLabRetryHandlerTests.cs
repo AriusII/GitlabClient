@@ -1,13 +1,3 @@
-using System.Diagnostics;
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-
-using GitLab.Client.Configuration;
-using GitLab.Client.Tests.TestSupport;
-
-using Microsoft.Extensions.DependencyInjection;
-
 namespace GitLab.Client.Tests.Infrastructure;
 
 /// <summary>
@@ -88,7 +78,7 @@ public sealed class GitLabRetryHandlerTests : IDisposable
     [Fact]
     public async Task SendAsync_RecoversOnceTheServerStopsFailing()
     {
-        using RecordingHttpMessageHandler handler = new(static (_, requestIndex) =>
+        using RecordingHttpMessageHandler handler = new((_, requestIndex) =>
             requestIndex < 2 ? TransientFailure(HttpStatusCode.ServiceUnavailable) : Ok());
         using HttpClient client = CreateClient(handler);
 
@@ -132,6 +122,53 @@ public sealed class GitLabRetryHandlerTests : IDisposable
     }
 
     [Fact]
+    public async Task SendAsync_HonoursAnHttpDateRetryAfterHeader()
+    {
+        DateTimeOffset retryAt = DateTimeOffset.UtcNow.AddMilliseconds(800);
+
+        using RecordingHttpMessageHandler handler = new((_, requestIndex) =>
+        {
+            if (requestIndex > 0)
+            {
+                return Ok();
+            }
+
+            HttpResponseMessage response = TransientFailure(HttpStatusCode.ServiceUnavailable);
+            response.Headers.RetryAfter = new RetryConditionHeaderValue(retryAt);
+            return response;
+        });
+        using HttpClient client = CreateClient(handler);
+
+        Stopwatch stopwatch = Stopwatch.StartNew();
+        using HttpResponseMessage response = await client.GetAsync(
+            new Uri("projects/1", UriKind.Relative), TestContext.Current.CancellationToken);
+        stopwatch.Stop();
+
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(stopwatch.Elapsed >= TimeSpan.FromMilliseconds(500),
+            $"Expected to honour HTTP-date Retry-After; only waited {stopwatch.Elapsed}.");
+    }
+
+    [Fact]
+    public async Task SendAsync_HonoursConfiguredMaxRetryAttempts()
+    {
+        using RecordingHttpMessageHandler handler = new(static (_, _) =>
+            TransientFailure(HttpStatusCode.TooManyRequests));
+        using HttpClient client = CreateClient(handler, options =>
+        {
+            options.MaxRetryAttempts = 1;
+            options.InitialRetryDelay = TimeSpan.FromMilliseconds(1);
+        });
+
+        using HttpResponseMessage response = await client.GetAsync(
+            new Uri("projects/1", UriKind.Relative), TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+    }
+
+    [Fact]
     public async Task SendAsync_DoesNotRetry_WhenRequestContentCannotBeSafelyResent()
     {
         // StreamContent wraps a stream this handler cannot prove is still at position 0 after the first
@@ -142,7 +179,7 @@ public sealed class GitLabRetryHandlerTests : IDisposable
             TransientFailure(HttpStatusCode.ServiceUnavailable));
         using HttpClient client = CreateClient(handler);
 
-        using MemoryStream body = new("{}"u8.ToArray());
+        using MemoryStream body = new([.. "{}"u8]);
         using StreamContent content = new(body);
         using HttpResponseMessage response = await client.PostAsync(
             new Uri("projects/1/hooks", UriKind.Relative), content, TestContext.Current.CancellationToken);
@@ -195,13 +232,15 @@ public sealed class GitLabRetryHandlerTests : IDisposable
         return new HttpResponseMessage(statusCode) { Content = new StringContent("{}") };
     }
 
-    private HttpClient CreateClient(HttpMessageHandler primaryHandler)
+    private HttpClient CreateClient(HttpMessageHandler primaryHandler,
+        Action<GitLabClientOptions>? configure = null)
     {
         ServiceCollection services = new();
         services.AddGitLabClient(options =>
             {
                 options.AccessToken = TestToken;
                 options.BaseAddress = GitLabBaseAddress;
+                configure?.Invoke(options);
             })
             .ConfigurePrimaryHttpMessageHandler(() => primaryHandler);
 

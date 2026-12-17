@@ -1,12 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class AuditEventsEndpointTests
@@ -51,7 +42,7 @@ public sealed class AuditEventsEndpointTests
             PerPage = 50
         };
 
-        List<GitLabAuditEvent> events = new();
+        List<GitLabAuditEvent> events = [];
         await foreach (GitLabAuditEvent item in repository.ListAsync(options, TestContext.Current.CancellationToken))
         {
             events.Add(item);
@@ -130,7 +121,7 @@ public sealed class AuditEventsEndpointTests
 
         GroupAuditEventListOptions options = new() { PerPage = 20 };
 
-        List<GitLabAuditEvent> events = new();
+        List<GitLabAuditEvent> events = [];
         await foreach (GitLabAuditEvent item in
                        repository.ListForGroupAsync("parent-group/subgroup", options,
                            TestContext.Current.CancellationToken))

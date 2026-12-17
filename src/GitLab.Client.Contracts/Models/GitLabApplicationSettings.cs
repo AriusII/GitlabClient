@@ -1,8 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Text.Json.Serialization;
-
-using GitLab.Client.Models.Requests;
-
 namespace GitLab.Client.Models;
 
 /// <summary>
@@ -793,6 +788,10 @@ public sealed record GitLabApplicationSettings
 
     public string? ProjectRepositoriesBlobsBatchLimit { get; init; }
 
+    public string? ProjectRepositoriesBlameLimit { get; init; }
+
+    public string? ProjectRepositoriesBlameUnauthenticatedLimit { get; init; }
+
     public string? ProjectsApiLimit { get; init; }
 
     public string? ProjectMembersApiLimit { get; init; }
@@ -1168,7 +1167,7 @@ public sealed record GitLabApplicationSettings
     public string? ZoektMaxProjectsForLegacySearch { get; init; }
 
     [JsonPropertyName("zoekt_max_restarts_15m")]
-    public string? ZoektMaxRestarts15m { get; init; }
+    public string? ZoektMaxRestarts15M { get; init; }
 
     public string? DuoWorkflowOauthApplicationId { get; init; }
 

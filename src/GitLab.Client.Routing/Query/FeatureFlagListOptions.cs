@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for listing a project's feature flags (<c>GET /projects/:id/feature_flags</c>).</summary>

@@ -1,16 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class PackagesGenericEndpointTests
@@ -433,12 +420,12 @@ public sealed class PackagesGenericEndpointTests
     [Fact]
     public async Task ListGoModuleVersionsAsync_BuildsTheAtVListRoute()
     {
-        const string ResponseBody = "v1.0.0\nv1.1.0\n";
+        const string responseBody = "v1.0.0\nv1.1.0\n";
 
         (HttpClient httpClient, StubHttpMessageHandler handler) = CreateClient(_ =>
             new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(ResponseBody, Encoding.UTF8, "text/plain")
+                Content = new StringContent(responseBody, Encoding.UTF8, "text/plain")
             });
 
         GitLabApiConnection connection = new(httpClient);
@@ -452,18 +439,18 @@ public sealed class PackagesGenericEndpointTests
             handler.LastRequest?.RequestUri?.AbsoluteUri);
 
         using StreamReader reader = new(file.Content);
-        Assert.Equal(ResponseBody, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(responseBody, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
     public async Task GetGoModuleVersionInfoAsync_BuildsTheDotInfoRoute_AndDeserializesThePascalCaseBody()
     {
-        const string InfoJson = """{"Version":"v1.0.0","Time":"2019-06-28T10:22:30Z"}""";
+        const string infoJson = """{"Version":"v1.0.0","Time":"2019-06-28T10:22:30Z"}""";
 
         (HttpClient httpClient, StubHttpMessageHandler handler) = CreateClient(_ =>
             new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(InfoJson, Encoding.UTF8, "application/json")
+                Content = new StringContent(infoJson, Encoding.UTF8, "application/json")
             });
 
         GitLabApiConnection connection = new(httpClient);
@@ -736,7 +723,7 @@ public sealed class PackagesGenericEndpointTests
     [Fact]
     public async Task ListPackagePipelinesAsync_BuildsTheCursorQueryString_AndReusesGitLabPipeline()
     {
-        const string PipelineJson = """
+        const string pipelineJson = """
                                     {
                                       "id": 1,
                                       "iid": 2,
@@ -749,7 +736,7 @@ public sealed class PackagesGenericEndpointTests
                                     }
                                     """;
 
-        string json = $"[{PipelineJson}]";
+        string json = $"[{pipelineJson}]";
 
         (HttpClient httpClient, StubHttpMessageHandler handler) = CreateClient(_ =>
             new HttpResponseMessage(HttpStatusCode.OK)

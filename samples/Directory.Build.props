@@ -7,7 +7,7 @@
     <PublishAot>true</PublishAot>
     <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
     <EnableAotAnalyzer>true</EnableAotAnalyzer>
-    <!-- CA2007 (ConfigureAwait) is a library-authoring rule; it doesn't apply to an application entry point. -->
+
     <NoWarn>$(NoWarn);CA2007</NoWarn>
   </PropertyGroup>
 

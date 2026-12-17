@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The sort key of <c>GET /projects/:id/packages/:package_id/package_files</c>.</summary>

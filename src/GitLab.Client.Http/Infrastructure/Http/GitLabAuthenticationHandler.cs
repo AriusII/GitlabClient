@@ -1,9 +1,3 @@
-using System.Net.Http.Headers;
-
-using GitLab.Client.Configuration;
-
-using Microsoft.Extensions.Options;
-
 namespace GitLab.Client.Infrastructure.Http;
 
 internal sealed class GitLabAuthenticationHandler(IOptionsMonitor<GitLabClientOptions> options) : DelegatingHandler

@@ -1,16 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class CommitsEndpointTests
@@ -18,7 +5,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task GetAsync_BuildsExpectedRoute_AndDeserializesCommit()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "6104942438c14ec7bd21c6cd5bd995272b3faff6",
                               "short_id": "6104942438c",
@@ -30,7 +17,7 @@ public sealed class CommitsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -51,7 +38,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task GetAsync_EscapesSlashInRefName_AndDeserializesCommit()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "6104942438c14ec7bd21c6cd5bd995272b3faff6",
                               "short_id": "6104942438c",
@@ -62,7 +49,7 @@ public sealed class CommitsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -79,7 +66,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task GetAsync_WithStatsFalse_AddsStatsQueryParameter()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "6104942438c14ec7bd21c6cd5bd995272b3faff6",
                               "short_id": "6104942438c",
@@ -90,7 +77,7 @@ public sealed class CommitsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -109,11 +96,11 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Commit Not Found" }""";
+        const string json = """{ "message": "404 Commit Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -130,7 +117,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task ListAsync_BuildsExpectedRouteWithQuery_AndDeserializesCommits()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "id": "aaa111", "short_id": "aaa111", "title": "First commit", "web_url": "https://gitlab.example/gitlab-org/gitlab/-/commit/aaa111" },
                               { "id": "bbb222", "short_id": "bbb222", "title": "Second commit", "web_url": "https://gitlab.example/gitlab-org/gitlab/-/commit/bbb222" }
@@ -139,14 +126,14 @@ public sealed class CommitsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         CommitsClient repository = new(connection);
 
-        List<GitLabCommit> commits = new();
+        List<GitLabCommit> commits = [];
         await foreach (GitLabCommit commit in repository.ListAsync(
                            7,
                            new CommitListOptions
@@ -180,7 +167,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task CreateAsync_PostsJsonActionArray_WithEnumWireValuesAndAllowEmpty_AndDeserializesDetailedCommit()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "ed899a2f4b50b4370feeea94676502b42383c746",
                               "short_id": "ed899a2f4b5",
@@ -205,7 +192,7 @@ public sealed class CommitsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -260,7 +247,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task CreateAsync_WithFile_PostsTheRequiredFilePart()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "ed899a2f4b50b4370feeea94676502b42383c746",
                               "short_id": "ed899a2f4b5",
@@ -277,7 +264,7 @@ public sealed class CommitsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -311,7 +298,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task CherryPickAsync_EscapesSlashBearingRef_AndPostsJsonBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "8b090c1b79a14f2bd9e8a738f717824ff53aebad",
                               "short_id": "8b090c1b",
@@ -328,7 +315,7 @@ public sealed class CommitsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -355,7 +342,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task CherryPickWithResultAsync_PostsJson_AndDeserializesTheSuccessfulDryRunPayload()
     {
-        const string Json = """{ "dry_run": "success" }""";
+        const string json = """{ "dry_run": "success" }""";
 
         string? sentMediaType = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -363,7 +350,7 @@ public sealed class CommitsEndpointTests
             sentMediaType = request.Content?.Headers.ContentType?.MediaType;
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -388,7 +375,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task RevertAsync_BuildsRevertRoute_AndPostsJsonBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "8b090c1b79a14f2bd9e8a738f717824ff53aebad",
                               "short_id": "8b090c1b",
@@ -405,7 +392,7 @@ public sealed class CommitsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -433,7 +420,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task RevertWithResultAsync_PostsJson_AndDeserializesTheSuccessfulDryRunPayload()
     {
-        const string Json = """{ "dry_run": "success" }""";
+        const string json = """{ "dry_run": "success" }""";
 
         string? sentMediaType = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -441,7 +428,7 @@ public sealed class CommitsEndpointTests
             sentMediaType = request.Content?.Headers.ContentType?.MediaType;
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -466,7 +453,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task ListCommentsAsync_BuildsCommentsRoute_AndDeserializesComments()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "note": "this code is really nice",
@@ -486,7 +473,7 @@ public sealed class CommitsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -514,7 +501,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task CreateCommentAsync_PostsJsonWithLineTypeWireValue()
     {
-        const string Json = """
+        const string json = """
                             {
                               "note": "nice",
                               "path": "files/ruby/popen.rb",
@@ -531,7 +518,7 @@ public sealed class CommitsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -561,7 +548,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task ListDiffsAsync_BuildsDiffRouteWithQuery_AndDeserializesDiffs()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "diff": "@@ -71,6 +71,8 @@\n",
@@ -578,7 +565,7 @@ public sealed class CommitsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -604,7 +591,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task ListMergeRequestsAsync_BuildsMergeRequestsRouteWithState()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 45,
@@ -620,7 +607,7 @@ public sealed class CommitsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -647,11 +634,11 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task ListRefsAsync_ProjectsTypeFilterAsItsWireValue()
     {
-        const string Json = """[ { "type": "branch", "name": "main" } ]""";
+        const string json = """[ { "type": "branch", "name": "main" } ]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -676,11 +663,11 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task GetSequenceAsync_BuildsSequenceRouteWithFirstParent()
     {
-        const string Json = """{ "count": 632 }""";
+        const string json = """{ "count": 632 }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -699,7 +686,7 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task GetSignatureAsync_DeserializesTheFlattenedGpgPayload()
     {
-        const string Json = """
+        const string json = """
                             {
                               "signature_type": "PGP",
                               "verification_status": "verified",
@@ -714,7 +701,7 @@ public sealed class CommitsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -737,11 +724,11 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task GetSignatureAsync_OnUnsignedCommit_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 GPG Signature Not Found" }""";
+        const string json = """{ "message": "404 GPG Signature Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -757,11 +744,11 @@ public sealed class CommitsEndpointTests
     [Fact]
     public async Task GetWebCommitsPublicKeyAsync_BuildsTheInstanceScopedRoute()
     {
-        const string Json = """{ "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample" }""";
+        const string json = """{ "public_key": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExample" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

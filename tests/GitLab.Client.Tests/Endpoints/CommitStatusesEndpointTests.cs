@@ -1,15 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Domain;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class CommitStatusesEndpointTests
@@ -21,7 +9,7 @@ public sealed class CommitStatusesEndpointTests
     [Fact]
     public async Task ListAsync_BuildsCommitStatusesRoute_WithQueryOptions_AndDeserializesEachStatus()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 91,
@@ -55,7 +43,7 @@ public sealed class CommitStatusesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -74,7 +62,7 @@ public sealed class CommitStatusesEndpointTests
             PerPage = 25
         };
 
-        List<GitLabCommitStatus> statuses = new();
+        List<GitLabCommitStatus> statuses = [];
         await foreach (GitLabCommitStatus status in repository.ListAsync(ProjectId.FromId(5), Sha, options,
                            TestContext.Current.CancellationToken))
         {
@@ -146,7 +134,7 @@ public sealed class CommitStatusesEndpointTests
     [Fact]
     public async Task CreateAsync_PostsToTheFlatStatusesRoute_WithSerializedBody_AndDeserializesTheStatus()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 92,
                               "sha": "18f3e63d05582537db6d183d9d557be09e1f90c8",
@@ -167,7 +155,7 @@ public sealed class CommitStatusesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -216,7 +204,7 @@ public sealed class CommitStatusesEndpointTests
     [Fact]
     public async Task CreateAsync_OmitsUnsetOptionalFields_AndEscapesBothPathSegments()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 93,
                               "sha": "18f3e63d05582537db6d183d9d557be09e1f90c8",
@@ -230,7 +218,7 @@ public sealed class CommitStatusesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -253,7 +241,7 @@ public sealed class CommitStatusesEndpointTests
     [Fact]
     public async Task CreateAsync_SendsTheContextAliasWhenItIsUsedInsteadOfName()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 94,
                               "sha": "18f3e63d05582537db6d183d9d557be09e1f90c8",
@@ -268,7 +256,7 @@ public sealed class CommitStatusesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -287,11 +275,11 @@ public sealed class CommitStatusesEndpointTests
     [Fact]
     public async Task ListAsync_OnNotFoundResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Commit Not Found" }""";
+        const string json = """{ "message": "404 Commit Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -314,11 +302,11 @@ public sealed class CommitStatusesEndpointTests
     [Fact]
     public async Task CreateAsync_OnValidationError_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "state": ["is not included in the list"] } }""";
+        const string json = """{ "message": { "state": ["is not included in the list"] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };

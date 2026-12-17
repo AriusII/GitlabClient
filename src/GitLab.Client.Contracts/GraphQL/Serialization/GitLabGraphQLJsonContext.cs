@@ -1,14 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.Protocol;
-using GitLab.Client.GraphQL.WorkItems.Connections;
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Models;
-using GitLab.Client.GraphQL.WorkItems.Mutations;
-using GitLab.Client.GraphQL.WorkItems.Queries;
-using GitLab.Client.GraphQL.WorkItems.Widgets;
-using GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
-
 namespace GitLab.Client.GraphQL.Serialization;
 
 /// <summary>
@@ -19,26 +8,26 @@ namespace GitLab.Client.GraphQL.Serialization;
 ///     <c>GitLab.Client.Serialization.GitLabJsonContext</c>. GraphQL uses camelCase instead, so sharing that
 ///     context would silently produce invalid request members such as <c>operation_name</c>. Keep every GraphQL
 ///     operation's concrete request, variables, data, and response-envelope type registered here; an open generic
-///     <see cref="GitLabGraphQLResponse{TData}" /> registration cannot provide Native-AOT-safe metadata.
+///     <see cref="GitLabGraphQlResponse{TData}" /> registration cannot provide Native-AOT-safe metadata.
 /// </remarks>
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     RespectNullableAnnotations = true)]
-[JsonSerializable(typeof(GitLabGraphQLRequest))]
-[JsonSerializable(typeof(GitLabGraphQLRequest[]))]
-[JsonSerializable(typeof(GitLabGraphQLError))]
-[JsonSerializable(typeof(GitLabGraphQLErrorLocation))]
+[JsonSerializable(typeof(GitLabGraphQlRequest))]
+[JsonSerializable(typeof(GitLabGraphQlRequest[]))]
+[JsonSerializable(typeof(GitLabGraphQlError))]
+[JsonSerializable(typeof(GitLabGraphQlErrorLocation))]
 
 // Curated Work Items response envelopes. Every closure is explicit so GraphQL clients never fall back to reflection
 // when preserving operation data together with top-level GraphQL errors.
-[JsonSerializable(typeof(GitLabGraphQLResponse<GitLabWorkItemByIdQueryData>))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GitLabWorkItemByLocatorQueryData>))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GitLabWorkItemsQueryData>))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GitLabWorkItemTypesQueryData>))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GitLabWorkItemCreateMutationData>))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GitLabWorkItemUpdateMutationData>))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GitLabWorkItemDeleteMutationData>))]
+[JsonSerializable(typeof(GitLabGraphQlResponse<GitLabWorkItemByIdQueryData>))]
+[JsonSerializable(typeof(GitLabGraphQlResponse<GitLabWorkItemByLocatorQueryData>))]
+[JsonSerializable(typeof(GitLabGraphQlResponse<GitLabWorkItemsQueryData>))]
+[JsonSerializable(typeof(GitLabGraphQlResponse<GitLabWorkItemTypesQueryData>))]
+[JsonSerializable(typeof(GitLabGraphQlResponse<GitLabWorkItemCreateMutationData>))]
+[JsonSerializable(typeof(GitLabGraphQlResponse<GitLabWorkItemUpdateMutationData>))]
+[JsonSerializable(typeof(GitLabGraphQlResponse<GitLabWorkItemDeleteMutationData>))]
 
 // Work Items operation variables, data, and mutation payloads. The direct registrations provide named JsonTypeInfo
 // properties for typed operation factories as well as for their enclosing response envelopes.
@@ -89,7 +78,7 @@ namespace GitLab.Client.GraphQL.Serialization;
 [JsonSerializable(typeof(GitLabWorkItemMilestoneWidget))]
 [JsonSerializable(typeof(GitLabWorkItemIterationWidget))]
 [JsonSerializable(typeof(GitLabWorkItemHierarchyWidget))]
-[JsonSerializable(typeof(GitLabGraphQLGlobalId))]
+[JsonSerializable(typeof(GitLabGraphQlGlobalId))]
 [JsonSerializable(typeof(GitLabWorkItemAssigneesWidgetInput))]
 [JsonSerializable(typeof(GitLabWorkItemColorWidgetInput))]
 [JsonSerializable(typeof(GitLabWorkItemDescriptionWidgetInput))]
@@ -101,4 +90,4 @@ namespace GitLab.Client.GraphQL.Serialization;
 [JsonSerializable(typeof(GitLabWorkItemIterationWidgetInput))]
 [JsonSerializable(typeof(GitLabWorkItemHierarchyCreateWidgetInput))]
 [JsonSerializable(typeof(GitLabWorkItemHierarchyUpdateWidgetInput))]
-internal sealed partial class GitLabGraphQLJsonContext : JsonSerializerContext;
+internal sealed partial class GitLabGraphQlJsonContext : JsonSerializerContext;

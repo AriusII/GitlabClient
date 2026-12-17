@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Body of <c>PATCH /projects/:id/ai_agent/sessions/:session_id</c>.</summary>

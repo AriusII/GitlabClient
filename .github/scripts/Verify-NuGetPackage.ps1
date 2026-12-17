@@ -11,14 +11,14 @@ $ErrorActionPreference = 'Stop'
 
 $expectedPackageId = 'GitLab.Client'
 $expectedEntries = @(
-    'lib/net10.0/GitLab.Client.dll',
-    'lib/net10.0/GitLab.Client.xml',
-    'lib/net10.0/GitLab.Client.Contracts.dll',
-    'lib/net10.0/GitLab.Client.Contracts.xml',
-    'lib/net10.0/GitLab.Client.Routing.dll',
-    'lib/net10.0/GitLab.Client.Routing.xml',
-    'lib/net10.0/GitLab.Client.Http.dll',
-    'lib/net10.0/GitLab.Client.Http.xml'
+    'lib/net11.0/GitLab.Client.dll',
+    'lib/net11.0/GitLab.Client.xml',
+    'lib/net11.0/GitLab.Client.Contracts.dll',
+    'lib/net11.0/GitLab.Client.Contracts.xml',
+    'lib/net11.0/GitLab.Client.Routing.dll',
+    'lib/net11.0/GitLab.Client.Routing.xml',
+    'lib/net11.0/GitLab.Client.Http.dll',
+    'lib/net11.0/GitLab.Client.Http.xml'
 )
 
 $packages = @(Get-ChildItem -LiteralPath $ArtifactsDirectory -Filter '*.nupkg' -File)

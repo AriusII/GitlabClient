@@ -1,10 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Batching;
-using GitLab.Client.Composition;
-using GitLab.Client.Models;
-
-using Microsoft.Extensions.DependencyInjection;
-
 namespace GitLab.Client.Tests.Batching;
 
 public sealed class GitLabBatchClientTests

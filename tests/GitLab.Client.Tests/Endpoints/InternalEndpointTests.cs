@@ -1,12 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class InternalEndpointTests
@@ -22,9 +13,9 @@ public sealed class InternalEndpointTests
     [Fact]
     public async Task ListGitalyObjectPoolMembersAsync_SendsTheCommaJoinedDiskPaths_AndReturnsTheRawJson()
     {
-        const string Json = """[ { "relative_path": "@pools/ab/cd/pool.git" } ]""";
+        const string json = """[ { "relative_path": "@pools/ab/cd/pool.git" } ]""";
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -44,49 +35,13 @@ public sealed class InternalEndpointTests
     }
 
     [Fact]
-    public async Task GetSwaggerDocumentationAsync_WithoutAName_HitsTheRootRoute()
-    {
-        const string Json = """{ "swagger": "2.0" }""";
-
-        using StubHttpMessageHandler handler = RespondWith(Json);
-
-        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
-        GitLabApiConnection connection = new(httpClient);
-        InternalClient repository = new(connection);
-
-        JsonElement doc = await repository.GetSwaggerDocumentationAsync(TestContext.Current.CancellationToken);
-
-        Assert.Equal("https://gitlab.example/api/v4/swagger_doc", handler.LastRequest?.RequestUri?.AbsoluteUri);
-        Assert.Equal("2.0", doc.GetProperty("swagger").GetString());
-    }
-
-    [Fact]
-    public async Task GetSwaggerDocumentationAsync_WithAName_EscapesTheNameAndSendsTheLocale()
-    {
-        const string Json = """{ "swagger": "2.0" }""";
-
-        using StubHttpMessageHandler handler = RespondWith(Json);
-
-        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
-        GitLabApiConnection connection = new(httpClient);
-        InternalClient repository = new(connection);
-
-        JsonElement doc = await repository.GetSwaggerDocumentationAsync("v4/metadata", "en",
-            TestContext.Current.CancellationToken);
-
-        Assert.Equal("https://gitlab.example/api/v4/swagger_doc/v4%2Fmetadata?locale=en",
-            handler.LastRequest?.RequestUri?.AbsoluteUri);
-        Assert.Equal("2.0", doc.GetProperty("swagger").GetString());
-    }
-
-    [Fact]
     public async Task ListGitalyObjectPoolMembersAsync_OnBadRequest_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": "storage is missing" }""";
+        const string json = """{ "message": "storage is missing" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

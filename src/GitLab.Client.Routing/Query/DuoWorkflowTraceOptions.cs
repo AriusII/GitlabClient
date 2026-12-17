@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for <c>GET /ai/duo_workflows/workflows/:workflow_id/trace.jsonl</c>.</summary>

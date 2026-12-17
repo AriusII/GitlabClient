@@ -1,13 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 /// <summary>
@@ -24,7 +14,7 @@ public sealed class NotesRepositoryCTests
     [Fact]
     public async Task UpdateVulnerabilityNoteAsync_PutsToVulnerabilityNoteRoute_AndDeserializesBody()
     {
-        const string Json = """{ "id": 77, "body": "re-triaged as false positive" }""";
+        const string json = """{ "id": 77, "body": "re-triaged as false positive" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -32,7 +22,7 @@ public sealed class NotesRepositoryCTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -70,7 +60,7 @@ public sealed class NotesRepositoryCTests
     [Fact]
     public async Task ListProjectWikiPageNotesAsync_BuildsWikiPageNotesRoute_AndAppliesOptions()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1201,
@@ -82,14 +72,14 @@ public sealed class NotesRepositoryCTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         NotesClient repository = new(connection);
 
-        List<GitLabNote> notes = new();
+        List<GitLabNote> notes = [];
         await foreach (GitLabNote item in repository.ListProjectWikiPageNotesAsync(1, 84,
                            new NoteListOptions
                            {
@@ -111,7 +101,7 @@ public sealed class NotesRepositoryCTests
     [Fact]
     public async Task CreateProjectWikiPageNoteAsync_PostsToWikiPageNotesRoute()
     {
-        const string Json = """{ "id": 1202, "body": "new wiki page comment" }""";
+        const string json = """{ "id": 1202, "body": "new wiki page comment" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -119,7 +109,7 @@ public sealed class NotesRepositoryCTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -140,11 +130,11 @@ public sealed class NotesRepositoryCTests
     [Fact]
     public async Task UpdateProjectWikiPageNoteAsync_PutsToWikiPageNoteRoute()
     {
-        const string Json = """{ "id": 1201, "body": "edited wiki page comment" }""";
+        const string json = """{ "id": 1201, "body": "edited wiki page comment" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

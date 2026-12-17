@@ -1,9 +1,3 @@
-using System.Text.Json;
-
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>
@@ -33,29 +27,6 @@ namespace GitLab.Client.Abstractions;
 /// </summary>
 public interface IDuoWorkflowsClient
 {
-    /// <summary>
-    ///     Streams the flow callback endpoints registered for the organization. Secrets are never
-    ///     returned - only whether each one is set.
-    /// </summary>
-    IAsyncEnumerable<GitLabDuoWorkflowFlowCallbackHook> ListFlowCallbacksAsync(
-        DuoWorkflowFlowCallbackListOptions? options = null, CancellationToken cancellationToken = default);
-
-    /// <summary>
-    ///     Registers an HTTPS endpoint for flow lifecycle callbacks. Pass the returned
-    ///     <see cref="GitLabDuoWorkflowFlowCallbackHook.Id" /> as
-    ///     <see cref="CreateDuoWorkflowRequest.CallbackHookId" /> to have GitLab push a flow's events
-    ///     instead of the client polling for them.
-    /// </summary>
-    Task<GitLabDuoWorkflowFlowCallbackHook> RegisterFlowCallbackAsync(
-        RegisterDuoWorkflowFlowCallbackRequest request, CancellationToken cancellationToken = default);
-
-    /// <summary>Gets one registered flow callback endpoint.</summary>
-    Task<GitLabDuoWorkflowFlowCallbackHook> GetFlowCallbackAsync(long flowCallbackId,
-        CancellationToken cancellationToken = default);
-
-    /// <summary>Deletes a registered flow callback endpoint so it stops receiving deliveries.</summary>
-    Task DeleteFlowCallbackAsync(long flowCallbackId, CancellationToken cancellationToken = default);
-
     /// <summary>
     ///     Creates and starts a flow. The response carries the new flow's id, which every other method
     ///     here takes; the spec declares no schema for it, so it is returned as raw JSON.
@@ -216,10 +187,58 @@ public interface IDuoWorkflowsClient
     Task<JsonElement> GetCodeReviewCustomInstructionsAsync(string projectId, long mergeRequestIid,
         CancellationToken cancellationToken = default);
 
-    /// <summary>
-    ///     Submits the categorical claims and summary produced by the risk classification tool for a merge
-    ///     request. GitLab answers <c>204</c>, so there is nothing to return.
-    /// </summary>
+    /// <summary>Submits categorical claims produced by the Duo risk assessment tool.</summary>
+    Task SubmitRiskAssessmentResultsAsync(SubmitDuoWorkflowRiskAssessmentRequest request,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the saved AI Catalog item and sub-items used by one workflow.</summary>
+    /// <remarks>The response is unmodelled by OpenAPI, so it is returned as a raw JSON element.</remarks>
+    Task<JsonElement> GetCatalogItemsAsync(long workflowId, CancellationToken cancellationToken = default);
+
+    /// <summary>Requests server-side workflow execution through Workhorse.</summary>
+    /// <remarks>Experimental. This endpoint is intended for Workhorse rather than ordinary API clients.</remarks>
+    Task ExecuteAsync(string workflowId, ExecuteDuoWorkflowRequest? request = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Restarts a failed or stopped workflow as a new experimental session.</summary>
+    Task RestartAsync(string workflowId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets one attached session file, with its contents represented by GitLab as JSON.</summary>
+    Task<JsonElement> GetSessionFileAsync(string workflowId, long fileId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Downloads one attached session file as raw bytes.</summary>
+    Task<GitLabFileResponse> GetSessionFileRawAsync(string workflowId, long fileId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Authorizes Workhorse to upload a session file.</summary>
+    Task AuthorizeSessionFileUploadAsync(string workflowId, CancellationToken cancellationToken = default);
+
+    /// <summary>Uploads an image attached to an experimental Duo workflow session.</summary>
+    Task UploadSessionFileAsync(string workflowId, GitLabFileUpload file,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Registers a Duo workflow flow callback.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    Task<GitLabDuoWorkflowFlowCallbackHook> RegisterFlowCallbackAsync(
+        RegisterDuoWorkflowFlowCallbackRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>Lists Duo workflow flow callbacks.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    IAsyncEnumerable<GitLabDuoWorkflowFlowCallbackHook> ListFlowCallbacksAsync(
+        DuoWorkflowFlowCallbackListOptions? options = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets a Duo workflow flow callback.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    Task<GitLabDuoWorkflowFlowCallbackHook> GetFlowCallbackAsync(long flowCallbackId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a Duo workflow flow callback.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    Task DeleteFlowCallbackAsync(long flowCallbackId, CancellationToken cancellationToken = default);
+
+    /// <summary>Submits Duo workflow risk classification results.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
     Task SubmitRiskClassificationResultsAsync(SubmitDuoWorkflowRiskClassificationRequest request,
         CancellationToken cancellationToken = default);
 }

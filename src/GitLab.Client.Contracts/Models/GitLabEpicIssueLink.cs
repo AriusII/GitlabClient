@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The association between an epic and one of its issues.</summary>

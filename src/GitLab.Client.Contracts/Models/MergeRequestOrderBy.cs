@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The <c>order_by</c> vocabulary of the merge request listings.</summary>

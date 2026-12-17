@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.GraphQL.Protocol;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>
@@ -10,8 +6,13 @@ namespace GitLab.Client.Abstractions;
 /// <remarks>
 ///     GraphQL is distinct from the versioned REST v4 API: it has its own versionless schema and uses a
 ///     document to select the response shape. Supply source-generated metadata for the exact closed
-///     <see cref="GitLabGraphQLResponse{TData}" /> consumed by the document; this keeps the escape hatch
+///     <see cref="GitLabGraphQlResponse{TData}" /> consumed by the document; this keeps the escape hatch
 ///     Native-AOT and trimming safe without reflection-based JSON serialization.
+///     <para>
+///         GraphQL subscriptions are intentionally out of scope for this HTTP client. GitLab delivers
+///         subscriptions over Action Cable (<c>/-/cable</c>, <c>GraphqlChannel</c>), not via GraphQL-over-HTTP.
+///         Use query and mutation operations here.
+///     </para>
 ///     <para>
 ///         A successful HTTP response can contain both partial <c>data</c> and top-level GraphQL
 ///         <c>errors</c>. Those errors are deliberately returned in the response envelope rather than
@@ -19,13 +20,53 @@ namespace GitLab.Client.Abstractions;
 ///         normal typed transport exceptions.
 ///     </para>
 /// </remarks>
-public interface IGraphQLClient
+public interface IGraphQlClient
 {
     /// <summary>
     ///     Typed GraphQL operations for GitLab Work Items. These operations retain the GraphQL response envelope so
     ///     callers can inspect both partial data and GraphQL errors.
     /// </summary>
-    IGraphQLWorkItemsClient WorkItems { get; }
+    IGraphQlWorkItemsClient WorkItems { get; }
+
+    /// <summary>
+    ///     Creates and executes one typed GraphQL query or mutation document with source-generated variables and
+    ///     response metadata.
+    /// </summary>
+    /// <typeparam name="TVariables">The operation-specific variables contract.</typeparam>
+    /// <typeparam name="TData">The data shape selected by the GraphQL document.</typeparam>
+    /// <param name="query">The GraphQL document text.</param>
+    /// <param name="variables">The operation-specific variables object.</param>
+    /// <param name="variablesTypeInfo">Source-generated metadata for <typeparamref name="TVariables" />.</param>
+    /// <param name="responseTypeInfo">
+    ///     Source-generated metadata for the exact closed response envelope selected by the document.
+    /// </param>
+    /// <param name="operationName">Optional operation name for multi-operation documents.</param>
+    /// <param name="cancellationToken">Cancels the HTTP operation.</param>
+    /// <returns>The GraphQL response envelope, including any partial data and top-level errors.</returns>
+    Task<GitLabGraphQlResponse<TData>> ExecuteAsync<TVariables, TData>(
+        string query,
+        TVariables variables,
+        JsonTypeInfo<TVariables> variablesTypeInfo,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
+        string? operationName = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Creates and executes one GraphQL query or mutation document without variables.
+    /// </summary>
+    /// <typeparam name="TData">The data shape selected by the GraphQL document.</typeparam>
+    /// <param name="query">The GraphQL document text.</param>
+    /// <param name="responseTypeInfo">
+    ///     Source-generated metadata for the exact closed response envelope selected by the document.
+    /// </param>
+    /// <param name="operationName">Optional operation name for multi-operation documents.</param>
+    /// <param name="cancellationToken">Cancels the HTTP operation.</param>
+    /// <returns>The GraphQL response envelope, including any partial data and top-level errors.</returns>
+    Task<GitLabGraphQlResponse<TData>> ExecuteAsync<TData>(
+        string query,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
+        string? operationName = null,
+        CancellationToken cancellationToken = default);
 
     /// <summary>Executes one GraphQL query or mutation document.</summary>
     /// <typeparam name="TData">The data shape selected by the GraphQL document.</typeparam>
@@ -35,9 +76,9 @@ public interface IGraphQLClient
     /// </param>
     /// <param name="cancellationToken">Cancels the HTTP operation.</param>
     /// <returns>The GraphQL response envelope, including any partial data and top-level errors.</returns>
-    Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TData>(
-        GitLabGraphQLRequest request,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+    Task<GitLabGraphQlResponse<TData>> ExecuteAsync<TData>(
+        GitLabGraphQlRequest request,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -58,8 +99,16 @@ public interface IGraphQLClient
     ///     client-side parallelism and is best suited to documents with the same selected <typeparamref name="TData" />
     ///     shape.
     /// </remarks>
-    Task<GitLabGraphQLResponse<TData>[]> ExecuteBatchAsync<TData>(
-        IReadOnlyList<GitLabGraphQLRequest> requests,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>[]> responseTypeInfo,
+    Task<GitLabGraphQlResponse<TData>[]> ExecuteBatchAsync<TData>(
+        IReadOnlyList<GitLabGraphQlRequest> requests,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>[]> responseTypeInfo,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Executes one GraphQL multipart upload using the GraphQL multipart request specification.</summary>
+    Task<GitLabGraphQlResponse<TData>> ExecuteMultipartAsync<TData>(
+        GitLabGraphQlRequest request,
+        GitLabFileUpload file,
+        IReadOnlyList<string> variablePaths,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
         CancellationToken cancellationToken = default);
 }

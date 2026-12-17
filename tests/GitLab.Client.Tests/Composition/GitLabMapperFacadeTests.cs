@@ -1,16 +1,7 @@
-using System.Reflection;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Composition;
-using GitLab.Client.Composition.WorkItems;
-using GitLab.Client.Models;
-
-using Microsoft.Extensions.DependencyInjection;
-
 namespace GitLab.Client.Tests.Composition;
 
 /// <summary>
-///     Verifies the ergonomic root-client mapper view stays a singleton façade over the existing pure contracts.
+///     Verifies the ergonomic root-client mapper view stays a singleton facade over the existing pure contracts.
 /// </summary>
 public sealed class GitLabMapperFacadeTests
 {
@@ -45,8 +36,8 @@ public sealed class GitLabMapperFacadeTests
 
         Assert.Equal(expected, actual);
         Assert.Same(loadPlan, actual.LoadPlan);
-        Assert.False(actual.Sources.GraphQLCore.WasRequested);
-        Assert.False(actual.Sources.GraphQLCore.IsLoaded);
+        Assert.False(actual.Sources.GraphQlCore.WasRequested);
+        Assert.False(actual.Sources.GraphQlCore.IsLoaded);
     }
 
     [Fact]

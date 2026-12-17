@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Connections;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets;
 
 /// <summary>The labels fragment of a work item returned by <c>WorkItemWidgetLabels</c>.</summary>

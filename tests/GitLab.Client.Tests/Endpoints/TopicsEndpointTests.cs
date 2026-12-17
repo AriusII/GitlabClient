@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class TopicsEndpointTests
@@ -180,7 +169,7 @@ public sealed class TopicsEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         TopicsClient repository = new(new GitLabApiConnection(httpClient));
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
 
         GitLabTopic topic = await repository.SetAvatarAsync(
             1,
@@ -209,7 +198,7 @@ public sealed class TopicsEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         TopicsClient repository = new(new GitLabApiConnection(httpClient));
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
 
         await repository.SetAvatarAsync(
             1,

@@ -3,8 +3,7 @@
   <PropertyGroup>
     <AssemblyName>GitLab.Client.Contracts</AssemblyName>
     <RootNamespace>GitLab.Client</RootNamespace>
-    <!-- Contract XML documentation can refer to endpoint methods and transport exceptions without
-         making this lowest-level assembly depend upward on either project. -->
+
     <NoWarn>CS1574;$(NoWarn)</NoWarn>
   </PropertyGroup>
 

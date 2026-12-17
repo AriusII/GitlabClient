@@ -1,5 +1,3 @@
-using GitLab.Client.Domain;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Request body for <c>POST /projects/:id/fork</c>.</summary>

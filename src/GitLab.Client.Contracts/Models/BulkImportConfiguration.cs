@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace GitLab.Client.Models;
 
 /// <summary>

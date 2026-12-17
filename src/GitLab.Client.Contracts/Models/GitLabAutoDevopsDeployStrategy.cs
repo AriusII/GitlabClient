@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>How the Auto DevOps pipeline deploys to production (<c>auto_devops_deploy_strategy</c>).</summary>

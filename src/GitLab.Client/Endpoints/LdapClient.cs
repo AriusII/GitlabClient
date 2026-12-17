@@ -1,12 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Endpoints;
 
 /// <summary>Direct, allocation-light transport mapping for GitLab's LDAP directory and group-link routes.</summary>

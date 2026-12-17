@@ -1,11 +1,3 @@
-using System.Text.Json;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Query;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class SidekiqClient(IGitLabApiConnection connection) : ISidekiqClient
@@ -49,5 +41,43 @@ internal sealed class SidekiqClient(IGitLabApiConnection connection) : ISidekiqC
             GitLabRouteBuilder.Create("sidekiq").Literal("compound_metrics").Build(),
             GitLabJsonContext.Default.JsonElement,
             cancellationToken);
+    }
+
+    public Task<GitLabSidekiqConcurrencyLimit> GetConcurrencyLimitAsync(string workerClass,
+        CancellationToken cancellationToken = default)
+    {
+        return connection.GetAsync(
+            ConcurrencyLimitRoute(workerClass),
+            GitLabJsonContext.Default.GitLabSidekiqConcurrencyLimit,
+            cancellationToken);
+    }
+
+    public Task<GitLabSidekiqConcurrencyLimit> UpdateConcurrencyLimitAsync(string workerClass,
+        UpdateSidekiqConcurrencyLimitRequest request, CancellationToken cancellationToken = default)
+    {
+        return connection.PutAsync(
+            ConcurrencyLimitRoute(workerClass),
+            request,
+            GitLabJsonContext.Default.UpdateSidekiqConcurrencyLimitRequest,
+            GitLabJsonContext.Default.GitLabSidekiqConcurrencyLimit,
+            cancellationToken);
+    }
+
+    public Task<GitLabSidekiqConcurrencyLimit> DeleteConcurrencyLimitAsync(string workerClass,
+        CancellationToken cancellationToken = default)
+    {
+        return connection.DeleteAsync(
+            ConcurrencyLimitRoute(workerClass),
+            GitLabJsonContext.Default.GitLabSidekiqConcurrencyLimit,
+            cancellationToken);
+    }
+
+    private static Uri ConcurrencyLimitRoute(string workerClass)
+    {
+        return GitLabRouteBuilder.Create("admin")
+            .Literal("sidekiq")
+            .Literal("concurrency_limits")
+            .Escaped(workerClass)
+            .Build();
     }
 }

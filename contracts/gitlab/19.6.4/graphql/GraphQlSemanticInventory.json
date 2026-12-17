@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "gitLabTag": "v19.6.4-ee",
+  "gitLabCommit": "73923d277b865e0eb2463c9e362ac9eb819bf2f2",
+  "full": {
+    "typeCount": 4676,
+    "directiveCount": 7,
+    "queryType": "Query",
+    "mutationType": "Mutation",
+    "subscriptionType": "Subscription"
+  },
+  "noDeprecated": {
+    "typeCount": 2321,
+    "directiveCount": 7,
+    "queryType": "Query",
+    "mutationType": "Mutation",
+    "subscriptionType": "Subscription"
+  },
+  "compatibility": {
+    "noDeprecatedTypesMissingFromFull": 0
+  }
+}

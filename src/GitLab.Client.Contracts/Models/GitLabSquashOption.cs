@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The project's default answer to whether commits are squashed on merge (<c>squash_option</c>).</summary>

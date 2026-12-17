@@ -1,8 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models.Requests;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class PackagesPyPiClient(IGitLabApiConnection connection) : IPackagesPyPiClient
@@ -88,15 +83,6 @@ internal sealed class PackagesPyPiClient(IGitLabApiConnection connection) : IPac
             cancellationToken);
     }
 
-    public Task<GitLabRedirectResponse> ForwardPackageFileAsync(ProjectId projectId, string packageName,
-        string upstreamPath, CancellationToken cancellationToken = default)
-    {
-        return connection.GetRedirectAsync(
-            GitLabRouteBuilder.Create("projects").Segment(projectId).Literal("packages").Literal("pypi")
-                .Literal("forward").Escaped(packageName).Escaped(upstreamPath).Build(),
-            cancellationToken);
-    }
-
     private static Dictionary<string, string> BuildFormFields(PyPiPackageUploadRequest metadata)
     {
         Dictionary<string, string> formFields = new(StringComparer.Ordinal) { ["name"] = metadata.Name };
@@ -147,5 +133,12 @@ internal sealed class PackagesPyPiClient(IGitLabApiConnection connection) : IPac
         }
 
         return formFields;
+    }
+
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    public Task<GitLabRedirectResponse> ForwardPackageFileAsync(ProjectId projectId, string packageName,
+        string upstreamPath, CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("The PyPI forward-package route is not part of the pinned GitLab 19.6 contract.");
     }
 }

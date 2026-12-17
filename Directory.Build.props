@@ -1,13 +1,8 @@
 <Project>
 
-  <!--
-    Shared by every project in the repo. Inner Directory.Build.props files (src/, tests/, samples/)
-    explicitly import this one via GetPathOfFileAbove and layer project-kind-specific settings on top.
-  -->
-
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <LangVersion>14.0</LangVersion>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>15.0</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <InvariantGlobalization>true</InvariantGlobalization>

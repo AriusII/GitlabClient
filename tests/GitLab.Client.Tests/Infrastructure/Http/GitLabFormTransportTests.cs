@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json.Serialization;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Tests.Infrastructure.Http;
 
 /// <summary>
@@ -297,37 +286,4 @@ public sealed class GitLabFormTransportTests
             throw new InvalidOperationException("The infinite delay completed without cancellation.");
         }
     }
-}
-
-[JsonSourceGenerationOptions(
-    PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,
-    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
-[JsonSerializable(typeof(FormTransportRequest))]
-internal sealed partial class FormTransportJsonContext : JsonSerializerContext;
-
-internal sealed record FormTransportRequest
-{
-    public required FormTransportMode Mode { get; init; }
-
-    public required DateTimeOffset OccurredAt { get; init; }
-
-    public required IReadOnlyList<string> Tags { get; init; }
-
-    public required FormTransportSettings Settings { get; init; }
-
-    public string? Omitted { get; init; }
-}
-
-internal sealed record FormTransportSettings
-{
-    public required bool Enabled { get; init; }
-
-    public required int Limit { get; init; }
-}
-
-[JsonConverter(typeof(JsonStringEnumConverter<FormTransportMode>))]
-internal enum FormTransportMode
-{
-    [JsonStringEnumMemberName("ready-for-review")]
-    ReadyForReview
 }

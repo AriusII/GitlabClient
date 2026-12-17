@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class AccessRequestsEndpointTests
@@ -57,7 +46,7 @@ public sealed class AccessRequestsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AccessRequestsClient repository = new(connection);
 
-        List<GitLabAccessRequest> requests = new();
+        List<GitLabAccessRequest> requests = [];
         await foreach (GitLabAccessRequest item in
                        repository.ListForProjectAsync(1, TestContext.Current.CancellationToken))
         {
@@ -118,7 +107,7 @@ public sealed class AccessRequestsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AccessRequestsClient repository = new(connection);
 
-        List<GitLabAccessRequest> requests = new();
+        List<GitLabAccessRequest> requests = [];
         await foreach (GitLabAccessRequest request in repository.ListForProjectAsync(1,
                            TestContext.Current.CancellationToken))
         {
@@ -146,7 +135,7 @@ public sealed class AccessRequestsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AccessRequestsClient repository = new(connection);
 
-        List<GitLabAccessRequest> requests = new();
+        List<GitLabAccessRequest> requests = [];
         await foreach (GitLabAccessRequest item in
                        repository.ListForGroupAsync("parent-group/subgroup", TestContext.Current.CancellationToken))
         {
@@ -330,11 +319,11 @@ public sealed class AccessRequestsEndpointTests
     [Fact]
     public async Task ApproveForProjectAsync_OnForbidden_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -351,11 +340,11 @@ public sealed class AccessRequestsEndpointTests
     [Fact]
     public async Task DenyForGroupAsync_OnMissingRequester_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

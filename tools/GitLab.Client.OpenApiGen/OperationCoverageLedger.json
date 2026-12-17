@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "specVersion": "19.4",
+  "specVersion": "19.6",
   "entries": [
     {
       "operationId": "getApiV4ApplicationAppearance",

@@ -1,7 +1,3 @@
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Models;
-using GitLab.Client.Models;
-
 namespace GitLab.Client.Composition.WorkItems;
 
 /// <summary>
@@ -31,10 +27,10 @@ public sealed record GitLabWorkItemComposition
     public GitLabEpic? LegacyRestEpic { get; init; }
 
     /// <summary>The selected GraphQL work-item DTO, or null when its source was not selected or unavailable.</summary>
-    public GitLabWorkItem? GraphQLWorkItem { get; init; }
+    public GitLabWorkItem? GraphQlWorkItem { get; init; }
 
     /// <summary>The normalized values of the selected curated GraphQL widgets.</summary>
-    public required GitLabWorkItemWidgetComposition GraphQLWidgets { get; init; }
+    public required GitLabWorkItemWidgetComposition GraphQlWidgets { get; init; }
 
     /// <summary>The requested-versus-available state of every supported source slice.</summary>
     public required GitLabWorkItemCompositionSources Sources { get; init; }

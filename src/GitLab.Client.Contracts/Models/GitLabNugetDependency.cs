@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>One dependency entry within a <see cref="GitLabNugetDependencyGroup" />.</summary>

@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class AccessTokensEndpointTests
@@ -63,7 +52,7 @@ public sealed class AccessTokensEndpointTests
             PerPage = 20
         };
 
-        List<GitLabAccessToken> tokens = new();
+        List<GitLabAccessToken> tokens = [];
         await foreach (GitLabAccessToken item in
                        repository.ListForProjectAsync(1, options, TestContext.Current.CancellationToken))
         {
@@ -159,7 +148,7 @@ public sealed class AccessTokensEndpointTests
     [Fact]
     public async Task CreateForProjectAsync_PostsRequestBody_AndSurfacesThePlaintextToken()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 99,
                               "name": "ci-bot",
@@ -177,7 +166,7 @@ public sealed class AccessTokensEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -216,7 +205,7 @@ public sealed class AccessTokensEndpointTests
     [Fact]
     public async Task RotateForProjectAsync_PostsExpiresAt_ToTheRotateRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 42,
                               "name": "deploy-bot",
@@ -232,7 +221,7 @@ public sealed class AccessTokensEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -308,7 +297,7 @@ public sealed class AccessTokensEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AccessTokensClient repository = new(connection);
 
-        List<GitLabAccessToken> tokens = new();
+        List<GitLabAccessToken> tokens = [];
         await foreach (GitLabAccessToken item in repository.ListForGroupAsync(
                            "gitlab-org/subgroup",
                            new AccessTokenListOptions { State = "inactive" },
@@ -348,7 +337,7 @@ public sealed class AccessTokensEndpointTests
     [Fact]
     public async Task CreateForGroupAsync_PostsRequestBody_ToTheGroupRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 100,
                               "name": "group-bot",
@@ -365,7 +354,7 @@ public sealed class AccessTokensEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -428,11 +417,11 @@ public sealed class AccessTokensEndpointTests
     [Fact]
     public async Task GetForProjectAsync_OnNotFound_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Access Token Not Found" }""";
+        const string json = """{ "message": "404 Access Token Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -449,11 +438,11 @@ public sealed class AccessTokensEndpointTests
     [Fact]
     public async Task CreateForProjectAsync_OnForbidden_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "400 Bad request - Scopes can't be blank" }""";
+        const string json = """{ "message": "400 Bad request - Scopes can't be blank" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -512,7 +501,7 @@ public sealed class AccessTokensEndpointTests
     [Fact]
     public async Task RotateSelfForProjectAsync_PostsToTheSelfRotateRoute_WithoutATokenId()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 42,
                               "name": "deploy-bot",
@@ -529,7 +518,7 @@ public sealed class AccessTokensEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 

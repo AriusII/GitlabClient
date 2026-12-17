@@ -1,6 +1,3 @@
-using System.Diagnostics;
-using System.Runtime.ExceptionServices;
-
 namespace GitLab.Client.Batching;
 
 /// <summary>Represents one deferred operation registered with a <see cref="GitLabBatchPlan" />.</summary>

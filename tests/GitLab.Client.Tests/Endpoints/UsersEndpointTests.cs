@@ -1,15 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class UsersEndpointTests
@@ -93,7 +81,7 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task GetAsync_RequestsTheNumericUserRoute_AndDeserializesTheResponse()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 7,
                               "username": "octocat",
@@ -108,7 +96,7 @@ public sealed class UsersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -209,12 +197,12 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task GetCurrentAsync_RequestsTheSingularUserRoute_WithoutATrailingIdSegment()
     {
-        const string Json =
+        const string json =
             """{ "id": 1, "username": "self", "name": "Current User", "web_url": "https://gitlab.example/self" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -231,19 +219,19 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task ListAsync_BuildsTheQueryString_FromTheProvidedOptions()
     {
-        const string Json =
+        const string json =
             """[{ "id": 3, "username": "alice", "name": "Alice", "web_url": "https://gitlab.example/alice" }]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         UsersClient repository = new(connection);
 
-        List<GitLabUser> users = new();
+        List<GitLabUser> users = [];
         await foreach (GitLabUser user in repository.ListAsync(new UserListOptions { Username = "alice", PerPage = 20 },
                            TestContext.Current.CancellationToken))
         {
@@ -303,11 +291,11 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 User Not Found" }""";
+        const string json = """{ "message": "404 User Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -325,7 +313,7 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task GetCountsAsync_RequestsTheInstanceLevelCountsRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "merge_requests": 4,
                               "assigned_issues": 15,
@@ -337,7 +325,7 @@ public sealed class UsersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -424,7 +412,7 @@ public sealed class UsersEndpointTests
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         UsersClient repository = new(new GitLabApiConnection(httpClient));
-        using MemoryStream avatarBytes = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream avatarBytes = new([.. "PNG-BYTES"u8]);
 
         GitLabUser created = await repository.CreateAsync(
             new CreateUserRequest
@@ -502,7 +490,7 @@ public sealed class UsersEndpointTests
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         UsersClient repository = new(new GitLabApiConnection(httpClient));
-        using MemoryStream avatarBytes = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream avatarBytes = new([.. "PNG-BYTES"u8]);
 
         GitLabUser updated = await repository.UpdateAsync(
             7,
@@ -628,7 +616,7 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task GetAssociationsCountAsync_DeserializesTheCountsGitLabDeclaresAsStrings()
     {
-        const string Json = """
+        const string json = """
                             {
                               "groups_count": 2,
                               "projects_count": 3,
@@ -639,7 +627,7 @@ public sealed class UsersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -690,7 +678,7 @@ public sealed class UsersEndpointTests
         GitLabApiConnection connection = new(httpClient);
         UsersClient repository = new(connection);
 
-        List<GitLabEmail> emails = new();
+        List<GitLabEmail> emails = [];
         await foreach (GitLabEmail email in repository.ListEmailsAsync(7, TestContext.Current.CancellationToken))
         {
             emails.Add(email);
@@ -774,7 +762,7 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task ListMembershipsAsync_ProjectsTheCapitalisedTypeFilter_AndDeserializesTheFlatShape()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "source_id": 3,
@@ -787,14 +775,14 @@ public sealed class UsersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         UsersClient repository = new(connection);
 
-        List<GitLabUserMembership> memberships = new();
+        List<GitLabUserMembership> memberships = [];
         await foreach (GitLabUserMembership membership in repository.ListMembershipsAsync(
                            7,
                            new UserMembershipListOptions { Type = GitLabUserMembershipType.Namespace, PerPage = 50 },
@@ -895,7 +883,7 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task GetStatusAsync_AcceptsAUsername_AndPercentEncodesIt()
     {
-        const string Json = """
+        const string json = """
                             {
                               "emoji": "coffee",
                               "message": "I crave coffee",
@@ -907,7 +895,7 @@ public sealed class UsersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -927,11 +915,11 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task GetSupportPinAsync_DeserializesThePinAndItsExpiry()
     {
-        const string Json = """{ "pin": "123456", "expires_at": "2026-03-01T12:00:00Z" }""";
+        const string json = """{ "pin": "123456", "expires_at": "2026-03-01T12:00:00Z" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -965,11 +953,11 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task BlockAsync_OnForbiddenResponse_ThrowsTheTypedForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -987,7 +975,7 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task ListEnterpriseUsersAsync_BuildsTheGroupScopedRoute_WithTheProvidedOptions()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 7,
@@ -1003,7 +991,7 @@ public sealed class UsersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -1012,7 +1000,7 @@ public sealed class UsersEndpointTests
 
         EnterpriseUserListOptions options = new() { Username = "octocat", Active = true, PerPage = 20 };
 
-        List<GitLabUser> users = new();
+        List<GitLabUser> users = [];
         await foreach (GitLabUser user in
                        repository.ListEnterpriseUsersAsync(42, options, TestContext.Current.CancellationToken))
         {
@@ -1059,12 +1047,12 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task GetEnterpriseUserAsync_RequestsTheNestedGroupRoute()
     {
-        const string Json =
+        const string json =
             """{ "id": 7, "username": "octocat", "name": "Octo Cat", "web_url": "https://gitlab.example/octocat" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -1145,11 +1133,11 @@ public sealed class UsersEndpointTests
     [Fact]
     public async Task GetEnterpriseUserAsync_OnNotFoundResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 User Not Found" }""";
+        const string json = """{ "message": "404 User Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

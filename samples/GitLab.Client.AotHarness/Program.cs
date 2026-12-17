@@ -1,15 +1,7 @@
-// Native AOT smoke test: exercises DI registration, the root client, and one real resource
-// call end to end. Publish with `dotnet publish -c Release -r <rid> -p:PublishAot=true` and
-// treat any trim/AOT warning from this project or GitLab.Client as a build break.
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Batching;
-using GitLab.Client.Configuration;
-using GitLab.Client.Models;
-
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
+// Native AOT smoke test: exercises DI registration, retry/auth/rate-limit handler wiring, REST
+// and GraphQL source-generated JSON paths, and optional live API access. Publish with
+// `dotnet publish -c Release -r <rid> -p:PublishAot=true` and treat any trim/AOT warning from
+// this project or GitLab.Client as a build break.
 
 IConfiguration configuration = new ConfigurationBuilder()
     .AddJsonFile("appsettings.json", true)
@@ -17,8 +9,10 @@ IConfiguration configuration = new ConfigurationBuilder()
     .Build();
 
 ServiceCollection services = new();
+ProbePrimaryHandler.ResetCounters();
 
-services.AddGitLabClient(configuration);
+services.AddGitLabClient(configuration)
+    .ConfigurePrimaryHttpMessageHandler(static () => new ProbePrimaryHandler());
 
 // appsettings.json ships with an empty AccessToken so the file can be committed; fall back to
 // GITLAB_TOKEN (and finally a placeholder) whenever the bound configuration didn't supply one.
@@ -33,45 +27,86 @@ services.PostConfigure<GitLabClientOptions>(options =>
 await using ServiceProvider provider = services.BuildServiceProvider();
 
 IGitLabClient gitLab = provider.GetRequiredService<IGitLabClient>();
+IGitLabApiConnection connection = provider.GetRequiredService<IGitLabApiConnection>();
+IGitLabRateLimitTracker rateLimit = provider.GetRequiredService<IGitLabRateLimitTracker>();
 
-// Resolve the GraphQL root and its curated Work Items entry point without sending a request. This
-// keeps the Native AOT smoke test network-free for GraphQL while retaining the generated root-client
-// wiring and direct GraphQL client implementation in the published application.
-IGraphQLClient graphQL = gitLab.GraphQL;
-ArgumentNullException.ThrowIfNull(graphQL.WorkItems);
-Console.WriteLine("GitLab GraphQL Work Items client resolved without executing a request.");
+RestProbePayload restProbe = await connection.GetAsync<RestProbePayload>(
+    new Uri("projects/1", UriKind.Relative),
+    HarnessJsonContext.Default.RestProbePayload,
+    CancellationToken.None);
+Console.WriteLine(
+    $"REST JSON probe returned '{restProbe.Value}' after {ProbePrimaryHandler.RestAttemptCount} attempts.");
+
+// Resolve the GraphQL root and its curated Work Items entry point and exercise the generic
+// JsonTypeInfo<T> executor path with a custom payload contract.
+IGraphQlClient graphQl = gitLab.GraphQl;
+ArgumentNullException.ThrowIfNull(graphQl.WorkItems);
+GitLabGraphQlRequest graphQlRequest = GitLabGraphQlRequest.Create(
+    "query Probe($fullPath: ID!) { project(fullPath: $fullPath) { name } }",
+    new GraphQlProbeVariables { FullPath = "group/probe" },
+    HarnessJsonContext.Default.GraphQlProbeVariables);
+JsonTypeInfo<GitLabGraphQlResponse<GraphQlProbeData>> graphQlResponseType =
+    (JsonTypeInfo<GitLabGraphQlResponse<GraphQlProbeData>>)(
+        HarnessJsonContext.Default.GetTypeInfo(typeof(GitLabGraphQlResponse<GraphQlProbeData>))
+        ?? throw new InvalidOperationException("Missing GraphQL response JsonTypeInfo<T>."));
+
+GitLabGraphQlResponse<GraphQlProbeData> graphQlProbe = await graphQl.ExecuteAsync(
+    graphQlRequest,
+    graphQlResponseType,
+    CancellationToken.None);
+Console.WriteLine($"GraphQL JsonTypeInfo<T> probe returned '{graphQlProbe.Data?.Project?.Name}'.");
 
 // Exercise the client-side batch facade through the generated root client without creating network traffic. This
 // keeps its generic contracts and generated DI wiring in the Native AOT reachability graph.
 GitLabBatchExecution emptyBatch = await gitLab.Batches.Create().ExecuteAsync();
 Console.WriteLine($"GitLab batch client resolved with {emptyBatch.Count} queued operations.");
 
-try
+if (rateLimit.Current is null || rateLimit.Current.Value.Remaining is null)
 {
-    GitLabProject project = await gitLab.Projects.GetAsync("gitlab-org/gitlab");
-    Console.WriteLine($"{project.PathWithNamespace} ({project.Visibility}): {project.WebUrl}");
+    throw new InvalidOperationException("Rate-limit tracker did not observe probe responses.");
 }
-catch (GitLabAuthenticationException ex)
+
+Console.WriteLine(
+    $"Rate-limit tracker observed latest remaining value: {rateLimit.Current.Value.Remaining.Value}.");
+Console.WriteLine("Validated retry/auth/rate-limit wiring through offline transport probes.");
+
+if (string.Equals(Environment.GetEnvironmentVariable("GITLAB_AOT_LIVE"), "1", StringComparison.Ordinal))
 {
-    Console.WriteLine($"GitLab rejected the token: {ex.Message}");
+    try
+    {
+        GitLabProject project = await gitLab.Projects.GetAsync("gitlab-org/gitlab");
+        Console.WriteLine($"{project.PathWithNamespace} ({project.Visibility}): {project.WebUrl}");
+    }
+    catch (GitLabAuthenticationException ex)
+    {
+        Console.WriteLine($"GitLab rejected the token: {ex.Message}");
+    }
+    catch (GitLabNotFoundException ex)
+    {
+        Console.WriteLine($"Project not found or not visible to this token: {ex.Message}");
+    }
+    catch (GitLabRateLimitExceededException ex)
+    {
+        Console.WriteLine($"GitLab throttled the request; retry after {ex.RetryAfter}.");
+    }
+    catch (GitLabValidationException ex)
+    {
+        Console.WriteLine($"GitLab rejected the request ({ex.Errors.Count} field errors): {ex.Message}");
+    }
+    catch (GitLabServerException ex)
+    {
+        Console.WriteLine($"GitLab failed to handle the request (transient: {ex.IsTransient}): {ex.Message}");
+    }
+    catch (GitLabApiException ex)
+    {
+        Console.WriteLine($"GitLab API call failed ({(int)ex.StatusCode} {ex.StatusCode}): {ex.Message}");
+    }
 }
-catch (GitLabNotFoundException ex)
+else
 {
-    Console.WriteLine($"Project not found or not visible to this token: {ex.Message}");
+    Console.WriteLine("Skipping live GitLab API probe (set GITLAB_AOT_LIVE=1 to enable).");
 }
-catch (GitLabRateLimitExceededException ex)
+
+namespace GitLab.Client.AotHarness
 {
-    Console.WriteLine($"GitLab throttled the request; retry after {ex.RetryAfter}.");
-}
-catch (GitLabValidationException ex)
-{
-    Console.WriteLine($"GitLab rejected the request ({ex.Errors.Count} field errors): {ex.Message}");
-}
-catch (GitLabServerException ex)
-{
-    Console.WriteLine($"GitLab failed to handle the request (transient: {ex.IsTransient}): {ex.Message}");
-}
-catch (GitLabApiException ex)
-{
-    Console.WriteLine($"GitLab API call failed ({(int)ex.StatusCode} {ex.StatusCode}): {ex.Message}");
 }

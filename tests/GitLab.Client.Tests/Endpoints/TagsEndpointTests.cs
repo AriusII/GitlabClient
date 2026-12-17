@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class TagsEndpointTests
@@ -16,7 +5,7 @@ public sealed class TagsEndpointTests
     [Fact]
     public async Task ListAsync_BuildsTagsRoute_WithQueryOptions_AndDeserializesTags()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "name": "v1.0.0",
@@ -40,7 +29,7 @@ public sealed class TagsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -56,7 +45,7 @@ public sealed class TagsEndpointTests
             PerPage = 20
         };
 
-        List<GitLabTag> tags = new();
+        List<GitLabTag> tags = [];
         await foreach (GitLabTag item in repository.ListAsync(1, options, TestContext.Current.CancellationToken))
         {
             tags.Add(item);
@@ -87,7 +76,7 @@ public sealed class TagsEndpointTests
     [Fact]
     public async Task ListAsync_UsesTagNameAsTheKeysetPageToken()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "name": "v2.0.0",
@@ -99,7 +88,7 @@ public sealed class TagsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -118,7 +107,7 @@ public sealed class TagsEndpointTests
     [Fact]
     public async Task GetAsync_EscapesSlashInTagName_AndDeserializesTag()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "release/1.0",
                               "message": null,
@@ -135,7 +124,7 @@ public sealed class TagsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -155,7 +144,7 @@ public sealed class TagsEndpointTests
     [Fact]
     public async Task GetAsync_EncodesNamespacedProjectPath()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "v1.0.0",
                               "target": "2695effb5807a22ff3d138d593fd856244e155e7",
@@ -165,7 +154,7 @@ public sealed class TagsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -181,11 +170,11 @@ public sealed class TagsEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Tag Not Found" }""";
+        const string json = """{ "message": "404 Tag Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -202,7 +191,7 @@ public sealed class TagsEndpointTests
     [Fact]
     public async Task CreateAsync_PostsToTagsRoute_WithSerializedBody_AndDeserializesCreatedTag()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "v2.0.0",
                               "message": "Release 2.0.0",
@@ -223,7 +212,7 @@ public sealed class TagsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -263,11 +252,11 @@ public sealed class TagsEndpointTests
     [Fact]
     public async Task DeleteAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Tag Not Found" }""";
+        const string json = """{ "message": "404 Tag Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -284,7 +273,7 @@ public sealed class TagsEndpointTests
     [Fact]
     public async Task GetSignatureAsync_EscapesSlashInTagName_AndRetainsTheRawSignatureObject()
     {
-        const string Json = """
+        const string json = """
                             {
                               "signature_type": "PGP",
                               "signature": {
@@ -298,7 +287,7 @@ public sealed class TagsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -320,11 +309,11 @@ public sealed class TagsEndpointTests
     [Fact]
     public async Task GetSignatureAsync_OnUnsignedTag_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Signature Not Found" }""";
+        const string json = """{ "message": "404 Signature Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

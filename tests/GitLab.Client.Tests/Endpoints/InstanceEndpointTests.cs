@@ -1,15 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class InstanceEndpointTests
@@ -17,7 +5,7 @@ public sealed class InstanceEndpointTests
     [Fact]
     public async Task GetAppearanceAsync_BuildsAppearanceRoute_AndDeserializesTheResponse()
     {
-        const string Json = """
+        const string json = """
                             {
                               "title": "GitLab",
                               "description": "Welcome",
@@ -42,7 +30,7 @@ public sealed class InstanceEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -77,7 +65,7 @@ public sealed class InstanceEndpointTests
     [Fact]
     public async Task UpdateAppearanceAsync_PutsOnlyTheChangedFields_AsMultipartFormData()
     {
-        const string ResponseJson = """{ "title": "GitLab Test Instance", "site_name": "My GitLab" }""";
+        const string responseJson = """{ "title": "GitLab Test Instance", "site_name": "My GitLab" }""";
 
         string? sentBody = null;
         string? contentType = null;
@@ -87,7 +75,7 @@ public sealed class InstanceEndpointTests
             contentType = request.Content?.Headers.ContentType?.MediaType;
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(ResponseJson, Encoding.UTF8, "application/json")
+                Content = new StringContent(responseJson, Encoding.UTF8, "application/json")
             };
         });
 
@@ -125,7 +113,7 @@ public sealed class InstanceEndpointTests
     [InlineData("favicon")]
     public async Task SetAppearanceImageAsync_PutsMultipart_UnderTheFieldNameGitLabExpects(string fieldName)
     {
-        const string ResponseJson = """{ "title": "GitLab" }""";
+        const string responseJson = """{ "title": "GitLab" }""";
 
         string? sentBody = null;
         string? contentType = null;
@@ -135,7 +123,7 @@ public sealed class InstanceEndpointTests
             contentType = request.Content?.Headers.ContentType?.MediaType;
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(ResponseJson, Encoding.UTF8, "application/json")
+                Content = new StringContent(responseJson, Encoding.UTF8, "application/json")
             };
         });
 
@@ -143,7 +131,7 @@ public sealed class InstanceEndpointTests
         GitLabApiConnection connection = new(httpClient);
         InstanceClient repository = new(connection);
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
 
         // FieldName is left at its "file" default on purpose: the repository must override it, because
         // GitLab answers 200 and silently ignores an image part sent under any other name.
@@ -173,7 +161,7 @@ public sealed class InstanceEndpointTests
     [Fact]
     public async Task GetSettingsAsync_BuildsSettingsRoute_AndDeserializesTheResponse()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "1",
                               "default_projects_limit": "100000",
@@ -184,7 +172,7 @@ public sealed class InstanceEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -204,7 +192,7 @@ public sealed class InstanceEndpointTests
     [Fact]
     public async Task GetSettingsAsync_DeserializesTheGitLab19_4LateSchemaMembers()
     {
-        const string Json = """
+        const string json = """
                             {
                               "auto_accept_awarded_achievements": "true",
                               "audit_events_api_limit": "200",
@@ -217,7 +205,7 @@ public sealed class InstanceEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -237,7 +225,7 @@ public sealed class InstanceEndpointTests
     [Fact]
     public async Task UpdateSettingsAsync_PutsOnlyTheChangedFields_InDeclarationOrder()
     {
-        const string ResponseJson = """{ "id": "1", "admin_mode": "true" }""";
+        const string responseJson = """{ "id": "1", "admin_mode": "true" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -245,7 +233,7 @@ public sealed class InstanceEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(ResponseJson, Encoding.UTF8, "application/json")
+                Content = new StringContent(responseJson, Encoding.UTF8, "application/json")
             };
         });
 
@@ -282,11 +270,11 @@ public sealed class InstanceEndpointTests
     [Fact]
     public async Task GetStatisticsAsync_BuildsStatisticsRoute_AndDeserializesCounts()
     {
-        const string Json = """{ "projects": 42, "users": 100, "active_users": 87 }""";
+        const string json = """{ "projects": 42, "users": 100, "active_users": 87 }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -305,7 +293,7 @@ public sealed class InstanceEndpointTests
     [Fact]
     public async Task GetMetadataAsync_BuildsMetadataRoute_AndDeserializesTheCamelCaseKasObject()
     {
-        const string Json = """
+        const string json = """
                             {
                               "version": "18.4-pre",
                               "revision": "abc1234",
@@ -315,13 +303,14 @@ public sealed class InstanceEndpointTests
                                 "externalK8sProxyUrl": "https://gitlab.example.com:8150/k8s-proxy",
                                 "version": "18.4.0"
                               },
-                              "enterprise": false
+                              "enterprise": false,
+                              "plan": "ultimate"
                             }
                             """;
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -333,20 +322,21 @@ public sealed class InstanceEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/metadata", handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal("18.4-pre", metadata.Version);
         Assert.False(metadata.Enterprise);
+        Assert.Equal("ultimate", metadata.Plan);
         Assert.NotNull(metadata.Kas);
         Assert.True(metadata.Kas!.Enabled);
         Assert.Equal("grpc://gitlab.example.com:8150", metadata.Kas.ExternalUrl);
-        Assert.Equal("https://gitlab.example.com:8150/k8s-proxy", metadata.Kas.ExternalK8sProxyUrl);
+        Assert.Equal("https://gitlab.example.com:8150/k8s-proxy", metadata.Kas.ExternalK8SProxyUrl);
     }
 
     [Fact]
     public async Task GetPlanLimitsAsync_WithNoOptions_OmitsTheQueryString()
     {
-        const string Json = """{ "ci_active_jobs": 500, "storage_size_limit": 15000 }""";
+        const string json = """{ "ci_active_jobs": 500, "storage_size_limit": 15000 }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -365,7 +355,7 @@ public sealed class InstanceEndpointTests
     [Fact]
     public async Task GetPlanLimitsAsync_WithPlanName_AddsThePlanNameQueryParameter_AndDeserializesHistory()
     {
-        const string Json = """
+        const string json = """
                             {
                               "ci_active_jobs": 500,
                               "limits_history": {
@@ -378,7 +368,7 @@ public sealed class InstanceEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -404,7 +394,7 @@ public sealed class InstanceEndpointTests
     [Fact]
     public async Task UpdatePlanLimitsAsync_PutsThePlanNameAndLimits()
     {
-        const string ResponseJson = """{ "ci_active_jobs": 1000 }""";
+        const string responseJson = """{ "ci_active_jobs": 1000 }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -412,7 +402,7 @@ public sealed class InstanceEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(ResponseJson, Encoding.UTF8, "application/json")
+                Content = new StringContent(responseJson, Encoding.UTF8, "application/json")
             };
         });
 

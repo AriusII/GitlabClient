@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>A release in a project's repository, as returned by the GitLab Releases API.</summary>

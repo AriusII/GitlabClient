@@ -1,8 +1,3 @@
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>Wraps the GitLab "Protected tags" API area (<c>/projects/:id/protected_tags</c>).</summary>

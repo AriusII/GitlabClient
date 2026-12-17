@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class LabelsEndpointTests
@@ -52,7 +41,7 @@ public sealed class LabelsEndpointTests
     [Fact]
     public async Task ListAsync_BuildsProjectScopedRoute_AndDeserializesLabels()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1,
@@ -76,14 +65,14 @@ public sealed class LabelsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         LabelsClient repository = new(connection);
 
-        List<GitLabLabel> labels = new();
+        List<GitLabLabel> labels = [];
         await foreach (GitLabLabel label in repository.ListAsync("gitlab-org/gitlab",
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -125,11 +114,11 @@ public sealed class LabelsEndpointTests
     [Fact]
     public async Task ListAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Project Not Found" }""";
+        const string json = """{ "message": "404 Project Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -337,7 +326,7 @@ public sealed class LabelsEndpointTests
             PerPage = 20
         };
 
-        List<GitLabGroupLabel> labels = new();
+        List<GitLabGroupLabel> labels = [];
         await foreach (GitLabGroupLabel label in repository.ListForGroupAsync("parent-group/subgroup", options,
                            TestContext.Current.CancellationToken))
         {
@@ -512,11 +501,11 @@ public sealed class LabelsEndpointTests
     [Fact]
     public async Task CreateAsync_OnDuplicateName_ThrowsGitLabConflictException()
     {
-        const string Json = """{ "message": "Label already exists" }""";
+        const string json = """{ "message": "Label already exists" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Conflict)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

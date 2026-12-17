@@ -1,13 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class BadgesEndpointTests
@@ -27,18 +17,18 @@ public sealed class BadgesEndpointTests
     [Fact]
     public async Task ListForProjectAsync_BuildsBadgesRoute_WithNameFilter_AndDeserializesBadges()
     {
-        const string Json = $"[{CoverageBadgeJson}]";
+        const string json = $"[{CoverageBadgeJson}]";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         BadgesClient repository = new(connection);
 
-        List<GitLabBadge> badges = new();
+        List<GitLabBadge> badges = [];
         await foreach (GitLabBadge badge in repository.ListForProjectAsync(42, "Coverage",
                            TestContext.Current.CancellationToken))
         {
@@ -66,18 +56,18 @@ public sealed class BadgesEndpointTests
     [Fact]
     public async Task ListForProjectAsync_EncodesNamespacedProjectPath_AndOmitsNameWhenNotSupplied()
     {
-        const string Json = $"[{CoverageBadgeJson}]";
+        const string json = $"[{CoverageBadgeJson}]";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         BadgesClient repository = new(connection);
 
-        List<GitLabBadge> badges = new();
+        List<GitLabBadge> badges = [];
         await foreach (GitLabBadge badge in repository.ListForProjectAsync("gitlab-org/gitlab",
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -196,7 +186,7 @@ public sealed class BadgesEndpointTests
     [Fact]
     public async Task PreviewForProjectAsync_BuildsRenderRoute_AndEscapesPlaceholderQueryValues()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "Coverage",
                               "link_url": "https://gitlab.example/%{project_path}/-/pipelines",
@@ -208,7 +198,7 @@ public sealed class BadgesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -238,7 +228,7 @@ public sealed class BadgesEndpointTests
     [Fact]
     public async Task ListForGroupAsync_BuildsGroupBadgesRoute_AndEncodesNamespacedGroupPath()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 8,
@@ -252,14 +242,14 @@ public sealed class BadgesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         BadgesClient repository = new(connection);
 
-        List<GitLabBadge> badges = new();
+        List<GitLabBadge> badges = [];
         await foreach (GitLabBadge badge in repository.ListForGroupAsync("gitlab-org/subgroup", "Docs",
                            TestContext.Current.CancellationToken))
         {
@@ -278,7 +268,7 @@ public sealed class BadgesEndpointTests
     [Fact]
     public async Task GetForGroupAsync_BuildsGroupBadgeRoute_AndDeserializesBadge()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 8,
                               "name": "Docs",
@@ -290,7 +280,7 @@ public sealed class BadgesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -308,7 +298,7 @@ public sealed class BadgesEndpointTests
     [Fact]
     public async Task CreateForGroupAsync_PostsSerializedBodyToGroupBadgesRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 8,
                               "name": "Docs",
@@ -324,7 +314,7 @@ public sealed class BadgesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -346,7 +336,7 @@ public sealed class BadgesEndpointTests
     [Fact]
     public async Task UpdateForGroupAsync_PutsSerializedBodyToGroupBadgeRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 8,
                               "name": "Handbook",
@@ -362,7 +352,7 @@ public sealed class BadgesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -400,7 +390,7 @@ public sealed class BadgesEndpointTests
     [Fact]
     public async Task PreviewForGroupAsync_BuildsGroupRenderRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "link_url": "https://docs.example",
                               "image_url": "https://docs.example/badge.svg",
@@ -411,7 +401,7 @@ public sealed class BadgesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -434,11 +424,11 @@ public sealed class BadgesEndpointTests
     [Fact]
     public async Task GetForProjectAsync_OnMissingBadge_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Badge Not Found" }""";
+        const string json = """{ "message": "404 Badge Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -455,11 +445,11 @@ public sealed class BadgesEndpointTests
     [Fact]
     public async Task CreateForProjectAsync_OnValidationError_ThrowsGitLabValidationExceptionWithFieldErrors()
     {
-        const string Json = """{ "message": { "link_url": ["is blocked: Only allowed schemes are http, https"] } }""";
+        const string json = """{ "message": { "link_url": ["is blocked: Only allowed schemes are http, https"] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

@@ -1,15 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Domain;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class DeployKeysEndpointTests
@@ -54,7 +42,7 @@ public sealed class DeployKeysEndpointTests
         GitLabApiConnection connection = new(httpClient);
         DeployKeysClient repository = new(connection);
 
-        List<GitLabDeployKey> keys = new();
+        List<GitLabDeployKey> keys = [];
         await foreach (GitLabDeployKey key in repository.ListAsync(ProjectId.FromId(5),
                            TestContext.Current.CancellationToken))
         {
@@ -358,7 +346,7 @@ public sealed class DeployKeysEndpointTests
         GitLabApiConnection connection = new(httpClient);
         DeployKeysClient repository = new(connection);
 
-        List<GitLabDeployKey> keys = new();
+        List<GitLabDeployKey> keys = [];
         await foreach (GitLabDeployKey key in repository.ListAllAsync(true, TestContext.Current.CancellationToken))
         {
             keys.Add(key);
@@ -523,11 +511,11 @@ public sealed class DeployKeysEndpointTests
     [Fact]
     public async Task GetAsync_OnNotFoundResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Deploy Key Not Found" }""";
+        const string json = """{ "message": "404 Deploy Key Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -544,11 +532,11 @@ public sealed class DeployKeysEndpointTests
     [Fact]
     public async Task AddAsync_OnValidationError_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "key": ["has already been taken"] } }""";
+        const string json = """{ "message": { "key": ["has already been taken"] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -585,7 +573,7 @@ public sealed class DeployKeysEndpointTests
         GitLabApiConnection connection = new(httpClient);
         DeployKeysClient repository = new(connection);
 
-        List<GitLabDeployKey> keys = new();
+        List<GitLabDeployKey> keys = [];
         await foreach (GitLabDeployKey key in repository.ListForUserAsync(7,
                            new UserProjectDeployKeyListOptions { Page = 2, PerPage = 50 },
                            TestContext.Current.CancellationToken))

@@ -1,11 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 /// <summary>
@@ -88,7 +80,7 @@ public sealed class GroupRequestSerializationTests
             ? GitLabJsonContext.Default.CreateGroupRequest
             : GitLabJsonContext.Default.UpdateGroupRequest;
 
-        List<string> actual = typeInfo.Properties.Select(static property => property.Name).ToList();
+        List<string> actual = [.. typeInfo.Properties.Select(static property => property.Name)];
         actual.Sort(StringComparer.Ordinal);
 
         List<string> sortedExpected = [.. expected];

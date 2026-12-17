@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Paging options for <c>GET /users/:user_id/project_deploy_keys</c>.</summary>

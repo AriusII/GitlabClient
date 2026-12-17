@@ -1,13 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class UsageDataEndpointTests
@@ -61,11 +51,11 @@ public sealed class UsageDataEndpointTests
     [Fact]
     public async Task GetNonSqlMetricsAsync_GetsTheRoute_AndReturnsTheRawEnvelope()
     {
-        const string Json = """{"counts_28d":{"ci_builds":10}}""";
+        const string json = """{"counts_28d":{"ci_builds":10}}""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -84,11 +74,11 @@ public sealed class UsageDataEndpointTests
     [Fact]
     public async Task GetQueriesAsync_GetsTheRoute()
     {
-        const string Json = """{"counts.issues":"SELECT COUNT(*) FROM issues"}""";
+        const string json = """{"counts.issues":"SELECT COUNT(*) FROM issues"}""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -104,11 +94,11 @@ public sealed class UsageDataEndpointTests
     [Fact]
     public async Task GetServicePingAsync_GetsTheRoute()
     {
-        const string Json = """{"uuid":"abc-123","edition":"EE"}""";
+        const string json = """{"uuid":"abc-123","edition":"EE"}""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -144,7 +134,7 @@ public sealed class UsageDataEndpointTests
             ProjectPath = "gitlab-org/gitlab",
             AdditionalProperties = new Dictionary<string, JsonElement>
             {
-                ["language"] = JsonDocument.Parse("\"csharp\"").RootElement
+                ["language"] = JsonElement.Parse("\"csharp\"")
             },
             SendToSnowplow = true
         };
@@ -197,11 +187,11 @@ public sealed class UsageDataEndpointTests
     [Fact]
     public async Task GetMetricDefinitionsAsync_OmitsQuery_WhenIncludePathsNotGiven()
     {
-        const string Json = """[{"key_path":"counts.issues","name":"Issues"}]""";
+        const string json = """[{"key_path":"counts.issues","name":"Issues"}]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -237,11 +227,11 @@ public sealed class UsageDataEndpointTests
     [Fact]
     public async Task IncrementCounterAsync_OnBadRequest_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": "event parameter is required" }""";
+        const string json = """{ "message": "event parameter is required" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

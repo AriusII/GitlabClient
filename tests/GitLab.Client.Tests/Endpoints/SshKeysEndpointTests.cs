@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Domain;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class SshKeysEndpointTests
@@ -37,7 +26,7 @@ public sealed class SshKeysEndpointTests
         GitLabApiConnection connection = new(httpClient);
         SshKeysClient repository = new(connection);
 
-        List<GitLabSshKey> keys = new();
+        List<GitLabSshKey> keys = [];
         await foreach (GitLabSshKey item in
                        repository.ListForCurrentUserAsync(TestContext.Current.CancellationToken))
         {
@@ -82,7 +71,7 @@ public sealed class SshKeysEndpointTests
     [Fact]
     public async Task CreateForCurrentUserAsync_PostsRequestBody_ToTheSingularUserRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 12,
                               "title": "laptop",
@@ -99,7 +88,7 @@ public sealed class SshKeysEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -189,7 +178,7 @@ public sealed class SshKeysEndpointTests
         GitLabApiConnection connection = new(httpClient);
         SshKeysClient repository = new(connection);
 
-        List<GitLabSshKey> keys = new();
+        List<GitLabSshKey> keys = [];
         await foreach (GitLabSshKey item in repository.ListForUserAsync(77, TestContext.Current.CancellationToken))
         {
             keys.Add(item);
@@ -226,7 +215,7 @@ public sealed class SshKeysEndpointTests
     [Fact]
     public async Task CreateForUserAsync_PostsRequestBody_ToThePluralUsersRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 31,
                               "title": "bot key",
@@ -241,7 +230,7 @@ public sealed class SshKeysEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -287,11 +276,11 @@ public sealed class SshKeysEndpointTests
     [Fact]
     public async Task GetForUserAsync_OnNotFound_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Key Not Found" }""";
+        const string json = """{ "message": "404 Key Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -308,11 +297,11 @@ public sealed class SshKeysEndpointTests
     [Fact]
     public async Task CreateForCurrentUserAsync_OnValidationFailure_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "key": ["has already been taken"] } }""";
+        const string json = """{ "message": { "key": ["has already been taken"] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -330,7 +319,7 @@ public sealed class SshKeysEndpointTests
     [Fact]
     public async Task GetUserByFingerprintAsync_PercentEncodesTheFingerprintIntoTheQueryString()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 25,
                               "username": "john_smith",
@@ -345,7 +334,7 @@ public sealed class SshKeysEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -369,7 +358,7 @@ public sealed class SshKeysEndpointTests
     [Fact]
     public async Task GetByIdAsync_BuildsTheInstanceWideKeysRoute_AndDeserializesTheEmbeddedOwner()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 1,
                               "title": "Sample key 1",
@@ -389,7 +378,7 @@ public sealed class SshKeysEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -412,7 +401,7 @@ public sealed class SshKeysEndpointTests
     [Fact]
     public async Task ListGroupCertificatesAsync_EncodesANamespacedGroupPath()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 12,
@@ -425,14 +414,14 @@ public sealed class SshKeysEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         SshKeysClient repository = new(connection);
 
-        List<GitLabSshCertificate> certificates = new();
+        List<GitLabSshCertificate> certificates = [];
         await foreach (GitLabSshCertificate item in repository.ListGroupCertificatesAsync(
                            GroupId.FromPath("acme/platform"), TestContext.Current.CancellationToken))
         {
@@ -453,7 +442,7 @@ public sealed class SshKeysEndpointTests
     [Fact]
     public async Task AddGroupCertificateAsync_PostsTitleAndKey_ToTheGroupRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 13,
                               "title": "corp CA",
@@ -468,7 +457,7 @@ public sealed class SshKeysEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -515,11 +504,11 @@ public sealed class SshKeysEndpointTests
     [Fact]
     public async Task GetUserByFingerprintAsync_WhenNotAnAdministrator_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

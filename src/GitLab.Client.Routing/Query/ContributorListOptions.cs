@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for contributor metrics (<c>GET /projects/:id/repository/contributors</c>).</summary>

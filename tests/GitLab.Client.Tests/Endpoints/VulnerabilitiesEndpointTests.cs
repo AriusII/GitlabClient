@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class VulnerabilitiesEndpointTests
@@ -85,7 +74,7 @@ public sealed class VulnerabilitiesEndpointTests
     [Fact]
     public async Task ListFindingsAsync_RepeatsArrayFilters_AndDeserializesTheFindingProjection()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": "gid://gitlab/Vulnerabilities::Finding/9",
@@ -106,7 +95,7 @@ public sealed class VulnerabilitiesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -262,7 +251,7 @@ public sealed class VulnerabilitiesEndpointTests
     [Fact]
     public async Task ListIssueLinksAsync_BuildsTheRelationshipRoute_AndDeserializesTheLinkMetadata()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 88,
@@ -276,7 +265,7 @@ public sealed class VulnerabilitiesEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = new(_ => JsonResponse(HttpStatusCode.OK, Json));
+        using StubHttpMessageHandler handler = new(_ => JsonResponse(HttpStatusCode.OK, json));
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         VulnerabilitiesClient client = new(new GitLabApiConnection(httpClient));
@@ -299,7 +288,7 @@ public sealed class VulnerabilitiesEndpointTests
     [Fact]
     public async Task CreateIssueLinkAsync_PostsTheTargetIssue_AndDeserializesTheRelationship()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 6,
                               "link_type": "relates_to",
@@ -311,7 +300,7 @@ public sealed class VulnerabilitiesEndpointTests
         using StubHttpMessageHandler handler = new(request =>
         {
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
-            return JsonResponse(HttpStatusCode.Created, Json);
+            return JsonResponse(HttpStatusCode.Created, json);
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

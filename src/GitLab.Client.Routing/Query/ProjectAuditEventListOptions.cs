@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for a project's audit log (<c>GET /projects/:id/audit_events</c>).</summary>

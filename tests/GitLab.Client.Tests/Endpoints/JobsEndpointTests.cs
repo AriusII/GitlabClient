@@ -1,19 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class JobsEndpointTests
@@ -163,7 +147,7 @@ public sealed class JobsEndpointTests
         JobsClient repository = new(connection);
 
         JobListOptions options = new() { Scope = ["running", "pending"], PerPage = 20 };
-        List<GitLabJob> jobs = new();
+        List<GitLabJob> jobs = [];
         await foreach (GitLabJob job in repository.ListAsync(1, options, TestContext.Current.CancellationToken))
         {
             jobs.Add(job);
@@ -199,7 +183,7 @@ public sealed class JobsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         JobsClient repository = new(connection);
 
-        List<GitLabJob> jobs = new();
+        List<GitLabJob> jobs = [];
         await foreach (GitLabJob job in repository.ListForPipelineAsync(1, 42, TestContext.Current.CancellationToken))
         {
             jobs.Add(job);
@@ -236,7 +220,7 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task CancelAsync_PostsToCancelRoute_WithNoBody_AndDeserializesUpdatedJob()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 469,
                               "status": "canceled",
@@ -249,7 +233,7 @@ public sealed class JobsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -268,7 +252,7 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task RetryAsync_PostsToRetryRoute_AndDeserializesUpdatedJob()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 470,
                               "status": "pending",
@@ -280,7 +264,7 @@ public sealed class JobsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -299,7 +283,7 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task PlayAsync_PostsToPlayRoute_AndDeserializesUpdatedJob()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 469,
                               "status": "pending",
@@ -311,7 +295,7 @@ public sealed class JobsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -330,11 +314,11 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Job Not Found" }""";
+        const string json = """{ "message": "404 Job Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -362,7 +346,7 @@ public sealed class JobsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         JobsClient repository = new(connection);
 
-        List<GitLabJob> jobs = new();
+        List<GitLabJob> jobs = [];
         await foreach (GitLabJob job in repository.ListAsync("gitlab-org/gitlab",
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -464,7 +448,7 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task PlayAsync_OnTheBasicJobShape_LeavesTheDetailOnlyMembersNull()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 469,
                               "status": "pending",
@@ -476,7 +460,7 @@ public sealed class JobsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -499,7 +483,7 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task EraseAsync_PostsToEraseRoute_WithNoBody_AndDeserializesErasedJob()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 469,
                               "status": "failed",
@@ -515,7 +499,7 @@ public sealed class JobsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -536,7 +520,7 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task EraseAsync_EncodesNamespacedProjectPath()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 469,
                               "status": "failed",
@@ -547,7 +531,7 @@ public sealed class JobsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -564,11 +548,11 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task EraseAsync_OnForbiddenResponse_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -606,11 +590,11 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task GetTraceAsync_BuildsTheTraceRoute_AndStreamsThePlainTextLog()
     {
-        const string Log = "Running with gitlab-runner 17.4.0\nJob succeeded\n";
+        const string log = "Running with gitlab-runner 17.4.0\nJob succeeded\n";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Log, Encoding.UTF8, "text/plain")
+            Content = new StringContent(log, Encoding.UTF8, "text/plain")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -626,7 +610,7 @@ public sealed class JobsEndpointTests
         Assert.Equal("text/plain", trace.ContentType);
 
         using StreamReader reader = new(trace.Content, Encoding.UTF8);
-        Assert.Equal(Log, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(log, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -656,11 +640,11 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task GetTraceAsync_OnMissingJob_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Job Not Found" }""";
+        const string json = """{ "message": "404 Job Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -679,7 +663,7 @@ public sealed class JobsEndpointTests
     [Fact]
     public async Task RequestAsync_PostsToTheBareJobsRequestRoute_AndDeserializesEveryTypedResponseMember()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "10",
                               "token": "abcd1234",
@@ -735,7 +719,7 @@ public sealed class JobsEndpointTests
 
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -936,6 +920,31 @@ public sealed class JobsEndpointTests
         Assert.Contains("token=job-token", requestUri, StringComparison.Ordinal);
         Assert.Contains("direct_download=true", requestUri, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, artifacts.StatusCode);
+    }
+
+    [Fact]
+    public async Task GetRuntimeEnvironmentKeyAsync_BuildsRunnerScopedRoute_WithOptionalTokenQuery()
+    {
+        const string json = """{"runtime_environment_key":"42/s_machineid/data"}""";
+
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        JobsClient repository = new(connection);
+
+        GitLabRuntimeEnvironmentKey result = await repository.GetRuntimeEnvironmentKeyAsync(
+            469,
+            new JobRuntimeEnvironmentKeyOptions { Token = "job-token" },
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Get, handler.LastRequest?.Method);
+        Assert.Equal("https://gitlab.example/api/v4/jobs/469/runtime_environment_key?token=job-token",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal("42/s_machineid/data", result.RuntimeEnvironmentKey);
     }
 
     [Fact]

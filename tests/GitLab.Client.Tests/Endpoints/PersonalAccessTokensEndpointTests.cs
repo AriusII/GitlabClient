@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class PersonalAccessTokensEndpointTests
@@ -60,7 +49,7 @@ public sealed class PersonalAccessTokensEndpointTests
             PerPage = 50
         };
 
-        List<GitLabPersonalAccessToken> tokens = new();
+        List<GitLabPersonalAccessToken> tokens = [];
         await foreach (GitLabPersonalAccessToken item in
                        repository.ListAsync(options, TestContext.Current.CancellationToken))
         {
@@ -165,7 +154,7 @@ public sealed class PersonalAccessTokensEndpointTests
     [Fact]
     public async Task RotateAsync_PostsExpiresAt_ToTheRotateRoute_AndSurfacesThePlaintextToken()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 2,
                               "name": "release-automation",
@@ -183,7 +172,7 @@ public sealed class PersonalAccessTokensEndpointTests
             // GitLab answers 201 here but 200 on /self/rotate; both are success and neither is branched on.
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -273,7 +262,7 @@ public sealed class PersonalAccessTokensEndpointTests
     [Fact]
     public async Task CreateForUserAsync_PostsRequestBody_ToThePluralUsersRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 11,
                               "name": "bot-token",
@@ -291,7 +280,7 @@ public sealed class PersonalAccessTokensEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -324,11 +313,11 @@ public sealed class PersonalAccessTokensEndpointTests
     [Fact]
     public async Task GetSelfAsync_WhenTheCredentialIsNotAPersonalAccessToken_ThrowsGitLabAuthenticationException()
     {
-        const string Json = """{ "message": "401 Unauthorized" }""";
+        const string json = """{ "message": "401 Unauthorized" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Unauthorized)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -345,11 +334,11 @@ public sealed class PersonalAccessTokensEndpointTests
     [Fact]
     public async Task GetAsync_OnNotFound_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -366,7 +355,7 @@ public sealed class PersonalAccessTokensEndpointTests
     [Fact]
     public async Task CreateForCurrentUserAsync_PostsToTheSingularUserRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 21,
                               "name": "kubectl",
@@ -384,7 +373,7 @@ public sealed class PersonalAccessTokensEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -395,7 +384,7 @@ public sealed class PersonalAccessTokensEndpointTests
         CreateCurrentUserPersonalAccessTokenRequest request = new()
         {
             Name = "kubectl",
-            Scopes = [GitLabTokenScopes.K8sProxy, GitLabTokenScopes.SelfRotate],
+            Scopes = [GitLabTokenScopes.K8SProxy, GitLabTokenScopes.SelfRotate],
             ExpiresAt = new DateOnly(2026, 5, 1)
         };
 
@@ -417,7 +406,7 @@ public sealed class PersonalAccessTokensEndpointTests
     [Fact]
     public async Task GetSelfAssociationsAsync_BuildsTheAssociationsRoute_AndDeserializesTheEnvelope()
     {
-        const string Json = """
+        const string json = """
                             {
                               "groups": [
                                 {
@@ -449,7 +438,7 @@ public sealed class PersonalAccessTokensEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -495,7 +484,7 @@ public sealed class PersonalAccessTokensEndpointTests
         GitLabApiConnection connection = new(httpClient);
         PersonalAccessTokensClient repository = new(connection);
 
-        List<GitLabPersonalAccessToken> tokens = new();
+        List<GitLabPersonalAccessToken> tokens = [];
         await foreach (GitLabPersonalAccessToken item in repository.ListForProjectServiceAccountAsync(
                            "gitlab-org/gitlab",
                            57,
@@ -517,7 +506,7 @@ public sealed class PersonalAccessTokensEndpointTests
     [Fact]
     public async Task CreateForProjectServiceAccountAsync_PostsToTheServiceAccountRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 31,
                               "name": "svc-token",
@@ -533,7 +522,7 @@ public sealed class PersonalAccessTokensEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -690,7 +679,7 @@ public sealed class PersonalAccessTokensEndpointTests
     {
         // A real GitLab payload: "impersonation" is the boolean column, not the string the pinned spec
         // declares, and "expires_at" comes back as a plain date on this entity.
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 2,
@@ -710,14 +699,14 @@ public sealed class PersonalAccessTokensEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         PersonalAccessTokensClient repository = new(connection);
 
-        List<GitLabImpersonationToken> tokens = new();
+        List<GitLabImpersonationToken> tokens = [];
         await foreach (GitLabImpersonationToken item in repository.ListImpersonationTokensAsync(
                            42,
                            new ImpersonationTokenListOptions { State = "active", PerPage = 25 },
@@ -769,7 +758,7 @@ public sealed class PersonalAccessTokensEndpointTests
     [Fact]
     public async Task CreateImpersonationTokenAsync_PostsTheRequestBody_AndSurfacesThePlaintextToken()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 5,
                               "name": "impersonate-me",
@@ -787,7 +776,7 @@ public sealed class PersonalAccessTokensEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 

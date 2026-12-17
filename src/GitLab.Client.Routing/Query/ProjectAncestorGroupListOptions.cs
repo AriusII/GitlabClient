@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for a project's ancestor groups (<c>GET /projects/:id/groups</c>).</summary>

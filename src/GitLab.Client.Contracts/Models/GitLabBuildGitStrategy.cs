@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>How a runner fetches the repository for a job (<c>build_git_strategy</c>).</summary>

@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>Whether a runner controller evaluates jobs, and whether it acts on that evaluation.</summary>

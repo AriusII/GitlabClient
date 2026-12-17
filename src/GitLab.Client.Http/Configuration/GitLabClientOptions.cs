@@ -20,7 +20,7 @@ public sealed class GitLabClientOptions
     ///     GitLab credential and HTTP pipeline as REST, so permitting a different origin here could disclose
     ///     the configured access token to an unintended host.
     /// </remarks>
-    public Uri? GraphQLEndpoint { get; set; }
+    public Uri? GraphQlEndpoint { get; set; }
 
     /// <summary>
     ///     Allows a plaintext <c>http://</c> endpoint for a deliberately isolated development or test
@@ -37,4 +37,16 @@ public sealed class GitLabClientOptions
     public string UserAgent { get; set; } = "GitLab.Client/1.0";
 
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(100);
+
+    /// <summary>
+    ///     The maximum number of retries for transient GET, HEAD, and OPTIONS responses.
+    ///     The default is three retries (four total attempts).
+    /// </summary>
+    public int MaxRetryAttempts { get; set; } = 3;
+
+    /// <summary>The initial delay used for exponential retry backoff when the server does not provide Retry-After.</summary>
+    public TimeSpan InitialRetryDelay { get; set; } = TimeSpan.FromMilliseconds(250);
+
+    /// <summary>The maximum delay used for exponential retry backoff.</summary>
+    public TimeSpan MaxRetryDelay { get; set; } = TimeSpan.FromSeconds(4);
 }

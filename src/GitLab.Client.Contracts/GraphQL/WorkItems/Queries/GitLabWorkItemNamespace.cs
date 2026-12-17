@@ -1,9 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Connections;
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.GraphQL.WorkItems.Queries;
 
 /// <summary>The minimal namespace projection used by the curated work-item queries and delete payload.</summary>
@@ -16,7 +10,7 @@ public sealed record GitLabWorkItemNamespace
 {
     /// <summary>The namespace's opaque GraphQL global ID, when selected.</summary>
     [JsonPropertyName("id")]
-    public GitLabGraphQLGlobalId? Id { get; init; }
+    public GitLabGraphQlGlobalId? Id { get; init; }
 
     /// <summary>The namespace's full path, when selected.</summary>
     [JsonPropertyName("fullPath")]

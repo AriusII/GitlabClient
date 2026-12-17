@@ -1,13 +1,3 @@
-using System.Net;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Configuration;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Infrastructure.RateLimiting;
-
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-
 namespace GitLab.Client.Tests;
 
 public sealed class ServiceCollectionExtensionsTests
@@ -37,6 +27,40 @@ public sealed class ServiceCollectionExtensionsTests
         IGitLabClient client = provider.GetRequiredService<IGitLabClient>();
 
         Assert.NotNull(client.Projects);
+    }
+
+    [Fact]
+    public void AddGitLabClient_AccessTokenOverload_RegistersResolvableGitLabClient()
+    {
+        ServiceCollection services = new();
+
+        services.AddGitLabClient(TestToken);
+
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        GitLabClientOptions options = provider.GetRequiredService<IOptions<GitLabClientOptions>>().Value;
+        IGitLabClient client = provider.GetRequiredService<IGitLabClient>();
+
+        Assert.Equal(TestToken, options.AccessToken);
+        Assert.NotNull(client.Projects);
+    }
+
+    [Fact]
+    public void AddGitLabClient_BaseAddressAndAccessTokenOverload_ConfiguresBothValues()
+    {
+        ServiceCollection services = new();
+
+        services.AddGitLabClient(GitLabBaseAddress, TestToken);
+
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        GitLabClientOptions options = provider.GetRequiredService<IOptions<GitLabClientOptions>>().Value;
+        using HttpClient client = provider.GetRequiredService<IHttpClientFactory>()
+            .CreateClient(GitLabClientDefaults.HttpClientName);
+
+        Assert.Equal(GitLabBaseAddress, options.BaseAddress);
+        Assert.Equal(TestToken, options.AccessToken);
+        Assert.Equal(GitLabBaseAddress, client.BaseAddress);
     }
 
     [Theory]
@@ -118,6 +142,18 @@ public sealed class ServiceCollectionExtensionsTests
     }
 
     [Fact]
+    public void AddGitLabClient_ConvenienceOverloads_NullArgumentsThrow()
+    {
+        ServiceCollection services = new();
+
+        Assert.Throws<ArgumentNullException>(() =>
+            ServiceCollectionExtensionsTestHelpers.AddGitLabClientWithNullServices(TestToken));
+        Assert.Throws<ArgumentNullException>(() => services.AddGitLabClient((string)null!));
+        Assert.Throws<ArgumentNullException>(() => services.AddGitLabClient((Uri)null!, TestToken));
+        Assert.Throws<ArgumentNullException>(() => services.AddGitLabClient(GitLabBaseAddress, null!));
+    }
+
+    [Fact]
     public void AddGitLabClient_ConfiguresTheNamedHttpClientFromOptions()
     {
         ServiceCollection services = new();
@@ -150,6 +186,7 @@ public sealed class ServiceCollectionExtensionsTests
         SocketsHttpHandler primaryHandler = Assert.IsType<SocketsHttpHandler>(GetPrimaryHandler(provider));
 
         Assert.Equal(DecompressionMethods.All, primaryHandler.AutomaticDecompression);
+        Assert.Equal(TimeSpan.FromMinutes(10), primaryHandler.PooledConnectionLifetime);
 
         // Redirects are followed below every DelegatingHandler, so the authentication handler cannot withhold
         // PRIVATE-TOKEN from a cross-host 3xx target. Not following them at all is the fix.

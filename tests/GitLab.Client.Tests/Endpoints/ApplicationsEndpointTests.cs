@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class ApplicationsEndpointTests
@@ -50,7 +39,7 @@ public sealed class ApplicationsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ApplicationsClient repository = new(connection);
 
-        List<GitLabApplication> applications = new();
+        List<GitLabApplication> applications = [];
         await foreach (GitLabApplication item in repository.ListAsync(TestContext.Current.CancellationToken))
         {
             applications.Add(item);
@@ -154,7 +143,7 @@ public sealed class ApplicationsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ApplicationsClient repository = new(connection);
 
-        List<GitLabApplication> applications = new();
+        List<GitLabApplication> applications = [];
         await foreach (GitLabApplication item in
                        repository.ListForCurrentUserAsync(TestContext.Current.CancellationToken))
         {
@@ -261,11 +250,11 @@ public sealed class ApplicationsEndpointTests
     [Fact]
     public async Task GetForCurrentUserAsync_OnMissingApplication_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -281,11 +270,11 @@ public sealed class ApplicationsEndpointTests
     [Fact]
     public async Task GetWorkspacesHttpServerConfigAsync_BuildsTheInternalAgentwRoute_AndSurfacesTheRawPayload()
     {
-        const string Json = """{ "server_url": "wss://workspaces.example.com", "protocol_version": 2 }""";
+        const string json = """{ "server_url": "wss://workspaces.example.com", "protocol_version": 2 }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -305,11 +294,11 @@ public sealed class ApplicationsEndpointTests
     [Fact]
     public async Task GetWorkspacesHttpServerConfigAsync_OnForbidden_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

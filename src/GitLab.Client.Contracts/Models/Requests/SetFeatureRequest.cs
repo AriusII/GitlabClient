@@ -1,6 +1,3 @@
-using System.Globalization;
-using System.Text.Json;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>

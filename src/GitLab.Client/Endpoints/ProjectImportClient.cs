@@ -1,15 +1,3 @@
-using System.Globalization;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class ProjectImportClient(IGitLabApiConnection connection) : IProjectImportClient
@@ -203,6 +191,13 @@ internal sealed class ProjectImportClient(IGitLabApiConnection connection) : IPr
             request,
             GitLabJsonContext.Default.CancelGitHubImportRequest,
             GitLabJsonContext.Default.GitLabRemoteImportedProject,
+            cancellationToken);
+    }
+
+    public Task ReceiveGitHubWebhookAsync(ProjectId projectId, CancellationToken cancellationToken = default)
+    {
+        return connection.PostAsync(
+            GitLabRouteBuilder.Create("projects").Segment(projectId).Literal("github").Literal("webhooks").Build(),
             cancellationToken);
     }
 

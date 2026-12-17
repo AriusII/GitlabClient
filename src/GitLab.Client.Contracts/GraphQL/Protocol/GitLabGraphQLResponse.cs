@@ -1,6 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.Protocol;
 
 /// <summary>
@@ -11,7 +8,7 @@ namespace GitLab.Client.GraphQL.Protocol;
 ///     GraphQL permits partial data and top-level errors in the same response. Consequently,
 ///     <see cref="Data" /> and <see cref="Errors" /> are intentionally independent nullable members.
 /// </remarks>
-public sealed record GitLabGraphQLResponse<TData>
+public sealed record GitLabGraphQlResponse<TData>
 {
     /// <summary>The operation data, which can be partial when <see cref="Errors" /> is also populated.</summary>
     [JsonPropertyName("data")]
@@ -19,7 +16,7 @@ public sealed record GitLabGraphQLResponse<TData>
 
     /// <summary>The top-level GraphQL errors, when GitLab reports one or more execution errors.</summary>
     [JsonPropertyName("errors")]
-    public IReadOnlyList<GitLabGraphQLError>? Errors { get; init; }
+    public IReadOnlyList<GitLabGraphQlError>? Errors { get; init; }
 
     /// <summary>
     ///     Operation- or server-defined extension data. GitLab does not offer one stable schema for this member,

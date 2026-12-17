@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class TriggersEndpointTests
@@ -50,18 +39,18 @@ public sealed class TriggersEndpointTests
     [Fact]
     public async Task ListAsync_BuildsTriggersRoute_AndDeserializesEachTrigger()
     {
-        const string Json = $"[{TriggerJson}]";
+        const string json = $"[{TriggerJson}]";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         TriggersClient repository = new(connection);
 
-        List<GitLabTrigger> triggers = new();
+        List<GitLabTrigger> triggers = [];
         await foreach (GitLabTrigger item in repository.ListAsync(1, TestContext.Current.CancellationToken))
         {
             triggers.Add(item);
@@ -325,11 +314,11 @@ public sealed class TriggersEndpointTests
     [Fact]
     public async Task TriggerPipelineAsync_OnMissingToken_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": "400 Bad Request - token is missing" }""";
+        const string json = """{ "message": "400 Bad Request - token is missing" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -347,11 +336,11 @@ public sealed class TriggersEndpointTests
     [Fact]
     public async Task GetAsync_OnNotFound_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Trigger Not Found" }""";
+        const string json = """{ "message": "404 Trigger Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

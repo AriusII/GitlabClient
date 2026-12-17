@@ -5,3 +5,6 @@
 # convention (see CLAUDE.md) - do not extend it to files where two branches can rewrite the same line.
 src/GitLab.Client/Abstractions/IGitLabClient.cs merge=union
 src/GitLab.Client.Contracts/Serialization/GitLabJsonContext.cs merge=union
+
+# Preserve byte-for-byte checksums for vendored upstream contracts on every platform.
+contracts/gitlab/**/*.yaml text eol=lf

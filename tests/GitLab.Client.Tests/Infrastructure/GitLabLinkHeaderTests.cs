@@ -1,5 +1,3 @@
-using GitLab.Client.Infrastructure.Pagination;
-
 namespace GitLab.Client.Tests.Infrastructure;
 
 public sealed class GitLabLinkHeaderTests

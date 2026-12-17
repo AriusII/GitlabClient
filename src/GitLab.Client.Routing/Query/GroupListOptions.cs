@@ -1,6 +1,3 @@
-using GitLab.Client.Domain;
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Optional filters for <c>GET /groups</c>.</summary>

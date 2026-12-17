@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class DuoEndpointTests
@@ -54,6 +43,15 @@ public sealed class DuoEndpointTests
                                             ]
                                           }
                                           """;
+
+    private const string OrbitQueryResponseJson = """
+                                                  {
+                                                    "result": { "format_version": "1.0", "rows": [{ "id": 7 }] },
+                                                    "query_type": "traversal",
+                                                    "raw_query_strings": ["MATCH (n) RETURN n"],
+                                                    "row_count": 1
+                                                  }
+                                                  """;
 
     private static StubHttpMessageHandler RespondWith(string json, HttpStatusCode status = HttpStatusCode.OK)
     {
@@ -480,6 +478,229 @@ public sealed class DuoEndpointTests
         Assert.Equal(HttpMethod.Get, handler.LastRequest?.Method);
         Assert.Equal("https://gitlab.example/api/v4/glql/schema", handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal("issues", schema.GetProperty("sources")[0].GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task ExecuteOrbitQueryAsync_PostsTheJsonBody_AndDeserializesTheTypedResponse()
+    {
+        string? sentBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(OrbitQueryResponseJson, Encoding.UTF8, "application/json")
+            };
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        DuoClient repository = new(connection);
+
+        GitLabOrbitQueryResponse response = await repository.ExecuteOrbitQueryAsync(
+            new OrbitQueryRequest { Query = "MATCH (n) RETURN n", ResponseFormat = "gql", SourceType = "ide" },
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
+        Assert.Equal("https://gitlab.example/api/v4/orbit/query", handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal("""{"query":"MATCH (n) RETURN n","response_format":"gql","source_type":"ide"}""", sentBody);
+        Assert.Equal("traversal", response.QueryType);
+        Assert.Equal(1, response.RowCount);
+        Assert.Equal(JsonValueKind.Object, response.Result.ValueKind);
+    }
+
+    [Fact]
+    public async Task ExecuteOrbitNamedQueryAsync_WithNoBody_SendsNoContent()
+    {
+        bool hadContent = true;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            hadContent = request.Content is not null;
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(OrbitQueryResponseJson, Encoding.UTF8, "application/json")
+            };
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        DuoClient repository = new(connection);
+
+        await repository.ExecuteOrbitNamedQueryAsync("project-overview", cancellationToken: TestContext.Current
+            .CancellationToken);
+
+        Assert.Equal("https://gitlab.example/api/v4/orbit/query/project-overview",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.False(hadContent);
+    }
+
+    [Fact]
+    public async Task ExecuteOrbitNamedQueryAsync_WithBody_PostsParametersAndSourceType()
+    {
+        string? sentBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(OrbitQueryResponseJson, Encoding.UTF8, "application/json")
+            };
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        DuoClient repository = new(connection);
+        using JsonDocument parameters = JsonDocument.Parse("""{"project_id":"7","include_merge_requests":true}""");
+
+        await repository.ExecuteOrbitNamedQueryAsync(
+            "project-overview",
+            new OrbitNamedQueryRequest
+            {
+                Parameters = parameters.RootElement.Clone(),
+                ResponseFormat = "raw",
+                SourceType = "code_intelligence"
+            },
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(
+            """{"parameters":{"project_id":"7","include_merge_requests":true},"response_format":"raw","source_type":"code_intelligence"}""",
+            sentBody);
+    }
+
+    [Fact]
+    public async Task GetOrbitContextAsync_PostsTheTokenList_AndDeserializesNestedEntities()
+    {
+        const string json = """
+                            {
+                              "version": "1.3.0",
+                              "entities": [
+                                {
+                                  "token": "MergeRequest[123]",
+                                  "resolved_token": "MergeRequest[123]",
+                                  "type": "MergeRequest",
+                                  "id": "123",
+                                  "found": true,
+                                  "summary": { "title": "Fix tests" }
+                                }
+                              ]
+                            }
+                            """;
+
+        string? sentBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            };
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        DuoClient repository = new(connection);
+
+        GitLabOrbitContext response = await repository.GetOrbitContextAsync(
+            new OrbitContextRequest { Tokens = ["MergeRequest[123]"], Expand = true, ResponseFormat = "llm" },
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal("https://gitlab.example/api/v4/orbit/context", handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal("""{"tokens":["MergeRequest[123]"],"expand":true,"response_format":"llm"}""", sentBody);
+        Assert.Equal("1.3.0", response.Version);
+        Assert.Equal("MergeRequest", response.Entities?[0].Type);
+        Assert.Equal("Fix tests", response.Entities?[0].Summary?.GetProperty("title").GetString());
+    }
+
+    [Fact]
+    public async Task GetOrbitSkillsAsync_GetsTheCollectionRoute()
+    {
+        const string json = """
+                            {
+                              "skills": [
+                                {
+                                  "name": "orbit",
+                                  "version": "0.29.0",
+                                  "compatibility": "Orbit CLI",
+                                  "description": "Use the glab orbit CLI."
+                                }
+                              ],
+                              "server_version": "0.31.0"
+                            }
+                            """;
+
+        using StubHttpMessageHandler handler = RespondWith(json);
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        DuoClient repository = new(connection);
+
+        GitLabOrbitSkills response = await repository.GetOrbitSkillsAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Get, handler.LastRequest?.Method);
+        Assert.Equal("https://gitlab.example/api/v4/orbit/skills", handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal("orbit", response.Skills?[0].Name);
+        Assert.Equal("0.31.0", response.ServerVersion);
+    }
+
+    [Fact]
+    public async Task GetOrbitSkillAsync_EscapesSkillName_AndDeserializesFiles()
+    {
+        const string json = """
+                            {
+                              "name": "orbit",
+                              "version": "0.29.0",
+                              "compatibility": "Orbit CLI",
+                              "server_version": "0.31.0",
+                              "files": [
+                                {
+                                  "path": "SKILL.md",
+                                  "sha256": "abc123",
+                                  "content": "# Orbit skill"
+                                }
+                              ]
+                            }
+                            """;
+
+        using StubHttpMessageHandler handler = RespondWith(json);
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        DuoClient repository = new(connection);
+
+        GitLabOrbitSkill response = await repository.GetOrbitSkillAsync("orbit-skill",
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Get, handler.LastRequest?.Method);
+        Assert.Equal("https://gitlab.example/api/v4/orbit/skills/orbit-skill",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal("SKILL.md", response.Files?[0].Path);
+    }
+
+    [Fact]
+    public async Task GetOrbitSkillFileAsync_UsesTheRawFileRoute_AndStreamsText()
+    {
+        const string rawFile = "# Orbit skill usage";
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(rawFile, Encoding.UTF8, "text/markdown")
+        });
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        DuoClient repository = new(connection);
+
+        using GitLabFileResponse file = await repository.GetOrbitSkillFileAsync(
+            "orbit-skill",
+            "references/usage.md",
+            TestContext.Current.CancellationToken);
+        using StreamReader reader = new(file.Content, Encoding.UTF8, leaveOpen: false);
+        string content = await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Get, handler.LastRequest?.Method);
+        Assert.Equal("https://gitlab.example/api/v4/orbit/skills/orbit-skill/references%2Fusage.md",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal("text/markdown", file.ContentType);
+        Assert.Equal(rawFile, content);
     }
 
     [Fact]

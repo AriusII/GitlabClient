@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The billing plans a GitLab instance's <c>plan_limits</c> can be read or changed for.</summary>

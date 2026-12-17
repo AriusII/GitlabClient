@@ -1,0 +1,1 @@
+[assembly: InternalsVisibleTo("GitLab.Client.Tests")]

@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for the users who starred a project (<c>GET /projects/:id/starrers</c>).</summary>

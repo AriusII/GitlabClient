@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
 
 /// <summary>Input for the documented <c>healthStatusWidget</c> work-item mutation argument.</summary>

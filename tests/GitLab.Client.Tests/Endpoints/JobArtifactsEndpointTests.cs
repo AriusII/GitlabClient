@@ -1,15 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class JobArtifactsEndpointTests
@@ -178,7 +166,7 @@ public sealed class JobArtifactsEndpointTests
     [Fact]
     public async Task ListAsync_BuildsTheTreeRoute_AppliesQueryOptions_AndDeserializesEntries()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "name": "coverage",
@@ -199,7 +187,7 @@ public sealed class JobArtifactsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -238,7 +226,7 @@ public sealed class JobArtifactsEndpointTests
     [Fact]
     public async Task KeepAsync_PostsToTheKeepRoute_WithNoBody_AndReturnsTheJob()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 8,
                               "status": "success",
@@ -250,7 +238,7 @@ public sealed class JobArtifactsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -303,11 +291,11 @@ public sealed class JobArtifactsEndpointTests
     [Fact]
     public async Task DownloadAsync_OnMissingArtifacts_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Artifacts Not Found" }""";
+        const string json = """{ "message": "404 Artifacts Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

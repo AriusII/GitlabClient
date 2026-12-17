@@ -1,14 +1,3 @@
-using System.Globalization;
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class EventsEndpointTests
@@ -72,7 +61,7 @@ public sealed class EventsEndpointTests
             PerPage = 50
         };
 
-        List<GitLabEvent> events = new();
+        List<GitLabEvent> events = [];
         await foreach (GitLabEvent item in repository.ListAsync(options, TestContext.Current.CancellationToken))
         {
             events.Add(item);
@@ -125,7 +114,7 @@ public sealed class EventsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         EventsClient repository = new(connection);
 
-        List<GitLabEvent> events = new();
+        List<GitLabEvent> events = [];
         await foreach (GitLabEvent item in repository.ListAsync(
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -139,7 +128,7 @@ public sealed class EventsEndpointTests
     [Fact]
     public async Task ListForProjectAsync_EncodesNamespacedProjectPath_AndDeserializesNoteEvent()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 9002,
@@ -169,14 +158,14 @@ public sealed class EventsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         EventsClient repository = new(connection);
 
-        List<GitLabEvent> events = new();
+        List<GitLabEvent> events = [];
         await foreach (GitLabEvent item in repository.ListForProjectAsync("gitlab-org/gitlab",
                            new EventListOptions { TargetType = GitLabEventTargetType.Note, PerPage = 20 },
                            TestContext.Current.CancellationToken))
@@ -205,7 +194,7 @@ public sealed class EventsEndpointTests
     [Fact]
     public async Task ListForUserAsync_BuildsNumericUserEventsRoute_AndDeserializesWikiEvent()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 9003,
@@ -226,14 +215,14 @@ public sealed class EventsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         EventsClient repository = new(connection);
 
-        List<GitLabEvent> events = new();
+        List<GitLabEvent> events = [];
         await foreach (GitLabEvent item in repository.ListForUserAsync(7,
                            new EventListOptions { Sort = GitLabEventSort.Desc }, TestContext.Current.CancellationToken))
         {
@@ -278,7 +267,7 @@ public sealed class EventsEndpointTests
     [Fact]
     public async Task ListForProjectAsync_OnBulkPushEvent_ReadsRefCountAndAbsentCommitDetail()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 9004,
@@ -297,14 +286,14 @@ public sealed class EventsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         EventsClient repository = new(connection);
 
-        List<GitLabEvent> events = new();
+        List<GitLabEvent> events = [];
         await foreach (GitLabEvent item in repository.ListForProjectAsync(42,
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -355,7 +344,7 @@ public sealed class EventsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         EventsClient repository = new(connection);
 
-        List<GitLabEvent> events = new();
+        List<GitLabEvent> events = [];
         await foreach (GitLabEvent item in repository.ListAsync(new EventListOptions { PerPage = 1 },
                            TestContext.Current.CancellationToken))
         {
@@ -371,11 +360,11 @@ public sealed class EventsEndpointTests
     [Fact]
     public async Task ListAsync_OnUnauthenticatedRequest_ThrowsGitLabAuthenticationException()
     {
-        const string Json = """{ "message": "401 Unauthorized" }""";
+        const string json = """{ "message": "401 Unauthorized" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Unauthorized)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -401,11 +390,11 @@ public sealed class EventsEndpointTests
     [Fact]
     public async Task ListForProjectAsync_OnMissingProject_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Project Not Found" }""";
+        const string json = """{ "message": "404 Project Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

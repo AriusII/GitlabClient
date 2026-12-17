@@ -1,10 +1,3 @@
-using System.Globalization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Models;
-using GitLab.Client.GraphQL.WorkItems.Widgets;
-using GitLab.Client.Models;
-
 namespace GitLab.Client.Composition.WorkItems;
 
 /// <summary>
@@ -38,10 +31,10 @@ public static class GitLabWorkItemCompositionMapper
             input.LegacyRestEpic,
             loadPlan,
             GitLabWorkItemCompositionSection.LegacyRestEpic);
-        GitLabWorkItem? graphQLWorkItem = Select(
-            input.GraphQLWorkItem,
+        GitLabWorkItem? graphQlWorkItem = Select(
+            input.GraphQlWorkItem,
             loadPlan,
-            GitLabWorkItemCompositionSection.GraphQLCore);
+            GitLabWorkItemCompositionSection.GraphQlCore);
 
         return new GitLabWorkItemComposition
         {
@@ -50,10 +43,10 @@ public static class GitLabWorkItemCompositionMapper
             RestProject = restProject,
             RestIssue = restIssue,
             LegacyRestEpic = legacyRestEpic,
-            GraphQLWorkItem = graphQLWorkItem,
-            GraphQLWidgets = NormalizeWidgets(graphQLWorkItem, loadPlan),
+            GraphQlWorkItem = graphQlWorkItem,
+            GraphQlWidgets = NormalizeWidgets(graphQlWorkItem, loadPlan),
             Sources = CreateSources(input, loadPlan),
-            Correlation = CreateCorrelation(input.Locator, restProject, restIssue, legacyRestEpic, graphQLWorkItem)
+            Correlation = CreateCorrelation(input.Locator, restProject, restIssue, legacyRestEpic, graphQlWorkItem)
         };
     }
 
@@ -70,7 +63,7 @@ public static class GitLabWorkItemCompositionMapper
         GitLabWorkItemCompositionInput input,
         GitLabWorkItemCompositionLoadPlan loadPlan)
     {
-        IReadOnlyList<GitLabWorkItemWidget?>? widgets = input.GraphQLWorkItem?.Widgets;
+        IReadOnlyList<GitLabWorkItemWidget?>? widgets = input.GraphQlWorkItem?.Widgets;
 
         return new GitLabWorkItemCompositionSources
         {
@@ -80,45 +73,45 @@ public static class GitLabWorkItemCompositionMapper
                 loadPlan,
                 GitLabWorkItemCompositionSection.LegacyRestEpic,
                 input.LegacyRestEpic is not null),
-            GraphQLCore = Status(
+            GraphQlCore = Status(
                 loadPlan,
-                GitLabWorkItemCompositionSection.GraphQLCore,
-                input.GraphQLWorkItem is not null),
-            GraphQLDescriptionWidget = Status(
+                GitLabWorkItemCompositionSection.GraphQlCore,
+                input.GraphQlWorkItem is not null),
+            GraphQlDescriptionWidget = Status(
                 loadPlan,
-                GitLabWorkItemCompositionSection.GraphQLDescriptionWidget,
+                GitLabWorkItemCompositionSection.GraphQlDescriptionWidget,
                 FindWidget<GitLabWorkItemDescriptionWidget>(widgets) is not null),
-            GraphQLAssigneesWidget = Status(
+            GraphQlAssigneesWidget = Status(
                 loadPlan,
-                GitLabWorkItemCompositionSection.GraphQLAssigneesWidget,
+                GitLabWorkItemCompositionSection.GraphQlAssigneesWidget,
                 FindWidget<GitLabWorkItemAssigneesWidget>(widgets) is not null),
-            GraphQLHealthStatusWidget = Status(
+            GraphQlHealthStatusWidget = Status(
                 loadPlan,
-                GitLabWorkItemCompositionSection.GraphQLHealthStatusWidget,
+                GitLabWorkItemCompositionSection.GraphQlHealthStatusWidget,
                 FindWidget<GitLabWorkItemHealthStatusWidget>(widgets) is not null),
-            GraphQLStartAndDueDateWidget = Status(
+            GraphQlStartAndDueDateWidget = Status(
                 loadPlan,
-                GitLabWorkItemCompositionSection.GraphQLStartAndDueDateWidget,
+                GitLabWorkItemCompositionSection.GraphQlStartAndDueDateWidget,
                 FindWidget<GitLabWorkItemStartAndDueDateWidget>(widgets) is not null),
-            GraphQLColorWidget = Status(
+            GraphQlColorWidget = Status(
                 loadPlan,
-                GitLabWorkItemCompositionSection.GraphQLColorWidget,
+                GitLabWorkItemCompositionSection.GraphQlColorWidget,
                 FindWidget<GitLabWorkItemColorWidget>(widgets) is not null),
-            GraphQLLabelsWidget = Status(
+            GraphQlLabelsWidget = Status(
                 loadPlan,
-                GitLabWorkItemCompositionSection.GraphQLLabelsWidget,
+                GitLabWorkItemCompositionSection.GraphQlLabelsWidget,
                 FindWidget<GitLabWorkItemLabelsWidget>(widgets) is not null),
-            GraphQLMilestoneWidget = Status(
+            GraphQlMilestoneWidget = Status(
                 loadPlan,
-                GitLabWorkItemCompositionSection.GraphQLMilestoneWidget,
+                GitLabWorkItemCompositionSection.GraphQlMilestoneWidget,
                 FindWidget<GitLabWorkItemMilestoneWidget>(widgets) is not null),
-            GraphQLIterationWidget = Status(
+            GraphQlIterationWidget = Status(
                 loadPlan,
-                GitLabWorkItemCompositionSection.GraphQLIterationWidget,
+                GitLabWorkItemCompositionSection.GraphQlIterationWidget,
                 FindWidget<GitLabWorkItemIterationWidget>(widgets) is not null),
-            GraphQLHierarchyWidget = Status(
+            GraphQlHierarchyWidget = Status(
                 loadPlan,
-                GitLabWorkItemCompositionSection.GraphQLHierarchyWidget,
+                GitLabWorkItemCompositionSection.GraphQlHierarchyWidget,
                 FindWidget<GitLabWorkItemHierarchyWidget>(widgets) is not null)
         };
     }
@@ -142,39 +135,39 @@ public static class GitLabWorkItemCompositionMapper
         GitLabWorkItemDescriptionWidget? description = SelectWidget<GitLabWorkItemDescriptionWidget>(
             widgets,
             loadPlan,
-            GitLabWorkItemCompositionSection.GraphQLDescriptionWidget);
+            GitLabWorkItemCompositionSection.GraphQlDescriptionWidget);
         GitLabWorkItemAssigneesWidget? assignees = SelectWidget<GitLabWorkItemAssigneesWidget>(
             widgets,
             loadPlan,
-            GitLabWorkItemCompositionSection.GraphQLAssigneesWidget);
+            GitLabWorkItemCompositionSection.GraphQlAssigneesWidget);
         GitLabWorkItemHealthStatusWidget? healthStatus = SelectWidget<GitLabWorkItemHealthStatusWidget>(
             widgets,
             loadPlan,
-            GitLabWorkItemCompositionSection.GraphQLHealthStatusWidget);
+            GitLabWorkItemCompositionSection.GraphQlHealthStatusWidget);
         GitLabWorkItemStartAndDueDateWidget? dates = SelectWidget<GitLabWorkItemStartAndDueDateWidget>(
             widgets,
             loadPlan,
-            GitLabWorkItemCompositionSection.GraphQLStartAndDueDateWidget);
+            GitLabWorkItemCompositionSection.GraphQlStartAndDueDateWidget);
         GitLabWorkItemColorWidget? color = SelectWidget<GitLabWorkItemColorWidget>(
             widgets,
             loadPlan,
-            GitLabWorkItemCompositionSection.GraphQLColorWidget);
+            GitLabWorkItemCompositionSection.GraphQlColorWidget);
         GitLabWorkItemLabelsWidget? labels = SelectWidget<GitLabWorkItemLabelsWidget>(
             widgets,
             loadPlan,
-            GitLabWorkItemCompositionSection.GraphQLLabelsWidget);
+            GitLabWorkItemCompositionSection.GraphQlLabelsWidget);
         GitLabWorkItemMilestoneWidget? milestone = SelectWidget<GitLabWorkItemMilestoneWidget>(
             widgets,
             loadPlan,
-            GitLabWorkItemCompositionSection.GraphQLMilestoneWidget);
+            GitLabWorkItemCompositionSection.GraphQlMilestoneWidget);
         GitLabWorkItemIterationWidget? iteration = SelectWidget<GitLabWorkItemIterationWidget>(
             widgets,
             loadPlan,
-            GitLabWorkItemCompositionSection.GraphQLIterationWidget);
+            GitLabWorkItemCompositionSection.GraphQlIterationWidget);
         GitLabWorkItemHierarchyWidget? hierarchy = SelectWidget<GitLabWorkItemHierarchyWidget>(
             widgets,
             loadPlan,
-            GitLabWorkItemCompositionSection.GraphQLHierarchyWidget);
+            GitLabWorkItemCompositionSection.GraphQlHierarchyWidget);
 
         return new GitLabWorkItemWidgetComposition
         {
@@ -240,32 +233,32 @@ public static class GitLabWorkItemCompositionMapper
         GitLabProject? project,
         GitLabIssue? issue,
         GitLabEpic? legacyEpic,
-        GitLabWorkItem? graphQLWorkItem)
+        GitLabWorkItem? graphQlWorkItem)
     {
         return new GitLabWorkItemCompositionCorrelation
         {
             LocatorNamespaceToRestProjectPath = CompareStrings(locator?.NamespacePath, project?.PathWithNamespace),
             LocatorIidToRestIssueIid = ComparePositiveIntegers(locator?.Iid, issue?.Iid),
             LocatorIidToLegacyRestEpicIid = ComparePositiveIntegers(locator?.Iid, legacyEpic?.Iid),
-            LocatorIidToGraphQLWorkItemIid = ComparePositiveIntegerToGraphQLIid(locator?.Iid, graphQLWorkItem?.Iid),
+            LocatorIidToGraphQlWorkItemIid = ComparePositiveIntegerToGraphQlIid(locator?.Iid, graphQlWorkItem?.Iid),
             RestIssueProjectIdToRestProjectId = ComparePositiveIntegers(issue?.ProjectId, project?.Id),
-            RestIssueIidToGraphQLWorkItemIid = ComparePositiveIntegerToGraphQLIid(issue?.Iid, graphQLWorkItem?.Iid),
-            LegacyRestEpicIidToGraphQLWorkItemIid =
-                ComparePositiveIntegerToGraphQLIid(legacyEpic?.Iid, graphQLWorkItem?.Iid)
+            RestIssueIidToGraphQlWorkItemIid = ComparePositiveIntegerToGraphQlIid(issue?.Iid, graphQlWorkItem?.Iid),
+            LegacyRestEpicIidToGraphQlWorkItemIid =
+                ComparePositiveIntegerToGraphQlIid(legacyEpic?.Iid, graphQlWorkItem?.Iid)
         };
     }
 
-    private static GitLabWorkItemCompositionCorrelationStatus ComparePositiveIntegerToGraphQLIid(
+    private static GitLabWorkItemCompositionCorrelationStatus ComparePositiveIntegerToGraphQlIid(
         long? numericIid,
-        string? graphQLIid)
+        string? graphQlIid)
     {
-        if (!numericIid.HasValue || string.IsNullOrWhiteSpace(graphQLIid))
+        if (!numericIid.HasValue || string.IsNullOrWhiteSpace(graphQlIid))
         {
             return GitLabWorkItemCompositionCorrelationStatus.Unavailable;
         }
 
         if (numericIid <= 0 ||
-            !long.TryParse(graphQLIid, NumberStyles.None, CultureInfo.InvariantCulture, out long parsedIid) ||
+            !long.TryParse(graphQlIid, NumberStyles.None, CultureInfo.InvariantCulture, out long parsedIid) ||
             parsedIid <= 0)
         {
             return GitLabWorkItemCompositionCorrelationStatus.Invalid;

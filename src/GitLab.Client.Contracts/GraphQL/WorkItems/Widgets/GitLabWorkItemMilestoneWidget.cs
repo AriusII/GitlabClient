@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets;
 
 /// <summary>The milestone fragment of a work item returned by <c>WorkItemWidgetMilestone</c>.</summary>

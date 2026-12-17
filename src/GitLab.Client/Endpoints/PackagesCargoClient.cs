@@ -1,7 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Routing;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class PackagesCargoClient(IGitLabApiConnection connection) : IPackagesCargoClient
@@ -56,6 +52,18 @@ internal sealed class PackagesCargoClient(IGitLabApiConnection connection) : IPa
         return connection.GetFileAsync(
             GitLabRouteBuilder.Create("projects").Segment(projectId).Literal("packages").Literal("cargo")
                 .Escaped(packageName).Escaped(packageVersion).Literal("download").Build(),
+            cancellationToken);
+    }
+
+    public Task PublishCrateAsync(ProjectId projectId, GitLabFileUpload file,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        return connection.PutFileAsync(
+            GitLabRouteBuilder.Create("projects").Segment(projectId).Literal("packages").Literal("cargo")
+                .Literal("api").Literal("v1").Literal("crates").Literal("new").Build(),
+            file,
+            null,
             cancellationToken);
     }
 }

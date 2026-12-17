@@ -1,11 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class PackagesRpmEndpointTests

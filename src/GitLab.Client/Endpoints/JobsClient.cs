@@ -1,13 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class JobsClient(IGitLabApiConnection connection) : IJobsClient
@@ -125,6 +115,27 @@ internal sealed class JobsClient(IGitLabApiConnection connection) : IJobsClient
         return connection.GetFileAsync(
             JobRoute(jobId).Literal("artifacts").QueryFrom(options).Build(),
             cancellationToken);
+    }
+
+    public async Task<GitLabRuntimeEnvironmentKey> GetRuntimeEnvironmentKeyAsync(long jobId,
+        JobRuntimeEnvironmentKeyOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        JsonElement response = await connection.GetAsync(
+                JobRoute(jobId).Literal("runtime_environment_key").Query("token", options?.Token).Build(),
+                GitLabJsonContext.Default.JsonElement,
+                cancellationToken)
+            .ConfigureAwait(false);
+
+        if (!response.TryGetProperty("runtime_environment_key", out JsonElement runtimeEnvironmentKey))
+        {
+            throw new JsonException("Job runtime environment key response did not contain runtime_environment_key.");
+        }
+
+        return new GitLabRuntimeEnvironmentKey
+        {
+            RuntimeEnvironmentKey = runtimeEnvironmentKey.GetString()
+                                    ?? throw new JsonException("runtime_environment_key was null.")
+        };
     }
 
     public Task UploadArtifactsAsync(long jobId, GitLabFileUpload file, string? token = null,

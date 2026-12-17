@@ -1,8 +1,3 @@
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>Wraps the GitLab "Pipelines" API area (<c>/projects/:id/pipelines</c>).</summary>

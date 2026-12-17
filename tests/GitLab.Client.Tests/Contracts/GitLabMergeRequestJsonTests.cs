@@ -1,8 +1,3 @@
-using System.Text.Json;
-
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Serialization;
-
 namespace GitLab.Client.Tests.Contracts;
 
 public sealed class GitLabMergeRequestJsonTests
@@ -10,7 +5,7 @@ public sealed class GitLabMergeRequestJsonTests
     [Fact]
     public void Deserialize_MapsTheCompleteGitLab19MergeRequestShape()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 84,
                               "iid": 14,
@@ -129,7 +124,7 @@ public sealed class GitLabMergeRequestJsonTests
                             """;
 
         GitLabMergeRequest mergeRequest = JsonSerializer.Deserialize(
-                                              Json,
+                                              json,
                                               GitLabJsonContext.Default.GitLabMergeRequest)
                                           ?? throw new InvalidOperationException(
                                               "The GitLab merge request payload should deserialize.");

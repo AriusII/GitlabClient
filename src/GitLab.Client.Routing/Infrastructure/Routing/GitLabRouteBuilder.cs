@@ -1,8 +1,3 @@
-using System.Globalization;
-using System.Text;
-
-using GitLab.Client.Domain;
-
 namespace GitLab.Client.Infrastructure.Routing;
 
 /// <summary>
@@ -54,14 +49,14 @@ internal sealed class GitLabRouteBuilder
     ///         threads.
     ///     </para>
     /// </summary>
-    [ThreadStatic] private static StringBuilder? t_cachedPath;
+    [ThreadStatic] private static StringBuilder? s_tCachedPath;
 
     private readonly StringBuilder _path;
     private bool _hasQuery;
 
     private GitLabRouteBuilder(string root)
     {
-        StringBuilder? cached = t_cachedPath;
+        StringBuilder? cached = s_tCachedPath;
         if (cached is null)
         {
             _path = new StringBuilder(root, 64);
@@ -70,7 +65,7 @@ internal sealed class GitLabRouteBuilder
 
         // Check the buffer out before mutating it. A reentrant builder therefore gets its own buffer,
         // and a builder abandoned by an exception leaves no "in use" marker behind on this thread.
-        t_cachedPath = null;
+        s_tCachedPath = null;
         cached.Clear();
         cached.Append(root);
         _path = cached;
@@ -165,22 +160,26 @@ internal sealed class GitLabRouteBuilder
 
     public GitLabRouteBuilder Query(string name, int? value)
     {
-        if (value is { } notNull)
+        if (value is not { } notNull)
         {
-            AppendQuerySeparator().Append(name).Append('=');
-            AppendInvariant(notNull);
+            return this;
         }
+
+        AppendQuerySeparator().Append(name).Append('=');
+        AppendInvariant(notNull);
 
         return this;
     }
 
     public GitLabRouteBuilder Query(string name, long? value)
     {
-        if (value is { } notNull)
+        if (value is not { } notNull)
         {
-            AppendQuerySeparator().Append(name).Append('=');
-            AppendInvariant(notNull);
+            return this;
         }
+
+        AppendQuerySeparator().Append(name).Append('=');
+        AppendInvariant(notNull);
 
         return this;
     }
@@ -197,25 +196,29 @@ internal sealed class GitLabRouteBuilder
 
     public GitLabRouteBuilder Query(string name, DateTimeOffset? value)
     {
-        if (value is { } notNull)
+        if (value is not { } notNull)
         {
-            // The formatted value contains only digits, '-', 'T', ':' and 'Z'. ':' is legal unescaped in
-            // a query (RFC 3986 pchar), so it is appended raw rather than through Uri.EscapeDataString,
-            // which would render it %3A and make every recorded URL in the tests unreadable.
-            AppendQuerySeparator().Append(name).Append('=');
-            AppendInvariant(notNull);
+            return this;
         }
+
+        // The formatted value contains only digits, '-', 'T', ':' and 'Z'. ':' is legal unescaped in
+        // a query (RFC 3986 pchar), so it is appended raw rather than through Uri.EscapeDataString,
+        // which would render it %3A and make every recorded URL in the tests unreadable.
+        AppendQuerySeparator().Append(name).Append('=');
+        AppendInvariant(notNull);
 
         return this;
     }
 
     public GitLabRouteBuilder Query(string name, DateOnly? value)
     {
-        if (value is { } notNull)
+        if (value is not { } notNull)
         {
-            AppendQuerySeparator().Append(name).Append('=');
-            AppendInvariant(notNull);
+            return this;
         }
+
+        AppendQuerySeparator().Append(name).Append('=');
+        AppendInvariant(notNull);
 
         return this;
     }
@@ -332,11 +335,11 @@ internal sealed class GitLabRouteBuilder
             if (_path.Capacity <= MaximumCachedPathCapacity)
             {
                 _path.Clear();
-                t_cachedPath ??= _path;
+                s_tCachedPath ??= _path;
             }
-            else if (ReferenceEquals(t_cachedPath, _path))
+            else if (ReferenceEquals(s_tCachedPath, _path))
             {
-                t_cachedPath = null;
+                s_tCachedPath = null;
             }
         }
     }

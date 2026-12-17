@@ -1,7 +1,7 @@
 ﻿namespace GitLab.Client.Abstractions;
 
 /// <summary>
-///     Root aggregate exposing GitLab REST v4 resource areas and the GraphQL document façade as typed clients.
+///     Root aggregate exposing GitLab REST v4 resource areas and the GraphQL document facade as typed clients.
 ///     This interface is the library's table of contents and its public NuGet contract, so it stays hand-written: a
 ///     client appearing on or vanishing from the public surface must show up in a reviewable diff.
 ///     <para>
@@ -29,7 +29,7 @@ public interface IGitLabClient
     ///     GitLab GraphQL documents (<c>POST /api/graphql</c>). This is separate from REST v4 and is the
     ///     supported API surface for modern Work Items.
     /// </summary>
-    IGraphQLClient GraphQL { get; }
+    IGraphQlClient GraphQl { get; }
 
     /// <summary>
     ///     Pure local composition of REST and GraphQL DTOs already obtained by the caller. This area never initiates
@@ -559,9 +559,8 @@ public interface IGitLabClient
     IContainerRegistryClient ContainerRegistry { get; }
 
     /// <summary>
-    ///     A handful of GitLab REST operations that carry no OpenAPI tag and share no natural home with any
-    ///     other resource client: the Gitaly-internal object pool RPC (<c>/internal/gitaly/object_pool_members</c>)
-    ///     and the Swagger compatible API description endpoints (<c>/swagger_doc</c>).
+    ///     The non-OpenAPI Gitaly-internal object pool RPC
+    ///     (<c>/internal/gitaly/object_pool_members</c>).
     /// </summary>
     IInternalClient Internal { get; }
 

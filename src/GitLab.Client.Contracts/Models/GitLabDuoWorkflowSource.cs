@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>What triggered a Duo flow session (<c>source</c> on <c>POST /ai/duo_workflows/workflows</c>).</summary>

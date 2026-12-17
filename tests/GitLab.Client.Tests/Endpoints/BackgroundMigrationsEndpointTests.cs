@@ -1,13 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class BackgroundMigrationsEndpointTests
@@ -59,7 +49,7 @@ public sealed class BackgroundMigrationsEndpointTests
             Database = GitLabBackgroundJobDatabase.Ci, JobClassName = "CopyColumnUsingBackgroundMigrationJob"
         };
 
-        List<GitLabBatchedBackgroundMigration> migrations = new();
+        List<GitLabBatchedBackgroundMigration> migrations = [];
         await foreach (GitLabBatchedBackgroundMigration item in
                        repository.ListMigrationsAsync(options, TestContext.Current.CancellationToken))
         {
@@ -168,7 +158,7 @@ public sealed class BackgroundMigrationsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         BackgroundMigrationsClient repository = new(connection);
 
-        List<GitLabBatchedBackgroundOperation> operations = new();
+        List<GitLabBatchedBackgroundOperation> operations = [];
         await foreach (GitLabBatchedBackgroundOperation item in
                        repository.ListOperationsAsync(cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -204,7 +194,7 @@ public sealed class BackgroundMigrationsEndpointTests
             Database = GitLabBackgroundJobDatabase.Ci, JobClassName = "UsersDeleteUnconfirmedSecondaryEmails"
         };
 
-        List<GitLabBatchedBackgroundOperation> operations = new();
+        List<GitLabBatchedBackgroundOperation> operations = [];
         await foreach (GitLabBatchedBackgroundOperation item in
                        repository.ListOperationsAsync(options, TestContext.Current.CancellationToken))
         {

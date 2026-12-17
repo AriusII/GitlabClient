@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
 
 /// <summary>Input for the documented <c>labelsWidget</c> argument of <c>workItemUpdate</c>.</summary>
@@ -13,9 +9,9 @@ public sealed record GitLabWorkItemLabelsUpdateWidgetInput
 {
     /// <summary>The label global IDs to add, when supplied.</summary>
     [JsonPropertyName("addLabelIds")]
-    public IReadOnlyList<GitLabGraphQLGlobalId>? AddLabelIds { get; init; }
+    public IReadOnlyList<GitLabGraphQlGlobalId>? AddLabelIds { get; init; }
 
     /// <summary>The label global IDs to remove, when supplied.</summary>
     [JsonPropertyName("removeLabelIds")]
-    public IReadOnlyList<GitLabGraphQLGlobalId>? RemoveLabelIds { get; init; }
+    public IReadOnlyList<GitLabGraphQlGlobalId>? RemoveLabelIds { get; init; }
 }

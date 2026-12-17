@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class JiraConnectEndpointTests
@@ -205,6 +194,48 @@ public sealed class JiraConnectEndpointTests
                 TestContext.Current.CancellationToken);
 
             Assert.Equal("{}", sentBody);
+        }
+    }
+
+    [Fact]
+    public async Task CreateForgeUserDelegationAsync_PostsAccountAndCloudIds()
+    {
+        string? sentBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
+            return Json(HttpStatusCode.Created, SuccessJson);
+        });
+
+        JiraConnectClient repository = CreateRepository(handler, out HttpClient httpClient);
+        using (httpClient)
+        {
+            await repository.CreateForgeUserDelegationAsync(
+                new CreateJiraForgeUserDelegationRequest { AccountId = "acc-123", CloudId = "cloud-456" },
+                TestContext.Current.CancellationToken);
+
+            Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
+            Assert.Equal("https://gitlab.example/api/v4/integrations/jira_forge/user_delegation",
+                handler.LastRequest?.RequestUri?.AbsoluteUri);
+            Assert.Equal("""{"account_id":"acc-123","cloud_id":"cloud-456"}""", sentBody);
+        }
+    }
+
+    [Fact]
+    public async Task DeleteForgeInstallationAsync_DeletesTheInstallationRoute_AndReadsBasicSuccess()
+    {
+        using StubHttpMessageHandler handler = new(_ => Json(HttpStatusCode.OK, SuccessJson));
+
+        JiraConnectClient repository = CreateRepository(handler, out HttpClient httpClient);
+        using (httpClient)
+        {
+            GitLabJiraConnectResult result =
+                await repository.DeleteForgeInstallationAsync(TestContext.Current.CancellationToken);
+
+            Assert.Equal(HttpMethod.Delete, handler.LastRequest?.Method);
+            Assert.Equal("https://gitlab.example/api/v4/integrations/jira_forge/installation",
+                handler.LastRequest?.RequestUri?.AbsoluteUri);
+            Assert.Equal(JsonValueKind.True, result.Success?.ValueKind);
         }
     }
 

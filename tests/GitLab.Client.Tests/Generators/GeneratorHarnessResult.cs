@@ -1,8 +1,4 @@
-﻿using System.Collections.Immutable;
-
-using Microsoft.CodeAnalysis;
-
-namespace GitLab.Client.Tests.Generators;
+﻿namespace GitLab.Client.Tests.Generators;
 
 /// <summary>
 ///     What one generator run produced: the merged compilation, the generator's own
@@ -14,9 +10,10 @@ internal sealed record GeneratorHarnessResult(
     IReadOnlyDictionary<string, string> GeneratedSources)
 {
     public ImmutableArray<Diagnostic> CompilationErrors =>
-        Compilation.GetDiagnostics()
+    [
+        .. Compilation.GetDiagnostics()
             .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
-            .ToImmutableArray();
+    ];
 
     public string Source(string hintName)
     {

@@ -1,6 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Batching;
-
 namespace GitLab.Client.Endpoints;
 
 /// <summary>Stateless root-client factory for locally coordinated GitLab batch plans.</summary>

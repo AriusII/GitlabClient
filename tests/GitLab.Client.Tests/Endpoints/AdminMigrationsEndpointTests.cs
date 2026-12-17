@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class AdminMigrationsEndpointTests
@@ -16,11 +5,11 @@ public sealed class AdminMigrationsEndpointTests
     [Fact]
     public async Task ListPendingAsync_AppliesTheDatabaseFilter_AndReturnsTheRawPayload()
     {
-        const string Json = """[{ "version": 20220101000000, "name": "AddIndexToUsers" }]""";
+        const string json = """[{ "version": 20220101000000, "name": "AddIndexToUsers" }]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

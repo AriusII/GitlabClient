@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for listing a repository tree (<c>GET /projects/:id/repository/tree</c>).</summary>

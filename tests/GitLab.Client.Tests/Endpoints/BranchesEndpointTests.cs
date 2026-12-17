@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class BranchesEndpointTests
@@ -16,7 +5,7 @@ public sealed class BranchesEndpointTests
     [Fact]
     public async Task GetAsync_EscapesSlashInBranchName_AndDeserializesNestedCommit()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "feature/foo",
                               "commit": {
@@ -34,7 +23,7 @@ public sealed class BranchesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -53,11 +42,11 @@ public sealed class BranchesEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Branch Not Found" }""";
+        const string json = """{ "message": "404 Branch Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -74,7 +63,7 @@ public sealed class BranchesEndpointTests
     [Fact]
     public async Task ListAsync_SendsEveryFilter_AndDeserializesCanPush()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "name": "main",
@@ -95,7 +84,7 @@ public sealed class BranchesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -112,7 +101,7 @@ public sealed class BranchesEndpointTests
             PerPage = 20
         };
 
-        List<GitLabBranch> branches = new();
+        List<GitLabBranch> branches = [];
         await foreach (GitLabBranch branch in repository.ListAsync(1, options, TestContext.Current.CancellationToken))
         {
             branches.Add(branch);
@@ -139,7 +128,7 @@ public sealed class BranchesEndpointTests
     [Fact]
     public async Task CreateAsync_PostsToBranchesRoute_WithSerializedBody_AndDeserializesCreatedBranch()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "feature/login",
                               "commit": {
@@ -162,7 +151,7 @@ public sealed class BranchesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -220,11 +209,11 @@ public sealed class BranchesEndpointTests
     [Fact]
     public async Task CreateAsync_OnExistingBranch_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": "Branch already exists" }""";
+        const string json = """{ "message": "Branch already exists" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -243,11 +232,11 @@ public sealed class BranchesEndpointTests
     [Fact]
     public async Task DeleteAsync_OnProtectedBranch_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -309,7 +298,7 @@ public sealed class BranchesEndpointTests
     [Fact]
     public async Task ProtectAsync_PutsToProtectRoute_WithSerializedBody_AndDeserializesDeveloperFlags()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "release/1.0",
                               "merged": false,
@@ -328,7 +317,7 @@ public sealed class BranchesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -355,7 +344,7 @@ public sealed class BranchesEndpointTests
     [Fact]
     public async Task UnprotectAsync_PutsAnEmptyBody_ToTheUnprotectRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "main",
                               "protected": false,
@@ -371,7 +360,7 @@ public sealed class BranchesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 

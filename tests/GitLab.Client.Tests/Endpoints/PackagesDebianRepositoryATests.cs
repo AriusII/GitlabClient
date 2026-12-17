@@ -1,11 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 /// <summary>
@@ -98,16 +90,16 @@ public sealed class PackagesDebianRepositoryATests
         GitLabApiConnection connection = new(httpClient);
         PackagesDebianClient repository = new(connection);
 
-        const string FileSha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+        const string fileSha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
         GitLabFileResponse response = await repository.GetBinaryPackagesIndexByHashForGroupAsync(42, "sid", "main",
-            "amd64", FileSha256, TestContext.Current.CancellationToken);
+            "amd64", fileSha256, TestContext.Current.CancellationToken);
 
         await using (response.ConfigureAwait(true))
         {
             Assert.Equal(
                 "https://gitlab.example/api/v4/groups/42/-/packages/debian/dists/sid/main/binary-amd64/by-hash/"
-                + "SHA256/" + FileSha256,
+                + "SHA256/" + fileSha256,
                 handler.LastRequest?.RequestUri?.AbsoluteUri);
         }
     }

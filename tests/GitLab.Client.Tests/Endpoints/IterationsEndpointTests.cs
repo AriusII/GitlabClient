@@ -1,14 +1,3 @@
-using System.Globalization;
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class IterationsEndpointTests
@@ -176,7 +165,7 @@ public sealed class IterationsEndpointTests
     [Fact]
     public async Task ListForProjectAsync_DeserializesNullTitleAndDescription_ForCadenceScheduledIterations()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 91,
@@ -194,7 +183,7 @@ public sealed class IterationsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = CreateHttpClient(handler);
@@ -221,11 +210,11 @@ public sealed class IterationsEndpointTests
     [Fact]
     public async Task ListForGroupAsync_OnForbiddenResponse_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = CreateHttpClient(handler);

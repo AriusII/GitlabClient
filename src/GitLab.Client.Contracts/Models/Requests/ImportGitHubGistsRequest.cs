@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>The body of <c>POST /import/github/gists</c>.</summary>

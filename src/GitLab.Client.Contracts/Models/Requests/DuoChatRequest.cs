@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Body of <c>POST /chat/completions</c> - one turn of a GitLab Duo Chat conversation.</summary>

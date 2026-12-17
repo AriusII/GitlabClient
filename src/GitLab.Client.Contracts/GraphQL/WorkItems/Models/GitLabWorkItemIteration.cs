@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-
 namespace GitLab.Client.GraphQL.WorkItems.Models;
 
 /// <summary>The shallow iteration projection returned by <c>WorkItemWidgetIteration</c>.</summary>
@@ -13,7 +9,7 @@ public sealed record GitLabWorkItemIteration
 {
     /// <summary>The iteration's opaque GraphQL global ID, when resolved.</summary>
     [JsonPropertyName("id")]
-    public GitLabGraphQLGlobalId? Id { get; init; }
+    public GitLabGraphQlGlobalId? Id { get; init; }
 
     /// <summary>The iteration title, when resolved.</summary>
     [JsonPropertyName("title")]

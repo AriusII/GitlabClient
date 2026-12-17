@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
 
 /// <summary>Input for the documented <c>milestoneWidget</c> work-item mutation argument.</summary>
@@ -14,5 +10,5 @@ public sealed record GitLabWorkItemMilestoneWidgetInput
     /// <summary>The milestone global ID to assign, or null to remove the assignment.</summary>
     [JsonPropertyName("milestoneId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public GitLabGraphQLGlobalId? MilestoneId { get; init; }
+    public GitLabGraphQlGlobalId? MilestoneId { get; init; }
 }

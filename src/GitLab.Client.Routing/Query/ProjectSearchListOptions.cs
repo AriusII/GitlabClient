@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>
@@ -45,4 +43,26 @@ public readonly record struct ProjectSearchListOptions
     public int? Page { get; init; }
 
     public int? PerPage { get; init; }
+
+    /// <summary>Sort criterion for supported scopes, for example <c>created_at</c> or <c>updated_at</c>.</summary>
+    public string? OrderBy { get; init; }
+
+    /// <summary>Sort direction for supported scopes: <c>asc</c> or <c>desc</c>.</summary>
+    public string? Sort { get; init; }
+
+    /// <summary>Filters issue and merge-request searches by author username.</summary>
+    public string? AuthorUsername { get; init; }
+
+    /// <summary>Filters issue and merge-request searches by label.</summary>
+    public string? LabelName { get; init; }
+
+    /// <summary>Excludes issue and merge-request results that contain this label.</summary>
+    [QueryParameter("not[label_name]")]
+    public string? NotLabelName { get; init; }
+
+    /// <summary>Filters merge-request searches by source branch.</summary>
+    public string? SourceBranch { get; init; }
+
+    /// <summary>Filters merge-request searches by target branch.</summary>
+    public string? TargetBranch { get; init; }
 }

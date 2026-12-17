@@ -1,17 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Configuration;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Infrastructure.RateLimiting;
-using GitLab.Client.Models;
-
-using Microsoft.Extensions.DependencyInjection;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Tests.Infrastructure.Http;
 
 public sealed class GitLabTransportRegressionTests
@@ -40,7 +26,7 @@ public sealed class GitLabTransportRegressionTests
     [Fact]
     public async Task SendAsync_DisposesTheDiscardedTransientResponseBeforeReturningTheRetryResult()
     {
-        using TrackingContent transientContent = new("transient"u8.ToArray());
+        using TrackingContent transientContent = new([.. "transient"u8]);
         using SequencedHttpMessageHandler primary = new((_, attempt) => attempt == 0
             ? new HttpResponseMessage(HttpStatusCode.ServiceUnavailable) { Content = transientContent }
             : new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{}") });
@@ -108,7 +94,7 @@ public sealed class GitLabTransportRegressionTests
         });
         using HttpClient client = new(primary) { BaseAddress = BaseAddress, Timeout = TimeSpan.FromMilliseconds(100) };
         GitLabApiConnection connection = new(client);
-        using MemoryStream fileContent = new("file"u8.ToArray());
+        using MemoryStream fileContent = new([.. "file"u8]);
         GitLabFileUpload upload = new() { Content = fileContent, FileName = "project.tar.gz" };
 
         Task<GitLabProject> request = connection.PostFileAsync(

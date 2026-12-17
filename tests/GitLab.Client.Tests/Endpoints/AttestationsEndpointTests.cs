@@ -1,13 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class AttestationsEndpointTests
@@ -62,11 +52,11 @@ public sealed class AttestationsEndpointTests
     [Fact]
     public async Task DownloadAsync_OnMissingAttestation_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -78,5 +68,39 @@ public sealed class AttestationsEndpointTests
 
         Assert.Equal(HttpStatusCode.NotFound, exception.StatusCode);
         Assert.Equal("404 Not found", exception.Message);
+    }
+
+    [Fact]
+    public async Task ListSigningCertificatesAsync_UsesPagingAndDeserializesCertificateDates()
+    {
+        const string json = """
+                            [{
+                              "id": 3,
+                              "certificate": "-----BEGIN CERTIFICATE-----",
+                              "active": true,
+                              "expires_at": "2036-10-22T07:08:25Z",
+                              "created_at": "2026-10-22T07:08:25Z"
+                            }]
+                            """;
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        AttestationsClient repository = new(new GitLabApiConnection(httpClient));
+        List<GitLabSupplyChainSigningCertificate> certificates = [];
+
+        await foreach (GitLabSupplyChainSigningCertificate certificate in repository.ListSigningCertificatesAsync(
+                           "group/project", new SigningCertificateListOptions { Page = 2, PerPage = 50 },
+                           TestContext.Current.CancellationToken))
+        {
+            certificates.Add(certificate);
+        }
+
+        Assert.Equal(
+            "https://gitlab.example/api/v4/projects/group%2Fproject/attestations/signing_certificates"
+            + "?page=2&per_page=50",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+        Assert.Equal(2036, Assert.Single(certificates).ExpiresAt?.Year);
     }
 }

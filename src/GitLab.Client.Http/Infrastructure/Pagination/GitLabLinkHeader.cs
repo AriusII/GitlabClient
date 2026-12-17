@@ -1,5 +1,3 @@
-using System.Net.Http.Headers;
-
 namespace GitLab.Client.Infrastructure.Pagination;
 
 /// <summary>

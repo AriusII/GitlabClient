@@ -1,13 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class AwardEmojiEndpointTests
@@ -110,7 +100,7 @@ public sealed class AwardEmojiEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AwardEmojiClient repository = new(connection);
 
-        List<GitLabAwardEmoji> awards = new();
+        List<GitLabAwardEmoji> awards = [];
         await foreach (GitLabAwardEmoji item in repository.ListForIssueAsync(1, 80,
                            TestContext.Current.CancellationToken))
         {
@@ -236,7 +226,7 @@ public sealed class AwardEmojiEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AwardEmojiClient repository = new(connection);
 
-        List<GitLabAwardEmoji> awards = new();
+        List<GitLabAwardEmoji> awards = [];
         await foreach (GitLabAwardEmoji item in repository.ListForIssueNoteAsync(1, 80, 1,
                            TestContext.Current.CancellationToken))
         {
@@ -332,7 +322,7 @@ public sealed class AwardEmojiEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AwardEmojiClient repository = new(connection);
 
-        List<GitLabAwardEmoji> awards = new();
+        List<GitLabAwardEmoji> awards = [];
         await foreach (GitLabAwardEmoji item in repository.ListForMergeRequestAsync(1, 105,
                            TestContext.Current.CancellationToken))
         {
@@ -422,7 +412,7 @@ public sealed class AwardEmojiEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AwardEmojiClient repository = new(connection);
 
-        List<GitLabAwardEmoji> awards = new();
+        List<GitLabAwardEmoji> awards = [];
         await foreach (GitLabAwardEmoji item in repository.ListForMergeRequestNoteAsync(1, 105, 35,
                            TestContext.Current.CancellationToken))
         {
@@ -506,11 +496,11 @@ public sealed class AwardEmojiEndpointTests
     [Fact]
     public async Task GetForIssueAsync_OnNotFound_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Award Emoji Not Found" }""";
+        const string json = """{ "message": "404 Award Emoji Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -527,11 +517,11 @@ public sealed class AwardEmojiEndpointTests
     [Fact]
     public async Task DeleteFromIssueAsync_WhenNotTheAuthor_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -557,7 +547,7 @@ public sealed class AwardEmojiEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AwardEmojiClient repository = new(connection);
 
-        List<GitLabAwardEmoji> awards = new();
+        List<GitLabAwardEmoji> awards = [];
         await foreach (GitLabAwardEmoji item in repository.ListForSnippetAsync(1, 11,
                            TestContext.Current.CancellationToken))
         {
@@ -653,7 +643,7 @@ public sealed class AwardEmojiEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AwardEmojiClient repository = new(connection);
 
-        List<GitLabAwardEmoji> awards = new();
+        List<GitLabAwardEmoji> awards = [];
         await foreach (GitLabAwardEmoji item in repository.ListForSnippetNoteAsync(1, 11, 3,
                            TestContext.Current.CancellationToken))
         {
@@ -741,7 +731,7 @@ public sealed class AwardEmojiEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AwardEmojiClient repository = new(connection);
 
-        List<GitLabAwardEmoji> awards = new();
+        List<GitLabAwardEmoji> awards = [];
         await foreach (GitLabAwardEmoji item in repository.ListForEpicAsync(5, 42,
                            TestContext.Current.CancellationToken))
         {
@@ -857,7 +847,7 @@ public sealed class AwardEmojiEndpointTests
         GitLabApiConnection connection = new(httpClient);
         AwardEmojiClient repository = new(connection);
 
-        List<GitLabAwardEmoji> awards = new();
+        List<GitLabAwardEmoji> awards = [];
         await foreach (GitLabAwardEmoji item in repository.ListForEpicNoteAsync(5, 42, 9,
                            TestContext.Current.CancellationToken))
         {

@@ -1,6 +1,3 @@
-using System.Collections.ObjectModel;
-using System.Text.Json;
-
 namespace GitLab.Client.Models.Responses;
 
 /// <summary>
@@ -40,7 +37,7 @@ public sealed record GitLabErrorResponse
             return ReadOnlyDictionary<string, IReadOnlyList<string>>.Empty;
         }
 
-        Dictionary<string, IReadOnlyList<string>> errors = new(StringComparer.Ordinal);
+        Dictionary<string, IReadOnlyList<string>> errors = [with(StringComparer.Ordinal)];
 
         foreach (JsonProperty property in message.EnumerateObject())
         {

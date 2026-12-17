@@ -1,15 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class BulkImportsEndpointTests
@@ -403,7 +391,7 @@ public sealed class BulkImportsEndpointTests
     [Fact]
     public async Task ListEntityFailuresAsync_BuildsTheFailuresRoute_AndDeserializesTheFailure()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "relation": "label",
@@ -418,7 +406,7 @@ public sealed class BulkImportsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -470,7 +458,7 @@ public sealed class BulkImportsEndpointTests
     [Fact]
     public async Task ListOfflineExportsAsync_BuildsTheOfflineExportRoute_AndFiltersByStatus()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 3,
@@ -486,7 +474,7 @@ public sealed class BulkImportsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -683,11 +671,11 @@ public sealed class BulkImportsEndpointTests
     [Fact]
     public async Task GetAsync_OnAMissingMigration_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -703,12 +691,12 @@ public sealed class BulkImportsEndpointTests
     [Fact]
     public async Task CreateAsync_OnUnprocessableEntity_ThrowsGitLabValidationException_WithoutEchoingTheToken()
     {
-        const string Json = """{ "message": { "configuration.url": ["must be a valid URL"] } }""";
+        const string json = """{ "message": { "configuration.url": ["must be a valid URL"] } }""";
 
         using StubHttpMessageHandler handler = new(_ =>
             new HttpResponseMessage(HttpStatusCode.UnprocessableEntity)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

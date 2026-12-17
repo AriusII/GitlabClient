@@ -1,16 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Domain;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class DeploymentsEndpointTests
@@ -20,7 +7,7 @@ public sealed class DeploymentsEndpointTests
     [Fact]
     public async Task ListAsync_BuildsDeploymentsRoute_WithQueryOptions_AndDeserializesEachDeployment()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 42,
@@ -68,7 +55,7 @@ public sealed class DeploymentsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -88,7 +75,7 @@ public sealed class DeploymentsEndpointTests
             PerPage = 50
         };
 
-        List<GitLabDeployment> deployments = new();
+        List<GitLabDeployment> deployments = [];
         await foreach (GitLabDeployment deployment in repository.ListAsync(ProjectId.FromId(5), options,
                            TestContext.Current.CancellationToken))
         {
@@ -163,7 +150,7 @@ public sealed class DeploymentsEndpointTests
     [Fact]
     public async Task GetAsync_BuildsSingleDeploymentRoute_AndDeserializesTheExtendedShape()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 42,
                               "iid": 2,
@@ -215,7 +202,7 @@ public sealed class DeploymentsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -260,11 +247,11 @@ public sealed class DeploymentsEndpointTests
     [Fact]
     public async Task GetAsync_EncodesNamespacedProjectPath()
     {
-        const string Json = """{ "id": 42, "status": "success" }""";
+        const string json = """{ "id": 42, "status": "success" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -280,11 +267,11 @@ public sealed class DeploymentsEndpointTests
     [Fact]
     public async Task GetAsync_DeserializesSchemaPermittedPayloadWithoutIdentityOrStatus()
     {
-        const string Json = """{ "approval_summary": { "rules": [] } }""";
+        const string json = """{ "approval_summary": { "rules": [] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -302,7 +289,7 @@ public sealed class DeploymentsEndpointTests
     [Fact]
     public async Task CreateAsync_PostsToDeploymentsRoute_WithSerializedBody_AndDeserializesTheCreatedDeployment()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 43,
                               "iid": 3,
@@ -319,7 +306,7 @@ public sealed class DeploymentsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -356,7 +343,7 @@ public sealed class DeploymentsEndpointTests
     [Fact]
     public async Task UpdateAsync_PutsToSingleDeploymentRoute_WithSerializedBody()
     {
-        const string Json = """{ "id": 42, "status": "failed" }""";
+        const string json = """{ "id": 42, "status": "failed" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -364,7 +351,7 @@ public sealed class DeploymentsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -403,7 +390,7 @@ public sealed class DeploymentsEndpointTests
     [Fact]
     public async Task ApproveAsync_PostsToApprovalRoute_WithSerializedBody_AndDeserializesTheApproval()
     {
-        const string Json = """
+        const string json = """
                             {
                               "user": {
                                 "id": 100,
@@ -424,7 +411,7 @@ public sealed class DeploymentsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -456,7 +443,7 @@ public sealed class DeploymentsEndpointTests
     [Fact]
     public async Task ApproveAsync_OmitsUnsetOptionalFields()
     {
-        const string Json = """{ "status": "rejected" }""";
+        const string json = """{ "status": "rejected" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -464,7 +451,7 @@ public sealed class DeploymentsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -484,7 +471,7 @@ public sealed class DeploymentsEndpointTests
     [Fact]
     public async Task ListMergeRequestsAsync_BuildsDeploymentMergeRequestsRoute_WithQueryOptions_AndDeserializes()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 90,
@@ -501,7 +488,7 @@ public sealed class DeploymentsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -510,7 +497,7 @@ public sealed class DeploymentsEndpointTests
 
         MergeRequestListOptions options = new() { State = MergeRequestStateFilter.Merged, PerPage = 20 };
 
-        List<GitLabMergeRequest> mergeRequests = new();
+        List<GitLabMergeRequest> mergeRequests = [];
         await foreach (GitLabMergeRequest item in repository.ListMergeRequestsAsync(ProjectId.FromId(5), 42,
                            options, TestContext.Current.CancellationToken))
         {
@@ -556,11 +543,11 @@ public sealed class DeploymentsEndpointTests
     [Fact]
     public async Task GetAsync_OnNotFoundResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Deployment Not Found" }""";
+        const string json = """{ "message": "404 Deployment Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -578,11 +565,11 @@ public sealed class DeploymentsEndpointTests
     public async Task DeleteAsync_OnForbiddenResponse_ThrowsGitLabForbiddenException()
     {
         // GitLab refuses to delete the current deployment for an environment.
-        const string Json = """{ "message": "403 Forbidden - Cannot destroy running deployment" }""";
+        const string json = """{ "message": "403 Forbidden - Cannot destroy running deployment" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };

@@ -1,11 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 /// <summary>
@@ -25,7 +17,7 @@ public sealed class PackagesConanRepositoryHTests
 
     private static readonly Uri BaseAddress = new("https://gitlab.example/api/v4/");
 
-    private static readonly byte[] RecipeFileBytes = "print('conanfile')"u8.ToArray();
+    private static readonly byte[] RecipeFileBytes = [.. "print('conanfile')"u8];
 
     private static PackagesConanClient CreateRepository(HttpMessageHandler handler, out HttpClient httpClient)
     {

@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class ExternalStatusChecksEndpointTests
@@ -203,7 +192,7 @@ public sealed class ExternalStatusChecksEndpointTests
     [Fact]
     public async Task ListForMergeRequestAsync_ReadsTheStatusChecksRoute_AndDeserializesStatuses()
     {
-        const string StatusChecksJson = """
+        const string statusChecksJson = """
                                         [
                                           {
                                             "id": 4,
@@ -214,7 +203,7 @@ public sealed class ExternalStatusChecksEndpointTests
                                         ]
                                         """;
 
-        using StubHttpMessageHandler handler = new(_ => Json(HttpStatusCode.OK, StatusChecksJson));
+        using StubHttpMessageHandler handler = new(_ => Json(HttpStatusCode.OK, statusChecksJson));
         ExternalStatusChecksClient repository = CreateRepository(handler, out HttpClient httpClient);
         using (httpClient)
         {
@@ -240,7 +229,7 @@ public sealed class ExternalStatusChecksEndpointTests
     [Fact]
     public async Task SetStatusAsync_PostsToStatusCheckResponses_AndDeserializesTheEmbeddedMergeRequest()
     {
-        const string ResponseJson = """
+        const string responseJson = """
                                     {
                                       "id": 77,
                                       "merge_request": {
@@ -265,7 +254,7 @@ public sealed class ExternalStatusChecksEndpointTests
         using StubHttpMessageHandler handler = new(request =>
         {
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
-            return Json(HttpStatusCode.Created, ResponseJson);
+            return Json(HttpStatusCode.Created, responseJson);
         });
 
         ExternalStatusChecksClient repository = CreateRepository(handler, out HttpClient httpClient);

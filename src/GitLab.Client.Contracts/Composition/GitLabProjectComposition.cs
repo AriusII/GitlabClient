@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitLab.Client.Models.Responses;
-
 namespace GitLab.Client.Composition;
 
 /// <summary>

@@ -1,6 +1,3 @@
-using GitLab.Client.GraphQL.WorkItems.Connections;
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.Composition.WorkItems;
 
 /// <summary>The normalized values of the curated GraphQL work-item widgets.</summary>

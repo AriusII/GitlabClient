@@ -1,10 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Configuration;
-
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
-
 namespace GitLab.Client.Tests;
 
 /// <summary>
@@ -142,14 +135,5 @@ public sealed class ServiceCollectionExtensionsConfigurationTests
             ServiceCollectionExtensionsConfigurationTestHelpers.AddGitLabClientWithNullServices(configuration));
         Assert.Throws<ArgumentNullException>(() => services.AddGitLabClient((IConfiguration)null!));
         Assert.Throws<ArgumentNullException>(() => services.AddGitLabClient(configuration, null!));
-    }
-}
-
-file static class ServiceCollectionExtensionsConfigurationTestHelpers
-{
-    public static void AddGitLabClientWithNullServices(IConfiguration configuration)
-    {
-        IServiceCollection services = null!;
-        services.AddGitLabClient(configuration);
     }
 }

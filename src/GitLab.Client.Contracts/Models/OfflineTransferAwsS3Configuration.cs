@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace GitLab.Client.Models;
 
 /// <summary>AWS S3 credentials for an offline transfer export or import.</summary>

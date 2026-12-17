@@ -1,13 +1,3 @@
-using System.Text.Json;
-
-using GitLab.Client.GraphQL.Protocol;
-using GitLab.Client.GraphQL.WorkItems.Connections;
-using GitLab.Client.GraphQL.WorkItems.Models;
-using GitLab.Client.GraphQL.WorkItems.Queries;
-using GitLab.Client.GraphQL.WorkItems.Widgets;
-
-using GitLabGraphQLJsonContext = GitLab.Client.GraphQL.Serialization.GitLabGraphQLJsonContext;
-
 namespace GitLab.Client.Tests.GraphQL.WorkItems;
 
 /// <summary>Protects the closed, source-generated Work Item widget union against schema-selection regressions.</summary>
@@ -42,9 +32,9 @@ public sealed class GitLabWorkItemWidgetPolymorphismTests
                             }
                             """;
 
-        GitLabGraphQLResponse<GitLabWorkItemByIdQueryData>? response = JsonSerializer.Deserialize(
+        GitLabGraphQlResponse<GitLabWorkItemByIdQueryData>? response = JsonSerializer.Deserialize(
             json,
-            GitLabGraphQLJsonContext.Default.GitLabGraphQLResponseGitLabWorkItemByIdQueryData);
+            GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemByIdQueryData);
 
         GitLabWorkItem workItem =
             Assert.IsType<GitLabWorkItem>(Assert.IsType<GitLabWorkItemByIdQueryData>(response?.Data).WorkItem);

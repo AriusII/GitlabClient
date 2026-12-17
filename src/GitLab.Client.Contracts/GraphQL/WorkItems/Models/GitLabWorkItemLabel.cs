@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-
 namespace GitLab.Client.GraphQL.WorkItems.Models;
 
 /// <summary>The shallow label projection returned by <c>WorkItemWidgetLabels</c>.</summary>
@@ -13,7 +9,7 @@ public sealed record GitLabWorkItemLabel
 {
     /// <summary>The label's opaque GraphQL global ID, when resolved.</summary>
     [JsonPropertyName("id")]
-    public GitLabGraphQLGlobalId? Id { get; init; }
+    public GitLabGraphQlGlobalId? Id { get; init; }
 
     /// <summary>The label title, when resolved.</summary>
     [JsonPropertyName("title")]

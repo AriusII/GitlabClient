@@ -1,13 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class GroupsClient(IGitLabApiConnection connection) : IGroupsClient
@@ -241,6 +231,57 @@ internal sealed class GroupsClient(IGitLabApiConnection connection) : IGroupsCli
             request,
             GitLabJsonContext.Default.TransferGroupToOrganizationRequest,
             GitLabJsonContext.Default.GitLabGroup,
+            cancellationToken);
+    }
+
+    public Task<GitLabApplicationWithSecret> CreateApplicationAsync(GroupId groupId, CreateApplicationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        return connection.PostAsync(
+            GitLabRouteBuilder.Create("groups").Segment(groupId).Literal("applications").Build(),
+            request,
+            GitLabJsonContext.Default.CreateApplicationRequest,
+            GitLabJsonContext.Default.GitLabApplicationWithSecret,
+            cancellationToken);
+    }
+
+    public IAsyncEnumerable<GitLabApplication> ListApplicationsAsync(GroupId groupId,
+        GroupApplicationListOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        return connection.GetPagedAsync(
+            GitLabRouteBuilder.Create("groups").Segment(groupId).Literal("applications").QueryFrom(options).Build(),
+            GitLabJsonContext.Default.GitLabApplicationArray,
+            cancellationToken);
+    }
+
+    public Task<GitLabApplication> GetApplicationAsync(GroupId groupId, long applicationId,
+        CancellationToken cancellationToken = default)
+    {
+        return connection.GetAsync(
+            GitLabRouteBuilder.Create("groups").Segment(groupId).Literal("applications").Segment(applicationId)
+                .Build(),
+            GitLabJsonContext.Default.GitLabApplication,
+            cancellationToken);
+    }
+
+    public Task<GitLabApplication> UpdateApplicationAsync(GroupId groupId, long applicationId,
+        UpdateApplicationRequest request, CancellationToken cancellationToken = default)
+    {
+        return connection.PutAsync(
+            GitLabRouteBuilder.Create("groups").Segment(groupId).Literal("applications").Segment(applicationId)
+                .Build(),
+            request,
+            GitLabJsonContext.Default.UpdateApplicationRequest,
+            GitLabJsonContext.Default.GitLabApplication,
+            cancellationToken);
+    }
+
+    public Task DeleteApplicationAsync(GroupId groupId, long applicationId,
+        CancellationToken cancellationToken = default)
+    {
+        return connection.DeleteAsync(
+            GitLabRouteBuilder.Create("groups").Segment(groupId).Literal("applications").Segment(applicationId)
+                .Build(),
             cancellationToken);
     }
 

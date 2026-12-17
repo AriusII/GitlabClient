@@ -1,15 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class SearchClient(IGitLabApiConnection connection) : ISearchClient

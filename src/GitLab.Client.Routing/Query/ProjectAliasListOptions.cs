@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Paging options for listing project aliases (<c>GET /project_aliases</c>), which takes no filters.</summary>

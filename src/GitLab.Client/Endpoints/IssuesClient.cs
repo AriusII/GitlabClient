@@ -1,13 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class IssuesClient(IGitLabApiConnection connection) : IIssuesClient
@@ -291,7 +281,7 @@ internal sealed class IssuesClient(IGitLabApiConnection connection) : IIssuesCli
 
         if (url is not null || caption is not null)
         {
-            formFields = new Dictionary<string, string>(StringComparer.Ordinal);
+            formFields = [with(StringComparer.Ordinal)];
 
             if (url is not null)
             {

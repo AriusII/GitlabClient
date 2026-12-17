@@ -1,9 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
-using GitLab.Client.Domain;
-
 namespace GitLab.Client.Models;
 
 /// <summary>

@@ -1,12 +1,3 @@
-using System.Collections.Immutable;
-using System.Globalization;
-using System.Text;
-
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Microsoft.CodeAnalysis.Text;
-
 namespace GitLab.Client.SourceGenerators;
 
 /// <summary>
@@ -262,7 +253,7 @@ public sealed class GitLabQueryGenerator : IIncrementalGenerator
             optionsType.Name + "QueryExtensions",
             GetGeneratedName(optionsType, "QueryExtensions"),
             GetTypeParameters(optionsType));
-        Dictionary<string, string> claimedNames = new(StringComparer.Ordinal);
+        Dictionary<string, string> claimedNames = [with(StringComparer.Ordinal)];
 
         // This is the hottest semantic-analysis loop in the generator. Avoid OfType's iterator and
         // virtual enumerable plumbing: the compiler may visit hundreds of query options in one build.
@@ -505,7 +496,7 @@ public sealed class GitLabQueryGenerator : IIncrementalGenerator
             Fqn(enumType),
             GetGeneratedName(enumType, "QueryValues"),
             GetTypeParameters(enumType));
-        HashSet<object> seenValues = new();
+        HashSet<object> seenValues = [];
 
         foreach (ISymbol symbol in enumType.GetMembers())
         {
@@ -798,14 +789,14 @@ public sealed class GitLabQueryGenerator : IIncrementalGenerator
 
     private static ulong ComputeStableHash(string value)
     {
-        const ulong OffsetBasis = 14695981039346656037;
-        const ulong Prime = 1099511628211;
+        const ulong offsetBasis = 14695981039346656037;
+        const ulong prime = 1099511628211;
 
-        ulong hash = OffsetBasis;
+        ulong hash = offsetBasis;
         foreach (char character in value)
         {
             hash ^= character;
-            hash *= Prime;
+            hash *= prime;
         }
 
         return hash;
@@ -819,7 +810,7 @@ public sealed class GitLabQueryGenerator : IIncrementalGenerator
             containingTypes.Push(current);
         }
 
-        List<ITypeParameterSymbol> parameters = new();
+        List<ITypeParameterSymbol> parameters = [];
         while (containingTypes.Count > 0)
         {
             INamedTypeSymbol current = containingTypes.Pop();
@@ -849,7 +840,7 @@ public sealed class GitLabQueryGenerator : IIncrementalGenerator
 
     private static List<string> GetTypeParameterConstraints(ITypeParameterSymbol parameter)
     {
-        List<string> constraints = new();
+        List<string> constraints = [];
 
         if (parameter.HasUnmanagedTypeConstraint)
         {
@@ -939,9 +930,9 @@ public sealed class GitLabQueryGenerator : IIncrementalGenerator
 
         public TypeParameterModel TypeParameters { get; }
 
-        public List<PropertyModel> Properties { get; } = new();
+        public List<PropertyModel> Properties { get; } = [];
 
-        public List<Diagnostic> Diagnostics { get; } = new();
+        public List<Diagnostic> Diagnostics { get; } = [];
 
         private string CacheKey { get; set; } = string.Empty;
 
@@ -1013,9 +1004,9 @@ public sealed class GitLabQueryGenerator : IIncrementalGenerator
 
         public TypeParameterModel TypeParameters { get; }
 
-        public List<EnumMemberModel> Members { get; } = new();
+        public List<EnumMemberModel> Members { get; } = [];
 
-        public List<Diagnostic> Diagnostics { get; } = new();
+        public List<Diagnostic> Diagnostics { get; } = [];
 
         private string CacheKey { get; set; } = string.Empty;
 
@@ -1051,7 +1042,7 @@ public sealed class GitLabQueryGenerator : IIncrementalGenerator
     {
         public TypeParameterModel(IEnumerable<ITypeParameterSymbol> symbols)
         {
-            Symbols = symbols.ToArray();
+            Symbols = [.. symbols];
 
             StringBuilder cacheKey = new();
             foreach (ITypeParameterSymbol parameter in Symbols)

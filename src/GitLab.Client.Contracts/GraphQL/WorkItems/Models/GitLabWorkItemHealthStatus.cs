@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Models;
 
 /// <summary>The documented values of a work item's health-status widget.</summary>

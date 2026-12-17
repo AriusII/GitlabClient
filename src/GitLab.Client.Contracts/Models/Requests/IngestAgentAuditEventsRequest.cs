@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Body of <c>POST /projects/:id/ai_agent/audit_events</c>.</summary>

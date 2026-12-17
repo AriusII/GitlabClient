@@ -3,11 +3,11 @@ name: Publish to NuGet
 on:
   push:
     tags:
-      - 'v*.*.*'
+      - 'v*.*.*.*'
   workflow_dispatch:
     inputs:
       version:
-        description: "NuGet package version (MAJOR.MINOR.PATCH, optional -prerelease; no leading 'v')"
+        description: "NuGet package version (MAJOR.MINOR.PATCH.REVISION, optional -prerelease; no leading 'v')"
         required: true
         type: string
 
@@ -77,12 +77,27 @@ jobs:
             version="$REQUESTED_VERSION"
           fi
 
-          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
             echo "::error::'$version' is not a valid NuGet semantic version."
             exit 1
           fi
 
+          core="$version"
+          suffix=""
+          if [[ "$version" == *-* ]]; then
+            core="${version%%-*}"
+            suffix="-${version#*-}"
+          fi
+
+          IFS='.' read -r major minor patch revision <<< "$core"
+          if [ "$revision" = "0" ]; then
+            normalized_version="${major}.${minor}.${patch}${suffix}"
+          else
+            normalized_version="$version"
+          fi
+
           echo "VERSION=$version" >> "$GITHUB_OUTPUT"
+          echo "NORMALIZED_VERSION=$normalized_version" >> "$GITHUB_OUTPUT"
 
       - name: Validate package versions
         shell: bash
@@ -104,6 +119,10 @@ jobs:
       - name: Restore
         run: dotnet restore GitlabClient.slnx
 
+      - name: Verify pinned GitLab contracts
+        shell: pwsh
+        run: ./.github/scripts/Verify-Contracts.ps1
+
       - name: Build (Release, 0 warnings)
         run: dotnet build GitlabClient.slnx -c Release --no-restore
 
@@ -116,7 +135,7 @@ jobs:
       - name: Verify release artifacts
         shell: pwsh
         env:
-          RELEASE_VERSION: ${{ steps.version.outputs.VERSION }}
+          RELEASE_VERSION: ${{ steps.version.outputs.NORMALIZED_VERSION }}
         run: ./.github/scripts/Verify-NuGetPackage.ps1 -ArtifactsDirectory ./artifacts -ExpectedVersion $env:RELEASE_VERSION
 
       - name: NuGet login (OIDC)
@@ -129,7 +148,7 @@ jobs:
         shell: bash
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-          RELEASE_VERSION: ${{ steps.version.outputs.VERSION }}
+          RELEASE_VERSION: ${{ steps.version.outputs.NORMALIZED_VERSION }}
         run: |
           dotnet nuget push "./artifacts/GitLab.Client.$RELEASE_VERSION.nupkg" \
             --api-key "$NUGET_API_KEY" \

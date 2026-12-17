@@ -1,5 +1,3 @@
-using GitLab.Client.Domain;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>
@@ -51,5 +49,9 @@ public interface IPackagesCargoClient
 
     /// <summary>Downloads the <c>.crate</c> file for one published version of a crate.</summary>
     Task<GitLabFileResponse> DownloadCrateAsync(ProjectId projectId, string packageName, string packageVersion,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Publishes a Cargo crate using the registry's multipart upload endpoint.</summary>
+    Task PublishCrateAsync(ProjectId projectId, GitLabFileUpload file,
         CancellationToken cancellationToken = default);
 }

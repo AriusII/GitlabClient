@@ -1,9 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
-using GitLab.Client.Domain;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>
@@ -1175,6 +1169,10 @@ public sealed record UpdateApplicationSettingsRequest
 
     public string? ProjectRepositoriesBlobsBatchLimit { get; init; }
 
+    public string? ProjectRepositoriesBlameLimit { get; init; }
+
+    public string? ProjectRepositoriesBlameUnauthenticatedLimit { get; init; }
+
     public string? ProjectsApiLimit { get; init; }
 
     public string? ProjectMembersApiLimit { get; init; }
@@ -1367,7 +1365,7 @@ public sealed record UpdateApplicationSettingsRequest
     public string? ZoektMaxProjectsForLegacySearch { get; init; }
 
     [JsonPropertyName("zoekt_max_restarts_15m")]
-    public string? ZoektMaxRestarts15m { get; init; }
+    public string? ZoektMaxRestarts15M { get; init; }
 
     public string? DuoWorkflowOauthApplicationId { get; init; }
 
@@ -1412,17 +1410,4 @@ public sealed record UpdateApplicationSettingsRequest
     public string? DependencyScanningSbomScanApiUploadLimit { get; init; }
 
     public string? DependencyScanningSbomScanApiDownloadLimit { get; init; }
-}
-
-/// <summary>GitLab 19.4 settings for the VS Code Extension Marketplace.</summary>
-public sealed record GitLabVscodeExtensionMarketplaceSettings
-{
-    public bool? Enabled { get; init; }
-
-    public string? Preset { get; init; }
-
-    /// <summary>
-    ///     Custom marketplace endpoint values. GitLab's schema intentionally leaves this object open.
-    /// </summary>
-    public JsonElement? CustomValues { get; init; }
 }

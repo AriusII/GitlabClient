@@ -1,10 +1,7 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.Protocol;
 
 /// <summary>One top-level GraphQL error reported by GitLab.</summary>
-public sealed record GitLabGraphQLError
+public sealed record GitLabGraphQlError
 {
     /// <summary>The human-readable error message returned by GitLab.</summary>
     [JsonPropertyName("message")]
@@ -12,7 +9,7 @@ public sealed record GitLabGraphQLError
 
     /// <summary>The document locations associated with the error, when GitLab supplies them.</summary>
     [JsonPropertyName("locations")]
-    public IReadOnlyList<GitLabGraphQLErrorLocation>? Locations { get; init; }
+    public IReadOnlyList<GitLabGraphQlErrorLocation>? Locations { get; init; }
 
     /// <summary>
     ///     The response path associated with the error. A GraphQL path can contain both property names and array

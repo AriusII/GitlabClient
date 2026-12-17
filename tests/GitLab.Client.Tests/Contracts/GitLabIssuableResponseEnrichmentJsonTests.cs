@@ -1,9 +1,3 @@
-using System.Text.Json;
-
-using GitLab.Client.Models;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Serialization;
-
 namespace GitLab.Client.Tests.Contracts;
 
 public sealed class GitLabIssuableResponseEnrichmentJsonTests
@@ -11,7 +5,7 @@ public sealed class GitLabIssuableResponseEnrichmentJsonTests
     [Fact]
     public void Deserialize_IssueMapsAllTypedUnderscoreLinks()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 41,
                               "iid": 7,
@@ -28,7 +22,7 @@ public sealed class GitLabIssuableResponseEnrichmentJsonTests
                             }
                             """;
 
-        GitLabIssue issue = JsonSerializer.Deserialize(Json, GitLabJsonContext.Default.GitLabIssue)
+        GitLabIssue issue = JsonSerializer.Deserialize(json, GitLabJsonContext.Default.GitLabIssue)
                             ?? throw new InvalidOperationException("The issue payload should deserialize.");
 
         GitLabIssueLinks links = Assert.IsType<GitLabIssueLinks>(issue.Links);
@@ -42,7 +36,7 @@ public sealed class GitLabIssuableResponseEnrichmentJsonTests
     [Fact]
     public void Deserialize_MergeRequestMapsChangesOverflow()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 84,
                               "iid": 14,
@@ -56,7 +50,7 @@ public sealed class GitLabIssuableResponseEnrichmentJsonTests
                             """;
 
         GitLabMergeRequest mergeRequest = JsonSerializer.Deserialize(
-                                              Json,
+                                              json,
                                               GitLabJsonContext.Default.GitLabMergeRequest)
                                           ?? throw new InvalidOperationException(
                                               "The merge request payload should deserialize.");
@@ -67,7 +61,7 @@ public sealed class GitLabIssuableResponseEnrichmentJsonTests
     [Fact]
     public void Deserialize_NotePreservesOpaqueCommandsChangesJson()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 93,
                               "body": "/close",
@@ -78,7 +72,7 @@ public sealed class GitLabIssuableResponseEnrichmentJsonTests
                             }
                             """;
 
-        GitLabNote note = JsonSerializer.Deserialize(Json, GitLabJsonContext.Default.GitLabNote)
+        GitLabNote note = JsonSerializer.Deserialize(json, GitLabJsonContext.Default.GitLabNote)
                           ?? throw new InvalidOperationException("The note payload should deserialize.");
 
         Assert.True(note.CommandsChanges.HasValue);

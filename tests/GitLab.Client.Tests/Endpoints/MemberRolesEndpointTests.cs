@@ -1,13 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class MemberRolesEndpointTests
@@ -333,11 +323,11 @@ public sealed class MemberRolesEndpointTests
     [Fact]
     public async Task ListAsync_OnANonUltimateInstance_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -359,12 +349,12 @@ public sealed class MemberRolesEndpointTests
     [Fact]
     public async Task DeleteForGroupAsync_OnARoleStillInUse_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "base": ["Role is assigned to one or more members"] } }""";
+        const string json = """{ "message": { "base": ["Role is assigned to one or more members"] } }""";
 
         using StubHttpMessageHandler handler = new(_ =>
             new HttpResponseMessage(HttpStatusCode.BadRequest)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

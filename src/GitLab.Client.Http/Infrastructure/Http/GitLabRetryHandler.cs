@@ -1,7 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-
 namespace GitLab.Client.Infrastructure.Http;
 
 /// <summary>
@@ -44,21 +40,19 @@ namespace GitLab.Client.Infrastructure.Http;
 /// </remarks>
 internal sealed class GitLabRetryHandler : DelegatingHandler
 {
-    /// <summary>Retries beyond the first attempt, so this many retries + 1 initial send = 4 attempts total.</summary>
-    private const int MaxRetryAttempts = 3;
-
-    /// <summary>Doubled on every attempt when there is no server-supplied <c>Retry-After</c> to honour.</summary>
     private const double BackoffMultiplier = 2d;
-
-    private static readonly TimeSpan InitialBackoffDelay = TimeSpan.FromMilliseconds(250);
-
     private static readonly IReadOnlyList<KeyValuePair<string, IEnumerable<string>>> EmptyHeaders = [];
+    private readonly IOptionsMonitor<GitLabClientOptions>? _options;
 
-    /// <summary>
-    ///     Caps the computed exponential backoff only - a server-supplied <c>Retry-After</c> is honoured as
-    ///     given, uncapped, because it is the more authoritative signal than anything this handler could guess.
-    /// </summary>
-    private static readonly TimeSpan MaxBackoffDelay = TimeSpan.FromSeconds(4);
+    public GitLabRetryHandler()
+    {
+    }
+
+    public GitLabRetryHandler(IOptionsMonitor<GitLabClientOptions> options)
+    {
+        ArgumentNullException.ThrowIfNull(options);
+        _options = options;
+    }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
         CancellationToken cancellationToken)
@@ -71,9 +65,10 @@ internal sealed class GitLabRetryHandler : DelegatingHandler
         IReadOnlyList<KeyValuePair<string, IEnumerable<string>>> originalHeaders = SnapshotHeaders(request);
 
         HttpResponseMessage response = await base.SendAsync(request, cancellationToken).ConfigureAwait(false);
+        int maxRetryAttempts = GetMaxRetryAttempts();
 
         for (int attempt = 1;
-             attempt <= MaxRetryAttempts && IsTransient(response.StatusCode);
+             attempt <= maxRetryAttempts && IsTransient(response.StatusCode);
              attempt++)
         {
             if (!CanReuseContent(request.Content))
@@ -128,9 +123,10 @@ internal sealed class GitLabRetryHandler : DelegatingHandler
         IReadOnlyList<KeyValuePair<string, IEnumerable<string>>> originalHeaders = SnapshotHeaders(request);
 
         HttpResponseMessage response = base.Send(request, cancellationToken);
+        int maxRetryAttempts = GetMaxRetryAttempts();
 
         for (int attempt = 1;
-             attempt <= MaxRetryAttempts && IsTransient(response.StatusCode);
+             attempt <= maxRetryAttempts && IsTransient(response.StatusCode);
              attempt++)
         {
             if (!CanReuseContent(request.Content))
@@ -282,7 +278,7 @@ internal sealed class GitLabRetryHandler : DelegatingHandler
         return clone;
     }
 
-    private static TimeSpan GetRetryDelay(HttpResponseMessage response, int attempt)
+    private TimeSpan GetRetryDelay(HttpResponseMessage response, int attempt)
     {
         TimeSpan? retryAfter = GetRetryAfter(response);
         if (retryAfter is { } serverDelay)
@@ -290,8 +286,16 @@ internal sealed class GitLabRetryHandler : DelegatingHandler
             return serverDelay;
         }
 
-        TimeSpan backoff = InitialBackoffDelay * Math.Pow(BackoffMultiplier, attempt - 1);
-        return backoff < MaxBackoffDelay ? backoff : MaxBackoffDelay;
+        GitLabClientOptions? options = _options?.CurrentValue;
+        TimeSpan initialDelay = options?.InitialRetryDelay ?? TimeSpan.FromMilliseconds(250);
+        TimeSpan maxDelay = options?.MaxRetryDelay ?? TimeSpan.FromSeconds(4);
+        TimeSpan backoff = initialDelay * Math.Pow(BackoffMultiplier, attempt - 1);
+        return backoff < maxDelay ? backoff : maxDelay;
+    }
+
+    private int GetMaxRetryAttempts()
+    {
+        return _options?.CurrentValue.MaxRetryAttempts ?? 3;
     }
 
     /// <summary>

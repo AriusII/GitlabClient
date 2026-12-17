@@ -1,13 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class PushRulesEndpointTests
@@ -293,11 +283,11 @@ public sealed class PushRulesEndpointTests
     [Fact]
     public async Task GetForProjectAsync_OnMissingPushRule_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -314,12 +304,12 @@ public sealed class PushRulesEndpointTests
     [Fact]
     public async Task CreateForProjectAsync_OnUnprocessableEntity_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "base": ["Push Rule already exists"] } }""";
+        const string json = """{ "message": { "base": ["Push Rule already exists"] } }""";
 
         using StubHttpMessageHandler handler = new(_ =>
             new HttpResponseMessage(HttpStatusCode.UnprocessableEntity)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

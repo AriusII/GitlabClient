@@ -1,18 +1,3 @@
-using System.Globalization;
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 /// <summary>
@@ -466,7 +451,7 @@ public sealed class ProjectImportEndpointTests
     [Fact]
     public async Task GetRelationImportStatusAsync_ReadsTheDocumentedTrackerArray()
     {
-        const string ResponseJson = """
+        const string responseJson = """
                                     [
                                       {
                                         "id": 42,
@@ -479,7 +464,7 @@ public sealed class ProjectImportEndpointTests
                                     ]
                                     """;
 
-        using StubHttpMessageHandler handler = Json(ResponseJson);
+        using StubHttpMessageHandler handler = Json(responseJson);
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         ProjectImportClient repository = new(new GitLabApiConnection(httpClient));
 
@@ -542,7 +527,7 @@ public sealed class ProjectImportEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         ProjectImportClient repository = new(new GitLabApiConnection(httpClient));
 
-        using MemoryStream archive = new("ARCHIVE-BYTES"u8.ToArray());
+        using MemoryStream archive = new([.. "ARCHIVE-BYTES"u8]);
 
         GitLabFileUpload upload = new()
         {
@@ -608,7 +593,7 @@ public sealed class ProjectImportEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         ProjectImportClient repository = new(new GitLabApiConnection(httpClient));
 
-        using MemoryStream archive = new("ARCHIVE"u8.ToArray());
+        using MemoryStream archive = new([.. "ARCHIVE"u8]);
 
         GitLabProjectRelationImport tracker = await repository.ImportRelationAsync(
             new GitLabFileUpload { Content = archive, FileName = "export.tar.gz" },
@@ -964,6 +949,21 @@ public sealed class ProjectImportEndpointTests
             cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("https://gitlab.example/api/v4/projects/1/templates/licenses/mit",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+    }
+
+    [Fact]
+    public async Task ReceiveGitHubWebhookAsync_PostsTheNamespacedProjectRouteWithoutABody()
+    {
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK));
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        ProjectImportClient repository = new(new GitLabApiConnection(httpClient));
+
+        await repository.ReceiveGitHubWebhookAsync(27, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
+        Assert.Null(handler.LastRequest?.Content);
+        Assert.Equal("https://gitlab.example/api/v4/projects/27/github/webhooks",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
     }
 

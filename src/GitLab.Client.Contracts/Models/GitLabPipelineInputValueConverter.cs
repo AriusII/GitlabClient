@@ -1,6 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 internal sealed class GitLabPipelineInputValueConverter : JsonConverter<GitLabPipelineInputValue>

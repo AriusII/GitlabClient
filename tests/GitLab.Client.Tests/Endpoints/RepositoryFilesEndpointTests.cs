@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class RepositoryFilesEndpointTests
@@ -16,7 +5,7 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task GetAsync_EscapesNestedFilePath_BuildsRefQuery_AndDeserializesFile()
     {
-        const string Json = """
+        const string json = """
                             {
                               "file_name": "README.md",
                               "file_path": "docs/README.md",
@@ -34,7 +23,7 @@ public sealed class RepositoryFilesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -64,7 +53,7 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task GetAsync_EncodesNamespacedProjectPath()
     {
-        const string Json = """
+        const string json = """
                             {
                               "file_name": "README.md",
                               "file_path": "README.md"
@@ -73,7 +62,7 @@ public sealed class RepositoryFilesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -90,11 +79,11 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 File Not Found" }""";
+        const string json = """{ "message": "404 File Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -111,7 +100,7 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task CreateAsync_PostsMultipartTextFields_AndDeserializesCreatedFile()
     {
-        const string Json = """
+        const string json = """
                             {
                               "file_name": "new-file.txt",
                               "file_path": "new-file.txt",
@@ -127,7 +116,7 @@ public sealed class RepositoryFilesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -164,7 +153,7 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task CreateAsync_WithFile_PostsTheRequiredFilePart()
     {
-        const string Json = """
+        const string json = """
                             {
                               "file_name": "binary-file.bin",
                               "file_path": "binary-file.bin"
@@ -179,7 +168,7 @@ public sealed class RepositoryFilesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -212,7 +201,7 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task UpdateAsync_PutsMultipartTextFields_AndDeserializesUpdatedFile()
     {
-        const string Json = """
+        const string json = """
                             {
                               "file_name": "existing.txt",
                               "file_path": "docs/existing.txt",
@@ -228,7 +217,7 @@ public sealed class RepositoryFilesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -264,7 +253,7 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task UpdateAsync_WithFile_PutsTheRequiredFilePart()
     {
-        const string Json = """
+        const string json = """
                             {
                               "file_name": "existing.bin",
                               "file_path": "docs/existing.bin"
@@ -279,7 +268,7 @@ public sealed class RepositoryFilesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -309,7 +298,7 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task CreateAsync_WithAdvancedCommitOptions_PostsEveryDeclaredFormField()
     {
-        const string Json = """
+        const string json = """
                             {
                               "file_name": "tools/run.sh",
                               "file_path": "tools/run.sh"
@@ -322,7 +311,7 @@ public sealed class RepositoryFilesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -356,7 +345,7 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task UpdateAsync_WithConcurrencyOptions_PutsEveryDeclaredFormField()
     {
-        const string Json = """
+        const string json = """
                             {
                               "file_name": "tools/run.sh",
                               "file_path": "tools/run.sh"
@@ -369,7 +358,7 @@ public sealed class RepositoryFilesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -451,11 +440,11 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task DeleteAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "400 Branch Does Not Exist" }""";
+        const string json = """{ "message": "400 Branch Does Not Exist" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -543,7 +532,7 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task GetBlameAsync_SendsTheBracketedRangeParameters_AndDeserializesRanges()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "commit": {
@@ -564,7 +553,7 @@ public sealed class RepositoryFilesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -627,11 +616,11 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task GetRawAsync_StreamsTheBody_WithRefAndLfsOnTheQuery()
     {
-        const string Contents = "public sealed class App;\n";
+        const string contents = "public sealed class App;\n";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Contents, Encoding.UTF8, "text/plain")
+            Content = new StringContent(contents, Encoding.UTF8, "text/plain")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -649,7 +638,7 @@ public sealed class RepositoryFilesEndpointTests
         Assert.Equal("text/plain", file.ContentType);
 
         using StreamReader reader = new(file.Content, Encoding.UTF8);
-        Assert.Equal(Contents, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(contents, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -675,11 +664,11 @@ public sealed class RepositoryFilesEndpointTests
     [Fact]
     public async Task GetRawAsync_OnErrorResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 File Not Found" }""";
+        const string json = """{ "message": "404 File Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

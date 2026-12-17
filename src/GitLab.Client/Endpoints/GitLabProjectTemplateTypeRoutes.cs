@@ -1,5 +1,3 @@
-using GitLab.Client.Models;
-
 namespace GitLab.Client.Endpoints;
 
 /// <summary>

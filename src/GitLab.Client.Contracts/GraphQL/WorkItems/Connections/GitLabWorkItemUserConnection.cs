@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Models;
-
 namespace GitLab.Client.GraphQL.WorkItems.Connections;
 
 /// <summary>A cursor-paginated GraphQL connection of the users assigned to a work item.</summary>

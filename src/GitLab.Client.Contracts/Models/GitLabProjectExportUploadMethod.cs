@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Models;
 
 /// <summary>The HTTP verb GitLab uses to push a finished export archive to <see cref="GitLabProjectExportUpload.Url" />.</summary>

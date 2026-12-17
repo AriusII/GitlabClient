@@ -1,15 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class PackagesNuGetEndpointTests
@@ -53,7 +41,7 @@ public sealed class PackagesNuGetEndpointTests
 
     private static readonly Uri BaseAddress = new("https://gitlab.example/api/v4/");
 
-    private static readonly byte[] FileBytes = "<xml/>"u8.ToArray();
+    private static readonly byte[] FileBytes = [.. "<xml/>"u8];
 
     private static (HttpClient httpClient, StubHttpMessageHandler handler) CreateClient(
         Func<HttpRequestMessage, HttpResponseMessage> respond)
@@ -94,7 +82,7 @@ public sealed class PackagesNuGetEndpointTests
     [Fact]
     public async Task GetServiceIndexAsync_PreservesTheProtocolMultiTypeResourceShape()
     {
-        const string MultiTypeServiceIndexJson = """
+        const string multiTypeServiceIndexJson = """
                                                  {
                                                    "version": "3.0.0",
                                                    "resources": [
@@ -109,7 +97,7 @@ public sealed class PackagesNuGetEndpointTests
         (HttpClient httpClient, StubHttpMessageHandler handler) = CreateClient(_ => new HttpResponseMessage(
             HttpStatusCode.OK)
         {
-            Content = new StringContent(MultiTypeServiceIndexJson, Encoding.UTF8, "application/json")
+            Content = new StringContent(multiTypeServiceIndexJson, Encoding.UTF8, "application/json")
         });
 
         GitLabApiConnection connection = new(httpClient);
@@ -135,12 +123,12 @@ public sealed class PackagesNuGetEndpointTests
     [Fact]
     public async Task GetPackageMetadataForGroupAsync_EscapesTheNamespacedGroupPath_AndThePackageName()
     {
-        const string MetadataJson = """{"count":1,"items":[]}""";
+        const string metadataJson = """{"count":1,"items":[]}""";
 
         (HttpClient httpClient, StubHttpMessageHandler handler) = CreateClient(_ =>
             new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(MetadataJson, Encoding.UTF8, "application/json")
+                Content = new StringContent(metadataJson, Encoding.UTF8, "application/json")
             });
 
         GitLabApiConnection connection = new(httpClient);
@@ -188,7 +176,7 @@ public sealed class PackagesNuGetEndpointTests
     [Fact]
     public async Task SearchForGroupAsync_BuildsTheQueryString_AndDeserializesResults()
     {
-        const string ResultsJson = """
+        const string resultsJson = """
                                    {
                                      "totalHits": 1,
                                      "data": [
@@ -206,7 +194,7 @@ public sealed class PackagesNuGetEndpointTests
         (HttpClient httpClient, StubHttpMessageHandler handler) = CreateClient(_ =>
             new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(ResultsJson, Encoding.UTF8, "application/json")
+                Content = new StringContent(resultsJson, Encoding.UTF8, "application/json")
             });
 
         GitLabApiConnection connection = new(httpClient);
@@ -387,12 +375,12 @@ public sealed class PackagesNuGetEndpointTests
     [Fact]
     public async Task GetPackageVersionsAsync_DeserializesTheVersionList()
     {
-        const string VersionsJson = """{"versions":["1.0.0","1.3.0.17"]}""";
+        const string versionsJson = """{"versions":["1.0.0","1.3.0.17"]}""";
 
         (HttpClient httpClient, StubHttpMessageHandler handler) = CreateClient(_ =>
             new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(VersionsJson, Encoding.UTF8, "application/json")
+                Content = new StringContent(versionsJson, Encoding.UTF8, "application/json")
             });
 
         GitLabApiConnection connection = new(httpClient);
@@ -448,12 +436,12 @@ public sealed class PackagesNuGetEndpointTests
     [Fact]
     public async Task GetPackageMetadataAsync_BuildsTheIndexRoute()
     {
-        const string MetadataJson = """{"count":2,"items":[]}""";
+        const string metadataJson = """{"count":2,"items":[]}""";
 
         (HttpClient httpClient, StubHttpMessageHandler handler) = CreateClient(_ =>
             new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(MetadataJson, Encoding.UTF8, "application/json")
+                Content = new StringContent(metadataJson, Encoding.UTF8, "application/json")
             });
 
         GitLabApiConnection connection = new(httpClient);
@@ -491,12 +479,12 @@ public sealed class PackagesNuGetEndpointTests
     [Fact]
     public async Task SearchAsync_OmitsUnsetParameters()
     {
-        const string ResultsJson = """{"totalHits":0,"data":[]}""";
+        const string resultsJson = """{"totalHits":0,"data":[]}""";
 
         (HttpClient httpClient, StubHttpMessageHandler handler) = CreateClient(_ =>
             new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(ResultsJson, Encoding.UTF8, "application/json")
+                Content = new StringContent(resultsJson, Encoding.UTF8, "application/json")
             });
 
         GitLabApiConnection connection = new(httpClient);

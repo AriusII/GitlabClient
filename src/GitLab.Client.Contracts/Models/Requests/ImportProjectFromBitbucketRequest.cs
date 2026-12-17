@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace GitLab.Client.Models.Requests;
 
 /// <summary>Body for <c>POST /import/bitbucket</c>, which imports a repository from Bitbucket Cloud.</summary>

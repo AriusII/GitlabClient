@@ -1,5 +1,3 @@
-using System.Net;
-
 namespace GitLab.Client.Abstractions.Exceptions;
 
 /// <summary>The resource does not exist, or is invisible to the caller (HTTP 404).</summary>

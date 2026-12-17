@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Domain;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class ClusterAgentsEndpointTests
@@ -85,7 +74,7 @@ public sealed class ClusterAgentsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ClusterAgentsClient repository = new(connection);
 
-        List<GitLabClusterAgent> agents = new();
+        List<GitLabClusterAgent> agents = [];
         await foreach (GitLabClusterAgent agent in repository.ListAsync(ProjectId.FromId(5),
                            TestContext.Current.CancellationToken))
         {
@@ -208,7 +197,7 @@ public sealed class ClusterAgentsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ClusterAgentsClient repository = new(connection);
 
-        List<GitLabClusterAgentToken> tokens = new();
+        List<GitLabClusterAgentToken> tokens = [];
         await foreach (GitLabClusterAgentToken token in repository.ListTokensAsync(5, 1,
                            TestContext.Current.CancellationToken))
         {
@@ -234,7 +223,7 @@ public sealed class ClusterAgentsEndpointTests
     [Fact]
     public async Task CreateTokenAsync_PostsToAgentTokensRoute_WithSerializedBody_AndReturnsTheSecret()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 5,
                               "name": "token-1",
@@ -254,7 +243,7 @@ public sealed class ClusterAgentsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -328,7 +317,7 @@ public sealed class ClusterAgentsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ClusterAgentsClient repository = new(connection);
 
-        List<GitLabClusterAgentUrlConfiguration> configurations = new();
+        List<GitLabClusterAgentUrlConfiguration> configurations = [];
         await foreach (GitLabClusterAgentUrlConfiguration configuration in repository.ListUrlConfigurationsAsync(5, 1,
                            TestContext.Current.CancellationToken))
         {
@@ -427,11 +416,11 @@ public sealed class ClusterAgentsEndpointTests
     [Fact]
     public async Task GetAsync_OnNotFoundResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Agent Not Found" }""";
+        const string json = """{ "message": "404 Agent Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -448,11 +437,11 @@ public sealed class ClusterAgentsEndpointTests
     [Fact]
     public async Task CreateAsync_OnValidationError_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "name": ["has already been taken"] } }""";
+        const string json = """{ "message": { "name": ["has already been taken"] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };

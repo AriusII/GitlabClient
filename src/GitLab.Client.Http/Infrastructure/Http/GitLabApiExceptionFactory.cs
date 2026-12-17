@@ -1,16 +1,3 @@
-using System.Collections.ObjectModel;
-using System.Globalization;
-using System.Net;
-using System.Net.Http.Headers;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Infrastructure.RateLimiting;
-using GitLab.Client.Models.Responses;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Infrastructure.Http;
 
 /// <summary>

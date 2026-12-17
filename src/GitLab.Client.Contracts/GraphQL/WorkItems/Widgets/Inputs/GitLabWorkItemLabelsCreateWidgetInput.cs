@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
 
 /// <summary>Input for the documented <c>labelsWidget</c> argument of <c>workItemCreate</c>.</summary>
@@ -13,5 +9,5 @@ public sealed record GitLabWorkItemLabelsCreateWidgetInput
 {
     /// <summary>The complete initial set of label global IDs.</summary>
     [JsonPropertyName("labelIds")]
-    public required IReadOnlyList<GitLabGraphQLGlobalId> LabelIds { get; init; }
+    public required IReadOnlyList<GitLabGraphQlGlobalId> LabelIds { get; init; }
 }

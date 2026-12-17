@@ -1,13 +1,3 @@
-using System.Net;
-using System.Text;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class ResourceSubscriptionsEndpointTests
@@ -288,11 +278,11 @@ public sealed class ResourceSubscriptionsEndpointTests
     [Fact]
     public async Task SubscribeToProjectLabelAsync_OnMissingLabel_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Label Not Found" }""";
+        const string json = """{ "message": "404 Label Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

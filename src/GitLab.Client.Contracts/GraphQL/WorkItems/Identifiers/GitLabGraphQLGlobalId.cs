@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Identifiers;
 
 /// <summary>
@@ -9,13 +7,13 @@ namespace GitLab.Client.GraphQL.WorkItems.Identifiers;
 ///     A global ID is deliberately not parsed into a database ID or a resource kind. GitLab uses it as an opaque
 ///     identifier, and both its prefix and representation can vary by resource, namespace, and GitLab version.
 /// </remarks>
-[JsonConverter(typeof(GitLabGraphQLGlobalIdJsonConverter))]
-public sealed record GitLabGraphQLGlobalId
+[JsonConverter(typeof(GitLabGraphQlGlobalIdJsonConverter))]
+public sealed record GitLabGraphQlGlobalId
 {
     /// <summary>Initializes an opaque non-empty GraphQL global ID.</summary>
     /// <param name="value">The exact string supplied by GitLab or accepted by a GraphQL input field.</param>
     /// <exception cref="ArgumentException"><paramref name="value" /> is null, empty, or whitespace.</exception>
-    public GitLabGraphQLGlobalId(string value)
+    public GitLabGraphQlGlobalId(string value)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(value);
         Value = value;

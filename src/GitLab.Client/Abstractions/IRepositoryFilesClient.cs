@@ -1,7 +1,3 @@
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>Wraps the GitLab "Repository files" API area (<c>/projects/:id/repository/files</c>).</summary>

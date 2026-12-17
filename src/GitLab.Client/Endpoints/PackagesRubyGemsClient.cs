@@ -1,9 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models;
-using GitLab.Client.Query;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class PackagesRubyGemsClient(IGitLabApiConnection connection) : IPackagesRubyGemsClient

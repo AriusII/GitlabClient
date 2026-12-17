@@ -1,5 +1,3 @@
-using GitLab.Client.Models.Requests;
-
 namespace GitLab.Client.Models;
 
 /// <summary>One entry of a <see cref="BlobBatchRequest" />: a path to read at a ref.</summary>

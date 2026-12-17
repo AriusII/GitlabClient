@@ -1,9 +1,3 @@
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>Wraps the GitLab "Jobs" API area (<c>/projects/:id/jobs</c>).</summary>
@@ -95,6 +89,13 @@ public interface IJobsClient
     /// </summary>
     Task<GitLabFileResponse> DownloadArtifactsByTokenAsync(long jobId,
         JobArtifactsByTokenDownloadOptions? options = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Retrieves the runtime environment key linked to a job
+    ///     (<c>GET /jobs/:id/runtime_environment_key</c>).
+    /// </summary>
+    Task<GitLabRuntimeEnvironmentKey> GetRuntimeEnvironmentKeyAsync(long jobId,
+        JobRuntimeEnvironmentKeyOptions? options = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     ///     Uploads a job's artifacts (<c>POST /jobs/:id/artifacts</c>) - the runner side of artifact

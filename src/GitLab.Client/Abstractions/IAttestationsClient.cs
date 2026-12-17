@@ -1,5 +1,3 @@
-using GitLab.Client.Domain;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>
@@ -20,5 +18,10 @@ public interface IAttestationsClient
     ///     <c>await using</c> it - it holds the HTTP response and its connection open until disposed.
     /// </returns>
     Task<GitLabFileResponse> DownloadAsync(ProjectId projectId, long attestationIid,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Streams the unexpired signing certificates GitLab uses for local-CA attestations.</summary>
+    IAsyncEnumerable<GitLabSupplyChainSigningCertificate> ListSigningCertificatesAsync(
+        ProjectId projectId, SigningCertificateListOptions? options = null,
         CancellationToken cancellationToken = default);
 }

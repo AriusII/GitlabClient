@@ -1,16 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class DependenciesEndpointTests
@@ -135,7 +122,7 @@ public sealed class DependenciesEndpointTests
     public async Task ListAsync_ToleratesAPackageManagerGitLabAddedLater()
     {
         // package_manager is a bare string in the spec, so a new ecosystem must not fail the response.
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "name": "left-pad",
@@ -147,7 +134,7 @@ public sealed class DependenciesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -312,7 +299,7 @@ public sealed class DependenciesEndpointTests
     [Fact]
     public async Task ListOccurrenceVulnerabilitiesAsync_PassesTheOccurrenceIdAsAQueryParameter()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": "144827",
@@ -325,7 +312,7 @@ public sealed class DependenciesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -354,7 +341,7 @@ public sealed class DependenciesEndpointTests
     [Fact]
     public async Task ListAttestationsAsync_EscapesTheSubjectDigest_AndDeserializesTheEntries()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 12,
@@ -375,7 +362,7 @@ public sealed class DependenciesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -433,7 +420,7 @@ public sealed class DependenciesEndpointTests
     [Fact]
     public async Task ScanFileAsync_EscapesTheScannerEndpoint_AndKeepsTheReportAsRawFields()
     {
-        const string Json = """
+        const string json = """
                             {
                               "vulnerabilities": [{ "id": "1", "name": "Hardcoded password" }],
                               "scanner": "semgrep"
@@ -446,7 +433,7 @@ public sealed class DependenciesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -593,11 +580,11 @@ public sealed class DependenciesEndpointTests
     [Fact]
     public async Task ListAsync_OnAPlanWithoutDependencyScanning_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

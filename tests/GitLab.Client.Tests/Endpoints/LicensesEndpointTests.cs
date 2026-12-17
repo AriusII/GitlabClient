@@ -1,17 +1,3 @@
-using System.Globalization;
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class LicensesEndpointTests
@@ -91,7 +77,7 @@ public sealed class LicensesEndpointTests
     [Fact]
     public async Task ListAsync_BuildsThePluralLicensesRoute_AndToleratesAMissingActiveUserCount()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1,
@@ -105,7 +91,7 @@ public sealed class LicensesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -163,7 +149,7 @@ public sealed class LicensesEndpointTests
     [Fact]
     public async Task CreateAsync_PostsTheLicenseKey_AndTheRequestNeverPrintsItInToString()
     {
-        const string Key = "eyJkYXRhIjoiVGhlLXNlY3JldC1saWNlbmNlLWtleSJ9";
+        const string key = "eyJkYXRhIjoiVGhlLXNlY3JldC1saWNlbmNlLWtleSJ9";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -179,28 +165,28 @@ public sealed class LicensesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         LicensesClient repository = new(connection);
 
-        CreateLicenseRequest request = new() { License = Key };
+        CreateLicenseRequest request = new() { License = key };
 
         GitLabLicense license = await repository.CreateAsync(request, TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
         Assert.Equal("https://gitlab.example/api/v4/license", handler.LastRequest?.RequestUri?.AbsoluteUri);
-        Assert.Equal($$"""{"license":"{{Key}}"}""", sentBody);
+        Assert.Equal($$"""{"license":"{{key}}"}""", sentBody);
         Assert.Equal(2, license.Id);
 
         // The key is credential-adjacent: the record's compiler-generated ToString would leak it the
         // first time someone interpolated the request into a log line.
-        Assert.DoesNotContain(Key, request.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(key, request.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
     public async Task RefreshBillableUsersAsync_PutsWithoutABody()
     {
-        const string Json = """{ "success": true }""";
+        const string json = """{ "success": true }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -350,7 +336,7 @@ public sealed class LicensesEndpointTests
     [Fact]
     public async Task UpdateManagedAsync_UsesPatch_AndOmitsTheMembersLeftUnset()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 5,
                               "name": "MIT",
@@ -364,7 +350,7 @@ public sealed class LicensesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -389,7 +375,7 @@ public sealed class LicensesEndpointTests
     {
         // approval_status is modelled as a string, not an enum: policies created before GitLab renamed
         // the vocabulary still come back as "approved"/"blacklisted", and an enum would throw on them.
-        const string Json = """
+        const string json = """
                             {
                               "id": 7,
                               "name": "GPL-3.0",
@@ -399,7 +385,7 @@ public sealed class LicensesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -415,11 +401,11 @@ public sealed class LicensesEndpointTests
     [Fact]
     public async Task GetCurrentAsync_WithoutAdministratorAccess_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -435,12 +421,12 @@ public sealed class LicensesEndpointTests
     [Fact]
     public async Task CreateAsync_OnAnInvalidKey_ThrowsGitLabValidationException_WithoutEchoingTheKey()
     {
-        const string Key = "eyJkYXRhIjoiVGhlLXNlY3JldC1saWNlbmNlLWtleSJ9";
-        const string Json = """{ "message": { "license": ["is invalid"] } }""";
+        const string key = "eyJkYXRhIjoiVGhlLXNlY3JldC1saWNlbmNlLWtleSJ9";
+        const string json = """{ "message": { "license": ["is invalid"] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -448,12 +434,12 @@ public sealed class LicensesEndpointTests
         LicensesClient repository = new(connection);
 
         GitLabValidationException exception = await Assert.ThrowsAsync<GitLabValidationException>(() =>
-            repository.CreateAsync(new CreateLicenseRequest { License = Key },
+            repository.CreateAsync(new CreateLicenseRequest { License = key },
                 TestContext.Current.CancellationToken));
 
         Assert.Equal(HttpStatusCode.BadRequest, exception.StatusCode);
 
         // The failure must never carry the licence key - not in the message, not in the raw body.
-        Assert.DoesNotContain(Key, exception.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain(key, exception.ToString(), StringComparison.Ordinal);
     }
 }

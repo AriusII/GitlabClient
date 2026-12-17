@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization;
-
-using GitLab.Client.Models.Requests;
-
 namespace GitLab.Client.Models;
 
 /// <summary>Where one entry of <see cref="DuoChatRequest.AdditionalContext" /> came from.</summary>

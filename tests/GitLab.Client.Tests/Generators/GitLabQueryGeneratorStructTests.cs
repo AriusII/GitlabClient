@@ -1,9 +1,3 @@
-using System.Reflection;
-
-using GitLab.Client.SourceGenerators;
-
-using Microsoft.CodeAnalysis.Emit;
-
 namespace GitLab.Client.Tests.Generators;
 
 /// <summary>

@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 /// <summary>
@@ -121,7 +110,7 @@ public sealed class HookSubResourcesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ProjectHooksClient repository = new(connection);
 
-        List<GitLabHookEvent> events = new();
+        List<GitLabHookEvent> events = [];
         await foreach (GitLabHookEvent item in repository.ListEventsAsync(42, 7,
                            cancellationToken: TestContext.Current.CancellationToken))
         {

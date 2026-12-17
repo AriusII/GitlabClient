@@ -1,14 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class DataManagementEndpointTests
@@ -70,7 +59,7 @@ public sealed class DataManagementEndpointTests
             Sort = AdminModelSortDirection.Ascending
         };
 
-        List<GitLabAdminModelRecord> records = new();
+        List<GitLabAdminModelRecord> records = [];
         await foreach (GitLabAdminModelRecord item in
                        repository.ListModelRecordsAsync("uploads", options, TestContext.Current.CancellationToken))
         {
@@ -226,7 +215,7 @@ public sealed class DataManagementEndpointTests
         GitLabApiConnection connection = new(httpClient);
         DataManagementClient repository = new(connection);
 
-        List<GitLabDictionaryTable> tables = new();
+        List<GitLabDictionaryTable> tables = [];
         await foreach (GitLabDictionaryTable item in repository.ListDictionaryTablesAsync("main",
                            new DictionaryTableListOptions { TableSize = GitLabDictionaryTableSize.Large },
                            TestContext.Current.CancellationToken))

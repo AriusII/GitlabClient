@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.GraphQL.WorkItems.Widgets;
 
 /// <summary>The description fragment of a work item returned by <c>WorkItemWidgetDescription</c>.</summary>

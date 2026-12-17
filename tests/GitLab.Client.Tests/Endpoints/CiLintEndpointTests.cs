@@ -1,15 +1,3 @@
-using System.Net;
-using System.Text;
-using System.Text.Json;
-
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Endpoints;
-using GitLab.Client.Infrastructure.Http;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Query;
-using GitLab.Client.Tests.TestSupport;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 public sealed class CiLintEndpointTests
@@ -126,7 +114,7 @@ public sealed class CiLintEndpointTests
     [Fact]
     public async Task ValidateAsync_PostsTheYamlContent_AndReportsAnInvalidConfigurationAsASuccessfulResponse()
     {
-        const string Json = """
+        const string json = """
                             {
                               "valid": false,
                               "errors": ["variables config should be a hash of key value pairs"],
@@ -140,7 +128,7 @@ public sealed class CiLintEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -176,7 +164,7 @@ public sealed class CiLintEndpointTests
     [Fact]
     public async Task ValidateAsync_WithOnlyContent_OmitsTheOptionalFields()
     {
-        const string Json = """{ "valid": true }""";
+        const string json = """{ "valid": true }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -184,7 +172,7 @@ public sealed class CiLintEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -206,7 +194,7 @@ public sealed class CiLintEndpointTests
     [Fact]
     public async Task ValidateAsync_WithExplicitNullContent_PreservesTheRequiredNullableMember()
     {
-        const string Json = """{ "valid": false, "errors": ["content is required"] }""";
+        const string json = """{ "valid": false, "errors": ["content is required"] }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -214,7 +202,7 @@ public sealed class CiLintEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -236,7 +224,7 @@ public sealed class CiLintEndpointTests
     [Fact]
     public async Task ValidateAsync_WithIncludeJobs_DeserializesTheJobsArray()
     {
-        const string Json = """
+        const string json = """
                             {
                               "valid": true,
                               "errors": [],
@@ -249,7 +237,7 @@ public sealed class CiLintEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -268,11 +256,11 @@ public sealed class CiLintEndpointTests
     [Fact]
     public async Task ValidateProjectConfigurationAsync_OnMissingProject_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Project Not Found" }""";
+        const string json = """{ "message": "404 Project Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -290,11 +278,11 @@ public sealed class CiLintEndpointTests
     [Fact]
     public async Task ValidateAsync_OnForbidden_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
