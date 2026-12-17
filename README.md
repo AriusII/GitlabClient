@@ -1,25 +1,22 @@
 # GitLab.Client
 
 `GitLab.Client` is a typed .NET SDK for GitLab REST API v4 and GitLab GraphQL.
-It is designed for production .NET services that need explicit contracts, DI-first
-composition, and async-first I/O.
+It is built for production services with dependency injection, async I/O, and
+Native AOT/trimming-safe serialization.
 
-The project targets GitLab 19.6 REST payloads and keeps GitLab 19.0 as the
-compatibility floor. REST remains versioned as `v4`; GraphQL uses the versionless
-`/api/graphql` endpoint. Exact patch-level contract support is tracked explicitly
-in the OpenAPI artifacts below.
+The package targets GitLab 19.6 payloads and keeps GitLab 19.0 as the
+compatibility floor. REST remains versioned as `v4`; GraphQL uses `/api/graphql`.
+Contract provenance and coverage tracking stay pinned by the repository's
+OpenAPI/manifest workflow.
 
 ## What the SDK provides
 
-1. Typed REST clients across core GitLab API domains, exposed through `IGitLabClient`
-   and injectable per-domain interfaces.
-2. Strongly typed DTOs, request/response contracts, route identifiers, and API-specific
-   exception types.
-3. `IHttpClientFactory` integration via `AddGitLabClient(...)`.
-4. Async pagination with `IAsyncEnumerable<T>`.
-5. GraphQL execution APIs, including typed document execution and Work Item helpers.
-6. Bounded-concurrency local batch orchestration for independent REST/GraphQL calls.
-7. Pure composition mappers with no hidden network I/O.
+1. A discoverable root client (`IGitLabClient`) with typed per-domain APIs.
+2. Injectable per-domain interfaces when consumers only need one resource area.
+3. Async pagination with `IAsyncEnumerable<T>`.
+4. Typed REST contracts, options objects, and API-specific exceptions.
+5. GraphQL execution APIs, including Work Item helpers.
+6. Fluent local batching for independent REST/GraphQL operations.
 
 ## Compatibility matrix
 
@@ -33,12 +30,8 @@ in the OpenAPI artifacts below.
 | APIs | REST v4 and GraphQL |
 | License | MIT |
 
-OpenAPI tracking currently remains pinned to GitLab 19.4. The operation manifest
-and coverage ledger require a verified, exact source specification before they
-can represent patch-level coverage for GitLab 19.6.4.
-
-`GitLab.Client` ships as a single package. Internal assemblies are distributed inside
-that package; no additional `GitLab.Client.*` package installation is required.
+`GitLab.Client` ships as a single NuGet package. No extra `GitLab.Client.*`
+package install is required.
 
 ## Installation
 
@@ -50,117 +43,107 @@ dotnet add package GitLab.Client
 
 ```csharp
 using GitLab.Client.Abstractions;
-using GitLab.Client.Models;
 
 using Microsoft.Extensions.DependencyInjection;
 
 ServiceCollection services = new();
 
-services.AddGitLabClient(options =>
-{
-    options.AccessToken = Environment.GetEnvironmentVariable("GITLAB_TOKEN")
-        ?? throw new InvalidOperationException("The GITLAB_TOKEN environment variable is required.");
-});
+services.AddGitLabClient(
+    baseAddress: new Uri("https://gitlab.example.com/api/v4/"),
+    accessToken: Environment.GetEnvironmentVariable("GITLAB_TOKEN")
+        ?? throw new InvalidOperationException("Set GITLAB_TOKEN first."));
 
 await using ServiceProvider provider = services.BuildServiceProvider();
 
 IGitLabClient gitLab = provider.GetRequiredService<IGitLabClient>();
-GitLabProject project = await gitLab.Projects.GetAsync("group/subgroup/project");
-
-Console.WriteLine(project.WebUrl);
 ```
 
-For self-managed GitLab, configure the REST base URL with a trailing slash:
+For GitLab.com, use `services.AddGitLabClient(accessToken)` or the options
+delegate overload.
+
+## Fluent configuration and composition
+
+Use the overload that best matches your app entry point:
 
 ```csharp
+// Minimal setup (GitLab.com + token).
+services.AddGitLabClient("glpat-...");
+
+// Explicit self-managed base URL + token.
+services.AddGitLabClient(new Uri("https://gitlab.example.com/api/v4/"), "glpat-...");
+
+// Full options.
 services.AddGitLabClient(options =>
 {
     options.BaseAddress = new Uri("https://gitlab.example.com/api/v4/");
-    options.AccessToken = Environment.GetEnvironmentVariable("GITLAB_TOKEN");
+    options.AccessToken = "glpat-...";
+    options.Timeout = TimeSpan.FromSeconds(60);
 });
+
+// IConfiguration binding from section "GitLab" by default.
+services.AddGitLabClient(builder.Configuration);
 ```
 
-## Configuration and authentication
+The registration returns `IHttpClientBuilder`, so consumers can continue
+chaining standard `HttpClientFactory` policies.
 
-By default, the SDK targets `https://gitlab.com/api/v4/`.
-Authentication supports:
-
-- personal access tokens
-- OAuth bearer tokens
-- GitLab job tokens
-
-When using `IConfiguration`, bind the `GitLab` section directly:
+## Domain navigation + strongly typed options
 
 ```csharp
-builder.Services.AddGitLabClient(builder.Configuration);
-```
-
-Use secret stores or environment variables to supply credentials in application
-runtime environments.
-
-## REST usage pattern
-
-All async methods accept a trailing `CancellationToken`, and list endpoints stream
-pages through `IAsyncEnumerable<T>`.
-
-```csharp
-using GitLab.Client.Abstractions;
 using GitLab.Client.Models;
-using GitLab.Client.Query;
 
-public sealed class ProjectCatalog(IProjectsClient projects)
+await foreach (GitLabProject project in gitLab.Projects.ListAsync(
+    new ProjectListOptions { Membership = true, MinAccessLevel = 30 },
+    cancellationToken))
 {
-    public async Task<IReadOnlyList<GitLabProject>> GetMembershipAsync(
-        CancellationToken cancellationToken)
-    {
-        List<GitLabProject> result = [];
-
-        await foreach (GitLabProject project in projects.ListAsync(
-            new ProjectListOptions { Membership = true },
-            cancellationToken))
-        {
-            result.Add(project);
-        }
-
-        return result;
-    }
+    Console.WriteLine(project.PathWithNamespace);
 }
+```
+
+## Pagination, cancellation, and async-first usage
+
+All async operations accept a trailing `CancellationToken`, and list endpoints
+stream pages through `IAsyncEnumerable<T>`.
+
+```csharp
+CancellationTokenSource cts = new(TimeSpan.FromSeconds(15));
+
+GitLabProject project = await gitLab.Projects.GetAsync("group/project", cts.Token);
+```
+
+## Batch and GraphQL composition
+
+```csharp
+using GitLab.Client.Batching;
+
+GitLabBatchExecution batch = await gitLab.Batches
+    .Create()
+    .Add((c, ct) => c.Projects.GetAsync("group/project", ct), "project")
+    .Add((c, ct) => c.Groups.GetAsync("group", ct), "group")
+    .ExecuteAsync(cancellationToken);
+
+IGraphQLClient graphQL = gitLab.GraphQL;
+IGraphQLWorkItemsClient workItems = graphQL.WorkItems;
 ```
 
 ## Error model
 
-Unsuccessful HTTP responses are mapped to `GitLabApiException` specializations
-such as authentication, authorization, not found, validation, conflict, rate-limit,
-and server failures.
-
-Network failures remain `HttpRequestException`, and cancellation remains
-`OperationCanceledException`, matching standard .NET behavior.
-
-## GraphQL and Work Items
-
-`gitLab.GraphQL` exposes direct GraphQL execution through `/api/graphql`.
-Responses preserve full envelopes so callers can process partial data plus GraphQL
-errors in successful HTTP responses.
-
-For custom GraphQL documents, use source-generated `System.Text.Json` metadata
-(`JsonTypeInfo<T>`) from your application context to remain AOT/trimming-safe.
+HTTP errors map to `GitLabApiException` specializations (authentication,
+authorization, not found, validation, conflict, rate-limit, and server failures).
+Transport failures remain `HttpRequestException`, and cancellation remains
+`OperationCanceledException`.
 
 ## Native AOT and trimming
 
-The SDK is designed for Native AOT and trimming:
+The SDK uses source-generated `System.Text.Json` metadata and static DI wiring.
+No runtime assembly scanning, runtime code generation, or `dynamic` is required.
 
-1. JSON contracts are source-generated (`System.Text.Json`), not reflection-based.
-2. Configuration binding uses the .NET configuration binding generator.
-3. Internal source generators build deterministic client wiring and query projection.
-4. No runtime assembly scanning, runtime code generation, or `dynamic` is required.
+## API references
 
-## Official GitLab API references
-
-- REST API docs: <https://docs.gitlab.com/api/rest/>
-- REST OpenAPI specification: <https://gitlab.com/gitlab-org/gitlab/-/raw/v19.6.4-ee/doc/api/openapi/openapi_v3.yaml>
-- GraphQL API docs: <https://docs.gitlab.com/api/graphql/>
-- GraphQL API reference: <https://docs.gitlab.com/19.6/api/graphql/reference/>
-- 19.6.4 GraphQL schema: <https://gitlab.com/gitlab-org/gitlab/-/raw/73923d27/doc/api/graphql/reference/gitlab_schema.json>
+- REST docs: <https://docs.gitlab.com/api/rest/>
+- REST OpenAPI (19.6.4): <https://gitlab.com/gitlab-org/gitlab/-/raw/v19.6.4-ee/doc/api/openapi/openapi_v3.yaml>
+- GraphQL docs: <https://docs.gitlab.com/api/graphql/>
+- GraphQL reference (19.6): <https://docs.gitlab.com/19.6/api/graphql/reference/>
 
 ## License
 

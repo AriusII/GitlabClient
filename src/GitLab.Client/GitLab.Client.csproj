@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- The façade is the sole distributable NuGet package. -->
+    <!-- The facade is the sole distributable NuGet package. -->
     <IsPackable>true</IsPackable>
     <AssemblyName>GitLab.Client</AssemblyName>
     <RootNamespace>GitLab.Client</RootNamespace>
@@ -28,7 +28,7 @@
   </ItemGroup>
 
   <!--
-    Bans the Type-based, runtime-resolved System.Text.Json entry points in the façade; the same guard is
+    Bans the Type-based, runtime-resolved System.Text.Json entry points in the facade; the same guard is
     applied by Contracts and Http, where the JSON context and transport live after the project split.
   -->
   <ItemGroup>
@@ -65,7 +65,7 @@
 
   <PropertyGroup>
     <!-- Moving public types into companion assemblies is an intentional 2.0 binary break; do not
-         validate their former assembly home in the façade baseline. -->
+         validate their former assembly home in the facade baseline. -->
     <NoWarn>$(NoWarn);RS0017</NoWarn>
   </PropertyGroup>
 
@@ -76,7 +76,7 @@
   <ItemGroup>
     <!--
       These projects remain compile-time references, while their outputs are embedded alongside
-      the façade below. PrivateAssets prevents NuGet from emitting nonexistent GitLab.Client.*
+      the facade below. PrivateAssets prevents NuGet from emitting nonexistent GitLab.Client.*
       package dependencies in GitLab.Client.nuspec.
     -->
     <ProjectReference Include="..\GitLab.Client.Contracts\GitLab.Client.Contracts.csproj" PrivateAssets="all"/>
@@ -95,7 +95,7 @@
   <!--
     NuGet's default project-reference behaviour is to create a package dependency. For the three
     internal modules that would require publishing three additional packages. Package the copies
-    produced in the façade's resolved output directory instead, placing their runtime assemblies
+    produced in the facade's resolved output directory instead, placing their runtime assemblies
     and XML documentation in this package's lib/net11.0 group. This follows a custom output root
     without hard-coding a bin path and also works when packing after a normal build with `NoBuild=true`.
   -->

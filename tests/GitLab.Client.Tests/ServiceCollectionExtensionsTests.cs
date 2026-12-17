@@ -39,6 +39,40 @@ public sealed class ServiceCollectionExtensionsTests
         Assert.NotNull(client.Projects);
     }
 
+    [Fact]
+    public void AddGitLabClient_AccessTokenOverload_RegistersResolvableGitLabClient()
+    {
+        ServiceCollection services = new();
+
+        services.AddGitLabClient(TestToken);
+
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        GitLabClientOptions options = provider.GetRequiredService<IOptions<GitLabClientOptions>>().Value;
+        IGitLabClient client = provider.GetRequiredService<IGitLabClient>();
+
+        Assert.Equal(TestToken, options.AccessToken);
+        Assert.NotNull(client.Projects);
+    }
+
+    [Fact]
+    public void AddGitLabClient_BaseAddressAndAccessTokenOverload_ConfiguresBothValues()
+    {
+        ServiceCollection services = new();
+
+        services.AddGitLabClient(GitLabBaseAddress, TestToken);
+
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        GitLabClientOptions options = provider.GetRequiredService<IOptions<GitLabClientOptions>>().Value;
+        using HttpClient client = provider.GetRequiredService<IHttpClientFactory>()
+            .CreateClient(GitLabClientDefaults.HttpClientName);
+
+        Assert.Equal(GitLabBaseAddress, options.BaseAddress);
+        Assert.Equal(TestToken, options.AccessToken);
+        Assert.Equal(GitLabBaseAddress, client.BaseAddress);
+    }
+
     [Theory]
     [MemberData(nameof(ResourceClientTypes))]
     public void AddGitLabClient_RegistersEveryResourceClient(Type clientType)
@@ -115,6 +149,18 @@ public sealed class ServiceCollectionExtensionsTests
             services.AddGitLabClient(static options => options.AccessToken = "glpat-a-different-token"));
 
         Assert.Contains("already been called", exception.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void AddGitLabClient_ConvenienceOverloads_NullArgumentsThrow()
+    {
+        ServiceCollection services = new();
+
+        Assert.Throws<ArgumentNullException>(() =>
+            ServiceCollectionExtensionsTestHelpers.AddGitLabClientWithNullServices(TestToken));
+        Assert.Throws<ArgumentNullException>(() => services.AddGitLabClient((string)null!));
+        Assert.Throws<ArgumentNullException>(() => services.AddGitLabClient((Uri)null!, TestToken));
+        Assert.Throws<ArgumentNullException>(() => services.AddGitLabClient(GitLabBaseAddress, null!));
     }
 
     [Fact]
@@ -209,5 +255,14 @@ public sealed class ServiceCollectionExtensionsTests
         }
 
         return handler;
+    }
+}
+
+file static class ServiceCollectionExtensionsTestHelpers
+{
+    public static void AddGitLabClientWithNullServices(string accessToken)
+    {
+        IServiceCollection services = null!;
+        services.AddGitLabClient(accessToken);
     }
 }

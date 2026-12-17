@@ -30,7 +30,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\GitLab.Client\GitLab.Client.csproj"/>
     <!-- The production NuGet package places these implementation assemblies in the same lib group.
-         Tests compile against them explicitly so PrivateAssets on the façade's internal project references
+         Tests compile against them explicitly so PrivateAssets on the facade's internal project references
          does not hide their contract and InternalsVisibleTo surfaces during a source build. -->
     <ProjectReference Include="..\..\src\GitLab.Client.Contracts\GitLab.Client.Contracts.csproj"/>
     <ProjectReference Include="..\..\src\GitLab.Client.Routing\GitLab.Client.Routing.csproj"/>

@@ -17,7 +17,7 @@ using Microsoft.Extensions.Options;
 // warnings-as-errors build.
 namespace Microsoft.Extensions.DependencyInjection;
 
-/// <summary>Registers the GitLab REST v4 and GraphQL client façade on an <see cref="IServiceCollection" />.</summary>
+/// <summary>Registers the GitLab REST v4 and GraphQL client facade on an <see cref="IServiceCollection" />.</summary>
 public static partial class GitLabClientServiceCollectionExtensions
 {
     /// <summary>
@@ -49,6 +49,65 @@ public static partial class GitLabClientServiceCollectionExtensions
             .ValidateOnStart();
 
         return AddGitLabClientCore(services);
+    }
+
+    /// <summary>
+    ///     Registers <see cref="IGitLabClient" /> and every resource client behind it, using a personal access token
+    ///     and default settings.
+    /// </summary>
+    /// <param name="services">The service collection to register into.</param>
+    /// <param name="accessToken">
+    ///     The GitLab access token sent on every request. This overload configures only
+    ///     <see cref="GitLabClientOptions.AccessToken" /> and leaves the remaining options at their defaults.
+    /// </param>
+    /// <returns>
+    ///     The <see cref="IHttpClientBuilder" /> for the underlying client, so callers can layer their own
+    ///     handlers or resilience policies onto it.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="accessToken" /> is null.</exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown when <c>AddGitLabClient</c> has already been called on this collection. Every resource
+    ///     registration uses <c>TryAdd</c>, but options and HTTP-client configuration delegates accumulate, so a
+    ///     second call would otherwise become a silent last-writer-wins across two different configurations.
+    /// </exception>
+    public static IHttpClientBuilder AddGitLabClient(this IServiceCollection services, string accessToken)
+    {
+        ArgumentNullException.ThrowIfNull(accessToken);
+
+        return AddGitLabClient(services, options => options.AccessToken = accessToken);
+    }
+
+    /// <summary>
+    ///     Registers <see cref="IGitLabClient" /> and every resource client behind it, using an explicit REST base
+    ///     URL and access token.
+    /// </summary>
+    /// <param name="services">The service collection to register into.</param>
+    /// <param name="baseAddress">
+    ///     The GitLab REST API root, e.g. <c>https://gitlab.example.com/api/v4/</c>.
+    /// </param>
+    /// <param name="accessToken">The GitLab access token sent on every request.</param>
+    /// <returns>
+    ///     The <see cref="IHttpClientBuilder" /> for the underlying client, so callers can layer their own
+    ///     handlers or resilience policies onto it.
+    /// </returns>
+    /// <exception cref="ArgumentNullException">
+    ///     <paramref name="baseAddress" /> or <paramref name="accessToken" /> is null.
+    /// </exception>
+    /// <exception cref="InvalidOperationException">
+    ///     Thrown when <c>AddGitLabClient</c> has already been called on this collection. Every resource
+    ///     registration uses <c>TryAdd</c>, but options and HTTP-client configuration delegates accumulate, so a
+    ///     second call would otherwise become a silent last-writer-wins across two different configurations.
+    /// </exception>
+    public static IHttpClientBuilder AddGitLabClient(this IServiceCollection services, Uri baseAddress, string accessToken)
+    {
+        ArgumentNullException.ThrowIfNull(baseAddress);
+        ArgumentNullException.ThrowIfNull(accessToken);
+
+        return AddGitLabClient(services, options =>
+        {
+            options.BaseAddress = baseAddress;
+            options.AccessToken = accessToken;
+        });
     }
 
     /// <summary>

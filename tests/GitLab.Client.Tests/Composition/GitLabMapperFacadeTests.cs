@@ -10,7 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace GitLab.Client.Tests.Composition;
 
 /// <summary>
-///     Verifies the ergonomic root-client mapper view stays a singleton façade over the existing pure contracts.
+///     Verifies the ergonomic root-client mapper view stays a singleton facade over the existing pure contracts.
 /// </summary>
 public sealed class GitLabMapperFacadeTests
 {

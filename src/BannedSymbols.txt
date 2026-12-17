@@ -1,5 +1,5 @@
 // Symbols banned in every production project that touches JSON. Wired up by the Contracts, Http and
-// façade project files as an <AdditionalFiles> item; tests are deliberately excluded because the
+// facade project files as an <AdditionalFiles> item; tests are deliberately excluded because the
 // GitLabJsonContextRegistrationTests guard legitimately calls JsonSerializerContext.GetTypeInfo(Type).
 //
 // Every entry below resolves JSON metadata by System.Type at RUN TIME. They compile with zero

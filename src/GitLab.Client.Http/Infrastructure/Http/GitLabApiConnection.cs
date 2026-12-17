@@ -999,7 +999,7 @@ internal sealed class GitLabApiConnection : IGitLabApiConnection
 
 /// <summary>
 ///     Strongly-typed form counterparts for the dictionary transport methods. This assembly exposes them to the
-///     façade through <c>InternalsVisibleTo</c>, so endpoint implementations can reuse their request DTO and
+///     facade through <c>InternalsVisibleTo</c>, so endpoint implementations can reuse their request DTO and
 ///     source-generated <see cref="JsonTypeInfo{T}" /> rather than hand-maintaining form-field projections.
 /// </summary>
 internal static class GitLabApiConnectionFormExtensions

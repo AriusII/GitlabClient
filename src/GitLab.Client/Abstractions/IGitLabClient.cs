@@ -1,7 +1,7 @@
 ﻿namespace GitLab.Client.Abstractions;
 
 /// <summary>
-///     Root aggregate exposing GitLab REST v4 resource areas and the GraphQL document façade as typed clients.
+///     Root aggregate exposing GitLab REST v4 resource areas and the GraphQL document facade as typed clients.
 ///     This interface is the library's table of contents and its public NuGet contract, so it stays hand-written: a
 ///     client appearing on or vanishing from the public surface must show up in a reviewable diff.
 ///     <para>
