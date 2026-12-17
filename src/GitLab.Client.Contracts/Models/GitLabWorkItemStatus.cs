@@ -16,4 +16,6 @@ public sealed record GitLabWorkItemStatus
     public string? IconName { get; init; }
 
     public int? Position { get; init; }
+
+    public string? Description { get; init; }
 }

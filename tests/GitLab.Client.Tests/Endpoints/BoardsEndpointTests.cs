@@ -96,7 +96,8 @@ public sealed class BoardsEndpointTests
                                              "category": "in_progress",
                                              "color": "#428BCA",
                                              "icon_name": "status-running",
-                                             "position": 3
+                                             "position": 3,
+                                             "description": "Work currently in progress."
                                            },
                                            "position": 1,
                                            "max_issue_count": 0,
@@ -269,6 +270,7 @@ public sealed class BoardsEndpointTests
         Assert.Equal("#428BCA", labelList.Status?.Color);
         Assert.Equal("status-running", labelList.Status?.IconName);
         Assert.Equal(3, labelList.Status?.Position);
+        Assert.Equal("Work currently in progress.", labelList.Status?.Description);
         Assert.Null(labelList.StatusId);
         Assert.Equal(1, labelList.Position);
         Assert.Equal("all_metrics", labelList.LimitMetric);
