@@ -278,7 +278,7 @@ public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
             _document = document;
         }
 
-        public static IReadOnlyList<OperationDefinitionNode> Parse(string document)
+        public static List<OperationDefinitionNode> Parse(string document)
         {
             return new DocumentParser(document).ParseDocument();
         }
@@ -316,7 +316,7 @@ public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
             return operations;
         }
 
-        private IReadOnlyList<SelectionNode> ParseSelectionSet()
+        private List<SelectionNode> ParseSelectionSet()
         {
             Expect("{");
             List<SelectionNode> selections = [];
