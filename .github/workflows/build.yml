@@ -34,6 +34,10 @@ jobs:
       - name: Restore
         run: dotnet restore GitlabClient.slnx
 
+      - name: Verify pinned GitLab contracts
+        shell: pwsh
+        run: ./.github/scripts/Verify-Contracts.ps1
+
       - name: Build (Release, 0 warnings)
         run: dotnet build GitlabClient.slnx -c Release --no-restore
 

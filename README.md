@@ -30,8 +30,13 @@ OpenAPI/manifest workflow.
 | APIs | REST v4 and GraphQL |
 | License | MIT |
 
-`GitLab.Client` ships as a single NuGet package. No extra `GitLab.Client.*`
-package install is required.
+OpenAPI and GraphQL contract pinning is tracked in
+`contracts/gitlab/19.6.4/ContractProvenance.json`, with the vendored REST
+specification in `contracts/gitlab/19.6.4/openapi/openapi_v3.yaml`.
+
+`GitLab.Client` ships as a single NuGet package. Its internal assemblies are
+included in that package; no additional `GitLab.Client.*` installation is
+required.
 
 ## Installation
 

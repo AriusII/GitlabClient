@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "gitLabTag": "v19.6.4-ee",
+  "gitLabCommit": "73923d277b865e0eb2463c9e362ac9eb819bf2f2",
+  "rest": {
+    "specVersion": "19.6",
+    "sourceUrl": "https://gitlab.com/gitlab-org/gitlab/-/raw/73923d277b865e0eb2463c9e362ac9eb819bf2f2/doc/api/openapi/openapi_v3.yaml",
+    "relativePath": "openapi/openapi_v3.yaml",
+    "sha256": "e515fc68ae45782f8296ceb49181549fc168c9f73660ef553ca61365a5627b43",
+    "sizeBytes": 4653054,
+    "operationCount": 1863,
+    "uniqueOperationIdCount": 1863,
+    "uniqueRouteCount": 1863
+  },
+  "graphql": {
+    "full": {
+      "sourceUrl": "https://gitlab.com/gitlab-org/gitlab/-/raw/73923d277b865e0eb2463c9e362ac9eb819bf2f2/public/-/graphql/introspection_result.json",
+      "sha256": "8f4af6f75521409f002fdfe2599638e7686113760eda87d7b66b2c1549bddebc",
+      "sizeBytes": 17234250
+    },
+    "noDeprecated": {
+      "sourceUrl": "https://gitlab.com/gitlab-org/gitlab/-/raw/73923d277b865e0eb2463c9e362ac9eb819bf2f2/public/-/graphql/introspection_result_no_deprecated.json",
+      "sha256": "8645895fc48cc5d404fbd29233d27017374e4002ff44b4e27348e20e3dda7111",
+      "sizeBytes": 8155497
+    }
+  }
+}

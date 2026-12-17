@@ -35,6 +35,7 @@
     <ProjectReference Include="..\..\src\GitLab.Client.Contracts\GitLab.Client.Contracts.csproj"/>
     <ProjectReference Include="..\..\src\GitLab.Client.Routing\GitLab.Client.Routing.csproj"/>
     <ProjectReference Include="..\..\src\GitLab.Client.Http\GitLab.Client.Http.csproj"/>
+    <ProjectReference Include="..\..\tools\GitLab.Client.OpenApiGen\GitLab.Client.OpenApiGen.csproj"/>
     <!-- A NORMAL reference, unlike GitLab.Client's OutputItemType="Analyzer"
          ReferenceOutputAssembly="false" one: the tests need the generator types as a library. -->
     <ProjectReference Include="..\..\generators\GitLab.Client.SourceGenerators\GitLab.Client.SourceGenerators.csproj"/>
