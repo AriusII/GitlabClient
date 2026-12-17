@@ -88,7 +88,7 @@ public sealed class GitLabRetryHandlerTests : IDisposable
     [Fact]
     public async Task SendAsync_RecoversOnceTheServerStopsFailing()
     {
-        using RecordingHttpMessageHandler handler = new(static (_, requestIndex) =>
+        using RecordingHttpMessageHandler handler = new((_, requestIndex) =>
             requestIndex < 2 ? TransientFailure(HttpStatusCode.ServiceUnavailable) : Ok());
         using HttpClient client = CreateClient(handler);
 
@@ -129,6 +129,35 @@ public sealed class GitLabRetryHandlerTests : IDisposable
         // smaller) default backoff, without making the test flaky under CI scheduling jitter.
         Assert.True(stopwatch.Elapsed >= retryAfter - TimeSpan.FromMilliseconds(150),
             $"Expected to honour the 1s Retry-After header; only waited {stopwatch.Elapsed}.");
+    }
+
+    [Fact]
+    public async Task SendAsync_HonoursAnHttpDateRetryAfterHeader()
+    {
+        DateTimeOffset retryAt = DateTimeOffset.UtcNow.AddMilliseconds(800);
+
+        using RecordingHttpMessageHandler handler = new((_, requestIndex) =>
+        {
+            if (requestIndex > 0)
+            {
+                return Ok();
+            }
+
+            HttpResponseMessage response = TransientFailure(HttpStatusCode.ServiceUnavailable);
+            response.Headers.RetryAfter = new RetryConditionHeaderValue(retryAt);
+            return response;
+        });
+        using HttpClient client = CreateClient(handler);
+
+        Stopwatch stopwatch = Stopwatch.StartNew();
+        using HttpResponseMessage response = await client.GetAsync(
+            new Uri("projects/1", UriKind.Relative), TestContext.Current.CancellationToken);
+        stopwatch.Stop();
+
+        Assert.Equal(2, handler.Requests.Count);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.True(stopwatch.Elapsed >= TimeSpan.FromMilliseconds(500),
+            $"Expected to honour HTTP-date Retry-After; only waited {stopwatch.Elapsed}.");
     }
 
     [Fact]

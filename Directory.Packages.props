@@ -45,8 +45,11 @@
          verified true for 11.0.101. If global.json's SDK version moves backwards, or the generator
          starts failing to load with CS9057, drop this to the oldest version with the APIs in use
          (AddEmbeddedAttributeDefinition needs >= 4.14.0) rather than chasing latest. -->
+    <!-- 5.13.0 compiles the generator against Microsoft.CodeAnalysis 5.13, which fails with CS9057 when
+         loaded by the SDK pinned in global.json (11.0.101 ships Roslyn 5.12). Keep the newest compatible
+         version here until the SDK is moved forward. -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.13.0" />
   </ItemGroup>
   <ItemGroup Label="Tools">
     <PackageVersion Include="YamlDotNet" Version="16.3.0" />

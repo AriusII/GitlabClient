@@ -196,6 +196,7 @@ public sealed class ServiceCollectionExtensionsTests
         SocketsHttpHandler primaryHandler = Assert.IsType<SocketsHttpHandler>(GetPrimaryHandler(provider));
 
         Assert.Equal(DecompressionMethods.All, primaryHandler.AutomaticDecompression);
+        Assert.Equal(TimeSpan.FromMinutes(10), primaryHandler.PooledConnectionLifetime);
 
         // Redirects are followed below every DelegatingHandler, so the authentication handler cannot withhold
         // PRIVATE-TOKEN from a cross-host 3xx target. Not following them at all is the fix.

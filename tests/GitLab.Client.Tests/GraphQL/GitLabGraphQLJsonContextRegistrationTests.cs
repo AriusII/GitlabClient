@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 using GitLab.Client.Abstractions;
 using GitLab.Client.GraphQL.Protocol;
 using GitLab.Client.GraphQL.WorkItems;
@@ -59,6 +61,21 @@ public sealed class GitLabGraphQLJsonContextRegistrationTests
             .ToList();
 
         Assert.True(missing.Count == 0, BuildMissingMessage("curated GraphQL response envelope", missing));
+    }
+
+    [Fact]
+    public void EveryCuratedGraphQLOperationResponseEnvelope_CanDeserializeThroughItsClosedGenericTypeInfo()
+    {
+        foreach (Type envelopeType in GetCuratedResponseEnvelopeTypes())
+        {
+            object? parsed = JsonSerializer.Deserialize(
+                """{ "data": null, "errors": [] }""",
+                GitLabGraphQLJsonContext.Default.GetTypeInfo(envelopeType)
+                ?? throw new InvalidOperationException($"Missing JsonTypeInfo for '{envelopeType}'."));
+
+            Assert.NotNull(parsed);
+            Assert.Equal(envelopeType, parsed.GetType());
+        }
     }
 
     private static List<Type> GetCuratedGraphQLPayloadContractTypes()

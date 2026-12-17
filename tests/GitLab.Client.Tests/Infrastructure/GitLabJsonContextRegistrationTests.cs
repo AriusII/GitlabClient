@@ -103,6 +103,22 @@ public sealed class GitLabJsonContextRegistrationTests
         Assert.False(options.AllowOutOfOrderMetadataProperties);
     }
 
+    [Fact]
+    public void RepresentativeContracts_CanDeserializeThroughSourceGeneratedTypeMetadata()
+    {
+        object? projects = JsonSerializer.Deserialize(
+            "[]",
+            GitLabJsonContext.Default.GetTypeInfo(typeof(GitLabProject[]))
+            ?? throw new InvalidOperationException("Missing JsonTypeInfo for GitLabProject[]."));
+        object? users = JsonSerializer.Deserialize(
+            "[]",
+            GitLabJsonContext.Default.GetTypeInfo(typeof(GitLabUser[]))
+            ?? throw new InvalidOperationException("Missing JsonTypeInfo for GitLabUser[]."));
+
+        Assert.IsType<GitLabProject[]>(projects);
+        Assert.IsType<GitLabUser[]>(users);
+    }
+
     private static List<Type> GetModelTypes()
     {
         return typeof(GitLabProject).Assembly

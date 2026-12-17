@@ -227,6 +227,9 @@ public static partial class GitLabClientServiceCollectionExtensions
                 // would otherwise leak across logical clients that share the pool; GitLab authentication is
                 // explicitly header-based, so this client never needs a cookie container.
                 handler.UseCookies = false;
+                // Recycle long-lived connections so DNS changes are eventually observed even when one pooled
+                // socket stays healthy for hours.
+                handler.PooledConnectionLifetime = TimeSpan.FromMinutes(10);
 
                 // Redirects are followed by the PRIMARY handler, below every DelegatingHandler, so
                 // GitLabAuthenticationHandler never sees the redirected request and cannot withhold the
