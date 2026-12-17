@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for <c>GET /templates/licenses</c>.</summary>

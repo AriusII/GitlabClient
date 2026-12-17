@@ -1,5 +1,3 @@
-using GitLab.Client.Infrastructure.RateLimiting;
-
 namespace GitLab.Client.Tests.Infrastructure;
 
 public sealed class GitLabRateLimitSnapshotTests

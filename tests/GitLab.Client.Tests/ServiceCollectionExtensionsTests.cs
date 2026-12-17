@@ -1,7 +1,3 @@
-using GitLab.Client.Infrastructure.RateLimiting;
-
-using Microsoft.Extensions.Options;
-
 namespace GitLab.Client.Tests;
 
 public sealed class ServiceCollectionExtensionsTests

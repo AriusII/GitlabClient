@@ -1,9 +1,3 @@
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.Models.Responses;
-using GitLab.Client.Query;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>Wraps the GitLab "Merge Requests" API area (<c>/projects/{id}/merge_requests</c>).</summary>

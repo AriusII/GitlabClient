@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for a group's SSH-key credentials inventory (<c>GET /groups/:id/manage/ssh_keys</c>).</summary>

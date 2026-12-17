@@ -1,22 +1,24 @@
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.GraphQL.Protocol;
-
-using GitLabGraphQLJsonContext = GitLab.Client.GraphQL.Serialization.GitLabGraphQLJsonContext;
-
 namespace GitLab.Client.Endpoints;
 
 /// <summary>
 ///     Direct GraphQL endpoint client. Document-specific response metadata remains caller-supplied while the
 ///     protocol envelope itself always uses the library's dedicated source-generated context.
 /// </summary>
-internal sealed partial class GraphQLClient(IGitLabGraphQLConnection connection)
-    : IGraphQLClient, IGraphQLWorkItemsClient
+internal sealed class GraphQLClient : IGraphQLClient
 {
     private const string SubscriptionOperationPrefix = "subscription";
+    private readonly IGitLabGraphQLConnection connection;
 
-    public IGraphQLWorkItemsClient WorkItems => this;
+    public GraphQLClient(IGitLabGraphQLConnection connection)
+    {
+        this.connection = connection;
+        WorkItems = new GraphQLWorkItemsClient(this);
+    }
+
+    internal static IReadOnlyDictionary<string, string> CuratedSchemaDocuments =>
+        GraphQLWorkItemsDocuments.CuratedSchemaDocuments;
+
+    public IGraphQLWorkItemsClient WorkItems { get; }
 
     public Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TVariables, TData>(
         string query,

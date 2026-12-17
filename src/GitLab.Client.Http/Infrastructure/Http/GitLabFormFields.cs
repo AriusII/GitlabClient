@@ -1,8 +1,4 @@
-﻿using System.Globalization;
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
-
-namespace GitLab.Client.Infrastructure.Http;
+﻿namespace GitLab.Client.Infrastructure.Http;
 
 /// <summary>
 ///     Projects the JSON representation already defined by a source-generated context onto GitLab's bracketed

@@ -1,8 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.Protocol;
-
-namespace GitLab.Client.Tests.GraphQL.Protocol;
+﻿namespace GitLab.Client.Tests.GraphQL.Protocol;
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

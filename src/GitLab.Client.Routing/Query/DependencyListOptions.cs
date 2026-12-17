@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for listing a project's dependencies (<c>GET /projects/:id/dependencies</c>).</summary>

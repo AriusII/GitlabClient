@@ -1,5 +1,3 @@
-using System.Reflection;
-
 namespace GitLab.Client.Tests.DependencyInjection;
 
 /// <summary>

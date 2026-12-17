@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace GitLab.Client.Tests.Contracts.Groups;
+﻿namespace GitLab.Client.Tests.Contracts.Groups;
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower,

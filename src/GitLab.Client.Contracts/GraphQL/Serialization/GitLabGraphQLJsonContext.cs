@@ -1,6 +1,3 @@
-using GitLab.Client.GraphQL.Protocol;
-using GitLab.Client.GraphQL.WorkItems.Mutations;
-
 namespace GitLab.Client.GraphQL.Serialization;
 
 /// <summary>

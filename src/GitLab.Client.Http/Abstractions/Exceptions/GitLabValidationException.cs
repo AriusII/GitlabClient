@@ -1,6 +1,3 @@
-using System.Collections.ObjectModel;
-using System.Net;
-
 namespace GitLab.Client.Abstractions.Exceptions;
 
 /// <summary>

@@ -1,20 +1,3 @@
-using System.Buffers;
-using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
-using System.Net;
-using System.Net.Http.Headers;
-using System.Runtime.CompilerServices;
-using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.Configuration;
-using GitLab.Client.Infrastructure.Pagination;
-
-using Microsoft.Extensions.Options;
-
 namespace GitLab.Client.Infrastructure.Http;
 
 internal sealed class GitLabApiConnection : IGitLabApiConnection

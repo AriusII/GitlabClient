@@ -1,10 +1,3 @@
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.GraphQL.Protocol;
-using GitLab.Client.Infrastructure.GraphQL;
-
-using Microsoft.Extensions.Options;
-
 namespace GitLab.Client.Tests.GraphQL.Client;
 
 public sealed class GraphQLClientTests

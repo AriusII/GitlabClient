@@ -1,7 +1,3 @@
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.GraphQL.Protocol;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>

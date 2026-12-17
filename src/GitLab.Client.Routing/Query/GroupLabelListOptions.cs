@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for listing a group's labels (<c>GET /groups/:id/labels</c>).</summary>

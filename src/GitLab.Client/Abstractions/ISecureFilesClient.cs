@@ -1,6 +1,3 @@
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>

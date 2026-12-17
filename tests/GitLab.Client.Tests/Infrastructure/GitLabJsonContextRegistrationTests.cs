@@ -1,5 +1,3 @@
-using System.Text.Json.Serialization;
-
 namespace GitLab.Client.Tests.Infrastructure;
 
 /// <summary>

@@ -1,7 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Domain;
-using GitLab.Client.Infrastructure.Routing;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class PackagesRpmClient(IGitLabApiConnection connection) : IPackagesRpmClient

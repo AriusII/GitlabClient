@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Paging options for <c>GET /projects/:id/registry/repositories/:repository_id/tags</c>.</summary>

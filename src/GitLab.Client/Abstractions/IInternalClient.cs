@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>

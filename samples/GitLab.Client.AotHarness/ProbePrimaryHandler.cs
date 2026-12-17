@@ -1,7 +1,4 @@
-﻿using System.Net;
-using System.Text;
-
-namespace GitLab.Client.AotHarness;
+﻿namespace GitLab.Client.AotHarness;
 
 internal sealed class ProbePrimaryHandler : HttpMessageHandler
 {

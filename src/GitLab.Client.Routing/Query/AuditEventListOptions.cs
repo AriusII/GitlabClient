@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for the instance-wide audit log (<c>GET /audit_events</c>). Administrators only.</summary>

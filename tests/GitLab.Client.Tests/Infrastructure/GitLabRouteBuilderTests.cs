@@ -1,5 +1,3 @@
-using System.Reflection;
-
 using GitLab.Client.Infrastructure.Routing;
 
 namespace GitLab.Client.Tests.Infrastructure;

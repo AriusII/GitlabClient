@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for a user's memberships (<c>GET /users/:id/memberships</c>). Administrators only.</summary>

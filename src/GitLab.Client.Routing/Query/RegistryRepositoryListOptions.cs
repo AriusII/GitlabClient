@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Paging and inclusion filters for <c>GET /projects/:id/registry/repositories</c>.</summary>

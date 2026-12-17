@@ -1,5 +1,3 @@
-using GitLab.Client.Configuration;
-
 namespace GitLab.Client.Infrastructure.GraphQL;
 
 /// <summary>

@@ -1,6 +1,3 @@
-using System.Globalization;
-using System.Net.Http.Headers;
-
 namespace GitLab.Client.Infrastructure.RateLimiting;
 
 /// <summary>A point-in-time read of GitLab's <c>RateLimit-*</c> response headers.</summary>

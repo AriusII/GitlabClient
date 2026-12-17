@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for the groups a project is shared with (<c>GET /projects/:id/invited_groups</c>).</summary>

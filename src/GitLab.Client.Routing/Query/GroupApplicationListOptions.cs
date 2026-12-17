@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Pagination controls for listing group-owned OAuth applications (<c>GET /groups/:id/applications</c>).</summary>

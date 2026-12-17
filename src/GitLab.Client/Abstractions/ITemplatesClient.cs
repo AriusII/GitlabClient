@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitLab.Client.Query;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>

@@ -1,6 +1,3 @@
-using GitLab.Client.Models.Requests;
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>

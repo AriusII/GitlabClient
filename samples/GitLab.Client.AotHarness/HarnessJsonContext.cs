@@ -1,8 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-using GitLab.Client.GraphQL.Protocol;
-
-namespace GitLab.Client.AotHarness;
+﻿namespace GitLab.Client.AotHarness;
 
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,

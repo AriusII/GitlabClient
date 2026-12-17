@@ -1,14 +1,3 @@
-using GitLab.Client.GraphQL.Protocol;
-using GitLab.Client.GraphQL.WorkItems.Connections;
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Models;
-using GitLab.Client.GraphQL.WorkItems.Mutations;
-using GitLab.Client.GraphQL.WorkItems.Queries;
-using GitLab.Client.GraphQL.WorkItems.Widgets;
-using GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;
-
-using GitLabGraphQLJsonContext = GitLab.Client.GraphQL.Serialization.GitLabGraphQLJsonContext;
-
 namespace GitLab.Client.Tests.GraphQL.WorkItems;
 
 public sealed class GitLabWorkItemContractsTests

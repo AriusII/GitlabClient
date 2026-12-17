@@ -1,7 +1,3 @@
-using System.Net;
-
-using GitLab.Client.Infrastructure.RateLimiting;
-
 namespace GitLab.Client.Abstractions.Exceptions;
 
 /// <summary>

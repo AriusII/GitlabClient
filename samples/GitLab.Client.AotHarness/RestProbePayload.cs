@@ -1,6 +1,4 @@
-﻿using System.Text.Json.Serialization;
-
-namespace GitLab.Client.AotHarness;
+﻿namespace GitLab.Client.AotHarness;
 
 internal sealed record RestProbePayload
 {

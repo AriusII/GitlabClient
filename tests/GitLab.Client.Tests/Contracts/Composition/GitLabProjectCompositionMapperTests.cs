@@ -1,5 +1,3 @@
-using GitLab.Client.Composition;
-
 namespace GitLab.Client.Tests.Contracts.Composition;
 
 public sealed class GitLabProjectCompositionMapperTests

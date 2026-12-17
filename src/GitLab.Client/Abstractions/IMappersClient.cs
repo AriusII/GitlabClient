@@ -1,6 +1,3 @@
-using GitLab.Client.Composition;
-using GitLab.Client.Composition.WorkItems;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>

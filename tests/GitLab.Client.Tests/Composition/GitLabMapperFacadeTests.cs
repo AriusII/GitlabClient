@@ -1,8 +1,3 @@
-using System.Reflection;
-
-using GitLab.Client.Composition;
-using GitLab.Client.Composition.WorkItems;
-
 namespace GitLab.Client.Tests.Composition;
 
 /// <summary>

@@ -1,6 +1,6 @@
 ﻿namespace GitLab.Client.Tests;
 
-file static class ServiceCollectionExtensionsTestHelpers
+internal static class ServiceCollectionExtensionsTestHelpers
 {
     public static void AddGitLabClientWithNullServices(string accessToken)
     {

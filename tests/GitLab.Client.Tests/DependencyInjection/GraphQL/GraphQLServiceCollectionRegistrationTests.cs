@@ -1,5 +1,3 @@
-using GitLab.Client.Infrastructure.GraphQL;
-
 namespace GitLab.Client.Tests.DependencyInjection.GraphQL;
 
 /// <summary>

@@ -1,5 +1,3 @@
-using System.Net;
-
 namespace GitLab.Client.Abstractions.Exceptions;
 
 /// <summary>

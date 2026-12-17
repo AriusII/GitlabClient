@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Options for retrieving a single group label (<c>GET /groups/:id/labels/:name</c>).</summary>

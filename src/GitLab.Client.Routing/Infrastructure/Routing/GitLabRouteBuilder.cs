@@ -1,8 +1,3 @@
-using System.Globalization;
-using System.Text;
-
-using GitLab.Client.Domain;
-
 namespace GitLab.Client.Infrastructure.Routing;
 
 /// <summary>

@@ -1,6 +1,3 @@
-using GitLab.Client.Models;
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for the instance-wide migration entity listing (<c>GET /bulk_imports/entities</c>).</summary>

@@ -1,6 +1,3 @@
-using GitLab.Client.Batching;
-using GitLab.Client.Composition;
-
 namespace GitLab.Client.Tests.Batching;
 
 public sealed class GitLabBatchClientTests

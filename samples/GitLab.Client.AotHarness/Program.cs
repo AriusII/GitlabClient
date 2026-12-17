@@ -3,21 +3,6 @@
 // `dotnet publish -c Release -r <rid> -p:PublishAot=true` and treat any trim/AOT warning from
 // this project or GitLab.Client as a build break.
 
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Abstractions.Exceptions;
-using GitLab.Client.AotHarness;
-using GitLab.Client.Batching;
-using GitLab.Client.Configuration;
-using GitLab.Client.DependencyInjection;
-using GitLab.Client.GraphQL.Protocol;
-using GitLab.Client.Infrastructure.RateLimiting;
-using GitLab.Client.Models;
-
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-
 IConfiguration configuration = new ConfigurationBuilder()
     .AddJsonFile("appsettings.json", true)
     .AddEnvironmentVariables()

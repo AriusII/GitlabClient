@@ -1,9 +1,3 @@
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.GraphQL.Protocol;
-
-using GitLabGraphQLJsonContext = GitLab.Client.GraphQL.Serialization.GitLabGraphQLJsonContext;
-
 namespace GitLab.Client.Tests.GraphQL.Protocol;
 
 /// <summary>

@@ -1,5 +1,3 @@
-using GitLab.Client.Infrastructure.RateLimiting;
-
 namespace GitLab.Client.Infrastructure.Http;
 
 internal sealed class GitLabRateLimitHandler(GitLabRateLimitTracker tracker) : DelegatingHandler

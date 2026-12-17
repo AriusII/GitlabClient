@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace GitLab.Client.Tests.Endpoints;
 
 /// <summary>

@@ -1,9 +1,3 @@
-using System.Text.Json;
-
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitLab.Client.Query;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>

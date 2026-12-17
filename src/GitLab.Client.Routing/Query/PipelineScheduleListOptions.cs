@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for listing a project's pipeline schedules (<c>GET /projects/:id/pipeline_schedules</c>).</summary>

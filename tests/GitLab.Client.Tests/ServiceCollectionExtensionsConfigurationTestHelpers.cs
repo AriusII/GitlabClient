@@ -1,8 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿namespace GitLab.Client.Tests;
 
-namespace GitLab.Client.Tests;
-
-file static class ServiceCollectionExtensionsConfigurationTestHelpers
+internal static class ServiceCollectionExtensionsConfigurationTestHelpers
 {
     public static void AddGitLabClientWithNullServices(IConfiguration configuration)
     {

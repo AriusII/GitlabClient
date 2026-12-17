@@ -1,5 +1,3 @@
-using System.Diagnostics;
-
 namespace GitLab.Client.Tests.Infrastructure;
 
 /// <summary>

@@ -11,9 +11,11 @@ global using System.Text.Json.Serialization;
 global using System.Text.Json.Serialization.Metadata;
 
 global using GitLab.Client.Domain;
+global using GitLab.Client.GraphQL.Protocol;
 global using GitLab.Client.GraphQL.WorkItems.Connections;
 global using GitLab.Client.GraphQL.WorkItems.Identifiers;
 global using GitLab.Client.GraphQL.WorkItems.Models;
+global using GitLab.Client.GraphQL.WorkItems.Mutations;
 global using GitLab.Client.GraphQL.WorkItems.Queries;
 global using GitLab.Client.GraphQL.WorkItems.Widgets;
 global using GitLab.Client.GraphQL.WorkItems.Widgets.Inputs;

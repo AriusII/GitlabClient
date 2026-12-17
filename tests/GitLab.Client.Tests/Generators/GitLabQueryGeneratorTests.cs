@@ -1,10 +1,3 @@
-using System.Collections.Immutable;
-
-using GitLab.Client.SourceGenerators;
-
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-
 namespace GitLab.Client.Tests.Generators;
 
 /// <summary>

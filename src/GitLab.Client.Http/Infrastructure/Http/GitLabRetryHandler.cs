@@ -1,10 +1,3 @@
-using System.Net;
-using System.Net.Http.Headers;
-
-using GitLab.Client.Configuration;
-
-using Microsoft.Extensions.Options;
-
 namespace GitLab.Client.Infrastructure.Http;
 
 /// <summary>

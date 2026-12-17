@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters for listing the jobs a runner has processed (<c>GET /runners/:id/jobs</c>).</summary>

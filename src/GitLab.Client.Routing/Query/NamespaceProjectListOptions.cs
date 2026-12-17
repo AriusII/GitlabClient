@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Pagination for <c>GET /internal/gitlab_subscriptions/namespaces/:id/projects</c>.</summary>

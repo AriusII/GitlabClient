@@ -1,9 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Infrastructure.Routing;
-using GitLab.Client.Models;
-
-using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;
-
 namespace GitLab.Client.Endpoints;
 
 internal sealed class VsCodeClient(IGitLabApiConnection connection) : IVsCodeClient

@@ -1,7 +1,3 @@
-using System.Security.Cryptography;
-
-using GitLab.Client.OpenApiGen;
-
 namespace GitLab.Client.Tests.Infrastructure;
 
 public sealed class OpenApiContractToolingTests

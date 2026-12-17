@@ -1,7 +1,3 @@
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Filters and pagination for <c>GET /admin/data_management/:model_name</c>.</summary>

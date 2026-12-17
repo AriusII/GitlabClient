@@ -1,10 +1,3 @@
-using GitLab.Client.GraphQL.Protocol;
-using GitLab.Client.GraphQL.WorkItems;
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Models;
-
-using GitLabGraphQLJsonContext = GitLab.Client.GraphQL.Serialization.GitLabGraphQLJsonContext;
-
 namespace GitLab.Client.Tests.GraphQL;
 
 /// <summary>

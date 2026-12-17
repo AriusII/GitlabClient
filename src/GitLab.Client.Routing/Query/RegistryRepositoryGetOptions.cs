@@ -1,5 +1,3 @@
-using GitLab.Client.SourceGenerators;
-
 namespace GitLab.Client.Query;
 
 /// <summary>Inclusion flags for <c>GET /registry/repositories/:id</c>.</summary>

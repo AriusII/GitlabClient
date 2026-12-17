@@ -1,7 +1,3 @@
-using GitLab.Client.Abstractions;
-using GitLab.Client.Composition;
-using GitLab.Client.Composition.WorkItems;
-
 namespace GitLab.Client.Endpoints;
 
 /// <summary>

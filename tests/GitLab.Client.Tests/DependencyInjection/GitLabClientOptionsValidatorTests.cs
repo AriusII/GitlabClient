@@ -1,5 +1,3 @@
-using Microsoft.Extensions.Options;
-
 namespace GitLab.Client.Tests.DependencyInjection;
 
 public sealed class GitLabClientOptionsValidatorTests

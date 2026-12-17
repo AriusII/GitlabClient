@@ -1,9 +1,3 @@
-using GitLab.Client.GraphQL.Protocol;
-using GitLab.Client.GraphQL.WorkItems;
-using GitLab.Client.GraphQL.WorkItems.Identifiers;
-using GitLab.Client.GraphQL.WorkItems.Mutations;
-using GitLab.Client.GraphQL.WorkItems.Queries;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>

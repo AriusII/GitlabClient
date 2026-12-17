@@ -1,7 +1,3 @@
-using GitLab.Client.Infrastructure.GraphQL;
-
-using Microsoft.Extensions.Options;
-
 namespace GitLab.Client.Tests.Http.GraphQL;
 
 public sealed class GitLabGraphQLEndpointTests

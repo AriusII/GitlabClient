@@ -1,15 +1,3 @@
-using System.Text.Json;
-using System.Text.Json.Nodes;
-using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.Abstractions;
-using GitLab.Client.Configuration;
-using GitLab.Client.GraphQL.Protocol;
-
-using Microsoft.Extensions.Options;
-
-using GitLabGraphQLJsonContext = GitLab.Client.GraphQL.Serialization.GitLabGraphQLJsonContext;
-
 namespace GitLab.Client.Infrastructure.GraphQL;
 
 /// <summary>

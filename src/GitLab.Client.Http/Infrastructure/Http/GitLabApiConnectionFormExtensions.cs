@@ -1,8 +1,4 @@
-﻿using System.Text.Json.Serialization.Metadata;
-
-using GitLab.Client.Abstractions;
-
-namespace GitLab.Client.Infrastructure.Http;
+﻿namespace GitLab.Client.Infrastructure.Http;
 
 /// <summary>
 ///     Strongly-typed form counterparts for the dictionary transport methods. This assembly exposes them to the

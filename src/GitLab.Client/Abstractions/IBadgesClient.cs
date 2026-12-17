@@ -1,9 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
-using GitLab.Client.Domain;
-using GitLab.Client.Models;
-using GitLab.Client.Models.Requests;
-
 namespace GitLab.Client.Abstractions;
 
 /// <summary>

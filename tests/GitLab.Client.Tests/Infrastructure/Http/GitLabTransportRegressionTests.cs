@@ -1,5 +1,3 @@
-using GitLab.Client.Infrastructure.RateLimiting;
-
 namespace GitLab.Client.Tests.Infrastructure.Http;
 
 public sealed class GitLabTransportRegressionTests
