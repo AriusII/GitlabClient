@@ -7,8 +7,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- Concrete configuration sources for the appsettings-driven AddGitLabClient(IConfiguration)
-         overload; GitLab.Client itself only depends on the Configuration Abstractions. -->
+    
+    <PackageReference Include="Microsoft.DotNet.ILCompiler" />
     <PackageReference Include="Microsoft.Extensions.Configuration"/>
     <PackageReference Include="Microsoft.Extensions.Configuration.Json"/>
     <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables"/>
@@ -16,12 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\GitLab.Client\GitLab.Client.csproj"/>
-    <!--
-      The facade is the only NuGet package, which exposes the Contracts and Http assemblies as
-      sibling compile assets. ProjectReference does not model those packed sibling assets when
-      the facade keeps its implementation references private, so the source sample references
-      the two assemblies whose public types it consumes directly.
-    -->
+    
     <ProjectReference Include="..\..\src\GitLab.Client.Contracts\GitLab.Client.Contracts.csproj"/>
     <ProjectReference Include="..\..\src\GitLab.Client.Http\GitLab.Client.Http.csproj"/>
   </ItemGroup>
