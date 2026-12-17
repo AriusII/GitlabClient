@@ -315,7 +315,8 @@ public sealed class InstanceEndpointTests
                                 "externalK8sProxyUrl": "https://gitlab.example.com:8150/k8s-proxy",
                                 "version": "18.4.0"
                               },
-                              "enterprise": false
+                              "enterprise": false,
+                              "plan": "ultimate"
                             }
                             """;
 
@@ -333,6 +334,7 @@ public sealed class InstanceEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/metadata", handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal("18.4-pre", metadata.Version);
         Assert.False(metadata.Enterprise);
+        Assert.Equal("ultimate", metadata.Plan);
         Assert.NotNull(metadata.Kas);
         Assert.True(metadata.Kas!.Enabled);
         Assert.Equal("grpc://gitlab.example.com:8150", metadata.Kas.ExternalUrl);

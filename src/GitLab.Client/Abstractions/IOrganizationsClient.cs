@@ -6,7 +6,7 @@ namespace GitLab.Client.Abstractions;
 /// <summary>
 ///     Wraps the GitLab "Organizations" API area (<c>/organizations</c>) - the newer top-level container
 ///     GitLab is building above groups. Introduced in GitLab 17.5 and still experimental as of 19.4, so
-///     the spec exposes only creation and soft-delete today.
+///     the spec exposes creation, soft-delete, and restore.
 /// </summary>
 public interface IOrganizationsClient
 {
@@ -25,7 +25,10 @@ public interface IOrganizationsClient
 
     /// <summary>
     ///     Soft-deletes an organization (<c>DELETE /organizations/:id</c>). GitLab answers
-    ///     <c>202 Accepted</c>; the spec exposes no restore endpoint yet.
+    ///     <c>202 Accepted</c>.
     /// </summary>
     Task DeleteAsync(long organizationId, CancellationToken cancellationToken = default);
+
+    /// <summary>Restores a soft-deleted organization (<c>POST /organizations/:id/restore</c>).</summary>
+    Task RestoreAsync(long organizationId, CancellationToken cancellationToken = default);
 }

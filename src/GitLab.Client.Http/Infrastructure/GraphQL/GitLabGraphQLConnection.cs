@@ -1,9 +1,14 @@
 using System.Text.Json.Serialization.Metadata;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 
 using GitLab.Client.Abstractions;
 using GitLab.Client.Configuration;
+using GitLab.Client.GraphQL.Protocol;
 
 using Microsoft.Extensions.Options;
+
+using GitLabGraphQLJsonContext = GitLab.Client.GraphQL.Serialization.GitLabGraphQLJsonContext;
 
 namespace GitLab.Client.Infrastructure.GraphQL;
 
@@ -42,5 +47,123 @@ internal sealed class GitLabGraphQLConnection : IGitLabGraphQLConnection
         // POST is deliberately used once. GitLabRetryHandler retries only safe HTTP methods, so a mutation is
         // never automatically replayed after an ambiguous transient response.
         return _connection.PostAsync(endpoint, request, requestTypeInfo, responseTypeInfo, cancellationToken);
+    }
+
+    public Task<TResponse> ExecuteMultipartAsync<TResponse>(
+        GitLabGraphQLRequest request,
+        JsonTypeInfo<TResponse> responseTypeInfo,
+        GitLabFileUpload file,
+        IReadOnlyList<string> variablePaths,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(responseTypeInfo);
+        ArgumentNullException.ThrowIfNull(file);
+        ArgumentNullException.ThrowIfNull(variablePaths);
+
+        if (variablePaths.Count == 0)
+        {
+            throw new ArgumentException("At least one GraphQL variable path is required.", nameof(variablePaths));
+        }
+
+        Uri endpoint = GitLabGraphQLEndpoint.Resolve(_options.CurrentValue);
+        JsonObject operations = JsonNode
+            .Parse(JsonSerializer.Serialize(request, GitLabGraphQLJsonContext.Default.GitLabGraphQLRequest))
+            ?.AsObject()
+            ?? throw new JsonException("GraphQL multipart operations payload must be a JSON object.");
+
+        foreach (string variablePath in variablePaths)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(variablePath);
+
+            if (!TrySetMultipartVariableToNull(operations, variablePath))
+            {
+                throw new ArgumentException(
+                    $"GraphQL multipart variable path '{variablePath}' was not found in request variables.",
+                    nameof(variablePaths));
+            }
+        }
+
+        JsonObject map = new()
+        {
+            ["0"] = new JsonArray(variablePaths
+                .Select(path => JsonValue.Create(path))
+                .ToArray())
+        };
+        string operationsJson = operations.ToJsonString();
+        string mapJson = map.ToJsonString();
+        GitLabFileUpload multipartFile = file with { FieldName = "0" };
+
+        return _connection.PostFileAsync(
+            endpoint,
+            multipartFile,
+            new Dictionary<string, string>(StringComparer.Ordinal)
+            {
+                ["operations"] = operationsJson,
+                ["map"] = mapJson
+            },
+            responseTypeInfo,
+            cancellationToken);
+    }
+
+    private static bool TrySetMultipartVariableToNull(JsonObject operations, string variablePath)
+    {
+        string[] segments = variablePath.Split('.', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length < 2 || !string.Equals(segments[0], "variables", StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        JsonNode? current = operations;
+        for (int index = 0; index < segments.Length - 1; index++)
+        {
+            if (!TryGetChildNode(current, segments[index], out current))
+            {
+                return false;
+            }
+        }
+
+        return TrySetChildNodeToNull(current, segments[^1]);
+    }
+
+    private static bool TryGetChildNode(JsonNode? node, string segment, out JsonNode? child)
+    {
+        switch (node)
+        {
+            case JsonObject jsonObject:
+                return jsonObject.TryGetPropertyValue(segment, out child);
+
+            case JsonArray jsonArray
+                when int.TryParse(segment, out int index) && index >= 0 && index < jsonArray.Count:
+                child = jsonArray[index];
+                return true;
+
+            default:
+                child = null;
+                return false;
+        }
+    }
+
+    private static bool TrySetChildNodeToNull(JsonNode? node, string segment)
+    {
+        switch (node)
+        {
+            case JsonObject jsonObject:
+                if (!jsonObject.ContainsKey(segment))
+                {
+                    return false;
+                }
+
+                jsonObject[segment] = null;
+                return true;
+
+            case JsonArray jsonArray
+                when int.TryParse(segment, out int index) && index >= 0 && index < jsonArray.Count:
+                jsonArray[index] = null;
+                return true;
+
+            default:
+                return false;
+        }
     }
 }

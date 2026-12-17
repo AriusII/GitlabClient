@@ -144,7 +144,7 @@ public sealed class UsageDataEndpointTests
             ProjectPath = "gitlab-org/gitlab",
             AdditionalProperties = new Dictionary<string, JsonElement>
             {
-                ["language"] = JsonDocument.Parse("\"csharp\"").RootElement
+                ["language"] = JsonElement.Parse("\"csharp\"")
             },
             SendToSnowplow = true
         };

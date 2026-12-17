@@ -68,6 +68,37 @@ internal sealed partial class GraphQLClient(IGitLabGraphQLConnection connection)
             cancellationToken);
     }
 
+    public Task<GitLabGraphQLResponse<TData>> ExecuteMultipartAsync<TData>(
+        GitLabGraphQLRequest request,
+        GitLabFileUpload file,
+        IReadOnlyList<string> variablePaths,
+        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        ArgumentNullException.ThrowIfNull(file);
+        ArgumentNullException.ThrowIfNull(variablePaths);
+        ArgumentNullException.ThrowIfNull(responseTypeInfo);
+        ValidateRequest(request);
+
+        if (variablePaths.Count == 0)
+        {
+            throw new ArgumentException("At least one GraphQL variable path is required.", nameof(variablePaths));
+        }
+
+        foreach (string variablePath in variablePaths)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(variablePath);
+        }
+
+        return connection.ExecuteMultipartAsync(
+            request,
+            responseTypeInfo,
+            file,
+            variablePaths,
+            cancellationToken);
+    }
+
     private static void ValidateRequest(GitLabGraphQLRequest request)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(request.Query, nameof(GitLabGraphQLRequest.Query));

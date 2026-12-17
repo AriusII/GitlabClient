@@ -16,4 +16,7 @@ public sealed record GitLabMetadata
 
     /// <summary>Whether this instance is running GitLab Enterprise Edition.</summary>
     public bool? Enterprise { get; init; }
+
+    /// <summary>The active plan identifier reported by GitLab metadata.</summary>
+    public string? Plan { get; init; }
 }

@@ -163,6 +163,37 @@ public sealed class SearchEndpointTests
     }
 
     [Fact]
+    public async Task SearchMergeRequestsAsync_SendsGitLab19_6SearchFilters()
+    {
+        using StubHttpMessageHandler handler = RespondWith(MergeRequestsJson);
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        SearchClient repository = new(connection);
+
+        SearchListOptions options = new()
+        {
+            PerPage = 20,
+            OrderBy = "updated_at",
+            Sort = "desc",
+            AuthorUsername = "ada",
+            LabelName = "backend",
+            NotLabelName = "wontfix",
+            SourceBranch = "feature/auth",
+            TargetBranch = "main"
+        };
+
+        _ = await CollectAsync(
+            repository.SearchMergeRequestsAsync("login", options, TestContext.Current.CancellationToken));
+
+        Assert.Equal(
+            "https://gitlab.example/api/v4/search?search=login&scope=merge_requests&per_page=20"
+            + "&order_by=updated_at&sort=desc&author_username=ada&label_name=backend"
+            + "&not[label_name]=wontfix&source_branch=feature%2Fauth&target_branch=main",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+    }
+
+    [Fact]
     public async Task SearchUsersAsync_HitsTheInstanceRoute_WithTheUsersScope_AndDeserializesUsers()
     {
         const string Json = """
@@ -547,6 +578,38 @@ public sealed class SearchEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/projects/7/search?search=login&scope=merge_requests",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal("Speed up the login page", Assert.Single(mergeRequests).Title);
+    }
+
+    [Fact]
+    public async Task SearchProjectMergeRequestsAsync_SendsGitLab19_6ProjectSearchFilters()
+    {
+        using StubHttpMessageHandler handler = RespondWith(MergeRequestsJson);
+
+        using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
+        GitLabApiConnection connection = new(httpClient);
+        SearchClient repository = new(connection);
+
+        ProjectSearchListOptions options = new()
+        {
+            Ref = "release/1.0",
+            PerPage = 10,
+            OrderBy = "created_at",
+            Sort = "asc",
+            AuthorUsername = "ada",
+            LabelName = "frontend",
+            NotLabelName = "wontfix",
+            SourceBranch = "feature/login",
+            TargetBranch = "main"
+        };
+
+        _ = await CollectAsync(repository.SearchProjectMergeRequestsAsync(7, "login", options,
+            TestContext.Current.CancellationToken));
+
+        Assert.Equal(
+            "https://gitlab.example/api/v4/projects/7/search?search=login&scope=merge_requests"
+            + "&ref=release%2F1.0&per_page=10&order_by=created_at&sort=asc&author_username=ada"
+            + "&label_name=frontend&not[label_name]=wontfix&source_branch=feature%2Flogin&target_branch=main",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
     }
 
     [Fact]

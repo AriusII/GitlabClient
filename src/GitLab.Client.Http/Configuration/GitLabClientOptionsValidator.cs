@@ -38,6 +38,7 @@ internal sealed class GitLabClientOptionsValidator : IValidateOptions<GitLabClie
         }
 
         ValidateTimeout(options, failures);
+        ValidateRetryOptions(options, failures);
         ValidateUserAgent(options, failures);
 
         return failures.Count == 0 ? ValidateOptionsResult.Success : ValidateOptionsResult.Fail(failures);
@@ -142,6 +143,33 @@ internal sealed class GitLabClientOptionsValidator : IValidateOptions<GitLabClie
         {
             failures.Add(
                 $"{nameof(GitLabClientOptions.Timeout)} must be a positive value below {int.MaxValue} milliseconds, or Timeout.InfiniteTimeSpan.");
+        }
+    }
+
+    private static void ValidateRetryOptions(GitLabClientOptions options, List<string> failures)
+    {
+        if (options.MaxRetryAttempts is < 0 or > 10)
+        {
+            failures.Add($"{nameof(GitLabClientOptions.MaxRetryAttempts)} must be between 0 and 10.");
+        }
+
+        if (options.InitialRetryDelay <= TimeSpan.Zero
+            || options.InitialRetryDelay.TotalMilliseconds > int.MaxValue)
+        {
+            failures.Add(
+                $"{nameof(GitLabClientOptions.InitialRetryDelay)} must be a positive duration below {int.MaxValue} milliseconds.");
+        }
+
+        if (options.MaxRetryDelay <= TimeSpan.Zero
+            || options.MaxRetryDelay.TotalMilliseconds > int.MaxValue)
+        {
+            failures.Add(
+                $"{nameof(GitLabClientOptions.MaxRetryDelay)} must be a positive duration below {int.MaxValue} milliseconds.");
+        }
+        else if (options.InitialRetryDelay > options.MaxRetryDelay)
+        {
+            failures.Add(
+                $"{nameof(GitLabClientOptions.InitialRetryDelay)} must not exceed {nameof(GitLabClientOptions.MaxRetryDelay)}.");
         }
     }
 

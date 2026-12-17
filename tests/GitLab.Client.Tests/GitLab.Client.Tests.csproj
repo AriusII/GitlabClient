@@ -6,14 +6,14 @@
     <OutputType>Exe</OutputType>
     <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
     <!-- Makes `dotnet test` fall back to the MTP MSBuild bridge if a host has not yet
-         selected .NET 10's native MTP mode. It is inert when global.json selects MTP. -->
+         selected .NET 11's native MTP mode. It is inert when global.json selects MTP. -->
     <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="xunit.v3"/>
     <!-- xunit.v3 carries the MTP runner and its MSBuild integration. Do not add the legacy
-         VSTest adapter/Test.Sdk side-by-side: .NET 10 selects MTP from global.json. -->
+         VSTest adapter/Test.Sdk side-by-side: .NET 11 selects MTP from global.json. -->
     <!-- Drives source generators directly through CSharpGeneratorDriver, so generator diagnostics
          and incrementality can be asserted on - neither is observable from the generated output alone. -->
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp"/>

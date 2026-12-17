@@ -73,11 +73,15 @@ public sealed class GeneratedQueryProjectionTests
             "scope,status,updated_before,updated_after,created_before,created_after,sort,page,per_page",
         [nameof(ProjectListOptionsQueryExtensions)] =
             "search,visibility,topic,archived,last_activity_after,marked_for_deletion_on,per_page,order_by,sort,search_namespaces,owned,starred,imported,membership,with_issues_enabled,with_merge_requests_enabled,with_programming_language,min_access_level,id_after,id_before,last_activity_before,repository_storage,topic_id,updated_before,updated_after,include_pending_delete,active,wiki_checksum_failed,repository_checksum_failed,include_hidden,simple,statistics,with_custom_attributes",
+        [nameof(ProjectSearchListOptionsQueryExtensions)] =
+            "ref,state,confidential,type,fields,num_context_lines,regex,page,per_page,order_by,sort,author_username,label_name,not[label_name],source_branch,target_branch",
         [nameof(ProjectSnippetListOptionsQueryExtensions)] = "per_page",
         [nameof(ReleaseLinkListOptionsQueryExtensions)] = "per_page",
         [nameof(ReviewAppDeletionOptionsQueryExtensions)] = "before,limit,dry_run",
         [nameof(RunnerJobListOptionsQueryExtensions)] = "status,order_by,sort,system_id,per_page",
         [nameof(RunnerListOptionsQueryExtensions)] = "type,paused,status,tag_list,version_prefix,per_page",
+        [nameof(SearchListOptionsQueryExtensions)] =
+            "state,confidential,type,include_archived,fields,exclude_forks,num_context_lines,regex,page,per_page,order_by,sort,author_username,label_name,not[label_name],source_branch,target_branch",
         [nameof(ServiceAccountListOptionsQueryExtensions)] = "order_by,sort,per_page",
         [nameof(SharedGroupListOptionsQueryExtensions)] =
             "skip_groups,visibility,search,min_access_level,order_by,sort,with_custom_attributes,per_page",
@@ -149,6 +153,7 @@ public sealed class GeneratedQueryProjectionTests
         [nameof(PipelineScheduleRunListOptionsQueryExtensions)] =
             PipelineScheduleRunListOptionsQueryExtensions.QueryParameterNames,
         [nameof(ProjectListOptionsQueryExtensions)] = ProjectListOptionsQueryExtensions.QueryParameterNames,
+        [nameof(ProjectSearchListOptionsQueryExtensions)] = ProjectSearchListOptionsQueryExtensions.QueryParameterNames,
         [nameof(ProjectSnippetListOptionsQueryExtensions)] =
             ProjectSnippetListOptionsQueryExtensions.QueryParameterNames,
         [nameof(ReleaseLinkListOptionsQueryExtensions)] = ReleaseLinkListOptionsQueryExtensions.QueryParameterNames,
@@ -156,6 +161,7 @@ public sealed class GeneratedQueryProjectionTests
             ReviewAppDeletionOptionsQueryExtensions.QueryParameterNames,
         [nameof(RunnerJobListOptionsQueryExtensions)] = RunnerJobListOptionsQueryExtensions.QueryParameterNames,
         [nameof(RunnerListOptionsQueryExtensions)] = RunnerListOptionsQueryExtensions.QueryParameterNames,
+        [nameof(SearchListOptionsQueryExtensions)] = SearchListOptionsQueryExtensions.QueryParameterNames,
         [nameof(ServiceAccountListOptionsQueryExtensions)] =
             ServiceAccountListOptionsQueryExtensions.QueryParameterNames,
         [nameof(SharedGroupListOptionsQueryExtensions)] = SharedGroupListOptionsQueryExtensions.QueryParameterNames,

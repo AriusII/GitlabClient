@@ -93,6 +93,27 @@ public sealed class GitLabClientOptionsValidatorTests
         AssertFailsWith(options, nameof(GitLabClientOptions.Timeout));
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(11)]
+    public void Validate_RejectsRetryAttemptCountsOutsideTheSupportedRange(int attempts)
+    {
+        GitLabClientOptions options = ValidOptions;
+        options.MaxRetryAttempts = attempts;
+
+        AssertFailsWith(options, nameof(GitLabClientOptions.MaxRetryAttempts));
+    }
+
+    [Fact]
+    public void Validate_RejectsAnInitialRetryDelayAboveTheMaximum()
+    {
+        GitLabClientOptions options = ValidOptions;
+        options.InitialRetryDelay = TimeSpan.FromSeconds(5);
+        options.MaxRetryDelay = TimeSpan.FromSeconds(1);
+
+        AssertFailsWith(options, nameof(GitLabClientOptions.InitialRetryDelay));
+    }
+
     [Fact]
     public void Validate_AcceptsAnInfiniteTimeout()
     {

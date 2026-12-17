@@ -22,11 +22,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Http"/>
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions"/>
-    <PackageReference Include="Microsoft.Extensions.Options"/>
     <!-- IConfiguration for the appsettings-driven AddGitLabClient overload, and the
          OptionsBuilder<GitLabClientOptions>.Bind(IConfiguration) extension it uses. -->
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions"/>
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions"/>
   </ItemGroup>
 
@@ -99,7 +96,7 @@
     NuGet's default project-reference behaviour is to create a package dependency. For the three
     internal modules that would require publishing three additional packages. Package the copies
     produced in the façade's resolved output directory instead, placing their runtime assemblies
-    and XML documentation in this package's lib/net10.0 group. This follows a custom output root
+    and XML documentation in this package's lib/net11.0 group. This follows a custom output root
     without hard-coding a bin path and also works when packing after a normal build with `NoBuild=true`.
   -->
   <PropertyGroup>

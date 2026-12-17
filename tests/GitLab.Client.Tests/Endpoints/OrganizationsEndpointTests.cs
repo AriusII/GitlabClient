@@ -138,6 +138,21 @@ public sealed class OrganizationsEndpointTests
     }
 
     [Fact]
+    public async Task RestoreAsync_SendsPostToTheOrganizationRestoreRoute()
+    {
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Accepted));
+
+        using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
+        OrganizationsClient repository = new(new GitLabApiConnection(httpClient));
+
+        await repository.RestoreAsync(1, TestContext.Current.CancellationToken);
+
+        Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
+        Assert.Equal("https://gitlab.example/api/v4/organizations/1/restore",
+            handler.LastRequest?.RequestUri?.AbsoluteUri);
+    }
+
+    [Fact]
     public async Task CreateAsync_OnBadRequest_ThrowsGitLabValidationException()
     {
         const string Json = """{ "message": { "path": ["has already been taken"] } }""";

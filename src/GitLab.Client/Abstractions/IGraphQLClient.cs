@@ -62,4 +62,12 @@ public interface IGraphQLClient
         IReadOnlyList<GitLabGraphQLRequest> requests,
         JsonTypeInfo<GitLabGraphQLResponse<TData>[]> responseTypeInfo,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Executes one GraphQL multipart upload using the GraphQL multipart request specification.</summary>
+    Task<GitLabGraphQLResponse<TData>> ExecuteMultipartAsync<TData>(
+        GitLabGraphQLRequest request,
+        GitLabFileUpload file,
+        IReadOnlyList<string> variablePaths,
+        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        CancellationToken cancellationToken = default);
 }

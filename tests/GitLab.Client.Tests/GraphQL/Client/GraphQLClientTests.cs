@@ -26,6 +26,14 @@ public sealed class GraphQLClientTests
                                            }
                                            """;
 
+    private const string MultipartUploadDocument = """
+                                                   mutation UploadWorkItems($fullPath: ID!, $file: Upload!) {
+                                                     project(fullPath: $fullPath) {
+                                                       name
+                                                     }
+                                                   }
+                                                   """;
+
     private static readonly Uri RestBaseAddress = new("https://gitlab.example/api/v4/");
 
     private static JsonTypeInfo<GitLabGraphQLResponse<GraphQLClientTestData>> ResponseTypeInfo =>
@@ -123,6 +131,75 @@ public sealed class GraphQLClientTests
     }
 
     [Fact]
+    public async Task ExecuteMultipartAsync_PostsOperationsMapAndFileParts()
+    {
+        string? operations = null;
+        string? map = null;
+        string? fileName = null;
+        string? uploadedContent = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            string contentType = request.Content?.Headers.ContentType?.MediaType ?? "";
+            Assert.StartsWith("multipart/form-data", contentType, StringComparison.Ordinal);
+
+            MultipartFormDataContent multipart =
+                Assert.IsType<MultipartFormDataContent>(request.Content);
+            foreach (HttpContent part in multipart)
+            {
+                string? name = part.Headers.ContentDisposition?.Name?.Trim('"');
+                if (name == "operations")
+                {
+                    operations = part.ReadAsStringAsync(TestContext.Current.CancellationToken)
+                        .GetAwaiter().GetResult();
+                }
+                else if (name == "map")
+                {
+                    map = part.ReadAsStringAsync(TestContext.Current.CancellationToken)
+                        .GetAwaiter().GetResult();
+                }
+                else if (name == "0")
+                {
+                    fileName = part.Headers.ContentDisposition?.FileName?.Trim('"');
+                    uploadedContent = part.ReadAsStringAsync(TestContext.Current.CancellationToken)
+                        .GetAwaiter().GetResult();
+                }
+            }
+
+            return JsonResponse(HttpStatusCode.OK,
+                """{ "data": { "project": { "name": "Uploaded" } } }""");
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
+        GraphQLClient client = CreateClient(httpClient);
+        using MemoryStream upload = new(Encoding.UTF8.GetBytes("work item"));
+
+        GitLabGraphQLResponse<GraphQLClientTestData> response = await client.ExecuteMultipartAsync(
+            CreateUploadRequest(),
+            new GitLabFileUpload
+            {
+                Content = upload,
+                FileName = "work-items.csv",
+                ContentType = "text/csv"
+            },
+            ["variables.file"],
+            ResponseTypeInfo,
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal("work-items.csv", fileName);
+        Assert.Equal("work item", uploadedContent);
+        Assert.NotNull(operations);
+        Assert.NotNull(map);
+        using JsonDocument operationsDocument = JsonDocument.Parse(operations);
+        Assert.Equal(MultipartUploadDocument, operationsDocument.RootElement.GetProperty("query").GetString());
+        JsonElement variables = operationsDocument.RootElement.GetProperty("variables");
+        Assert.Equal("group/client-sdk", variables.GetProperty("fullPath").GetString());
+        Assert.Equal(JsonValueKind.Null, variables.GetProperty("file").ValueKind);
+        using JsonDocument mapDocument = JsonDocument.Parse(map);
+        Assert.Equal("variables.file",
+            mapDocument.RootElement.GetProperty("0")[0].GetString());
+        Assert.Equal("Uploaded", response.Data?.Project?.Name);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_RejectsANullDirectlyInstantiatedQueryBeforeSending()
     {
         using StubHttpMessageHandler handler = new(_ =>
@@ -174,6 +251,14 @@ public sealed class GraphQLClientTests
             ProjectDocument,
             new GraphQLClientTestVariables { FullPath = "group/client-sdk" },
             GraphQLClientTestJsonContext.Default.GraphQLClientTestVariables);
+    }
+
+    private static GitLabGraphQLRequest CreateUploadRequest()
+    {
+        return GitLabGraphQLRequest.Create(
+            MultipartUploadDocument,
+            new GraphQLClientMultipartTestVariables { FullPath = "group/client-sdk", File = "placeholder" },
+            GraphQLClientTestJsonContext.Default.GraphQLClientMultipartTestVariables);
     }
 
     private static HttpResponseMessage JsonResponse(HttpStatusCode statusCode, string content)

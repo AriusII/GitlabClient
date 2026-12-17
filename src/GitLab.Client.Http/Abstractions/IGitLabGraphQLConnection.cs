@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization.Metadata;
 
+using GitLab.Client.GraphQL.Protocol;
+
 namespace GitLab.Client.Abstractions;
 
 /// <summary>
@@ -17,5 +19,13 @@ internal interface IGitLabGraphQLConnection
         TRequest request,
         JsonTypeInfo<TRequest> requestTypeInfo,
         JsonTypeInfo<TResponse> responseTypeInfo,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Posts a GraphQL multipart upload through the shared authenticated HTTP pipeline.</summary>
+    Task<TResponse> ExecuteMultipartAsync<TResponse>(
+        GitLabGraphQLRequest request,
+        JsonTypeInfo<TResponse> responseTypeInfo,
+        GitLabFileUpload file,
+        IReadOnlyList<string> variablePaths,
         CancellationToken cancellationToken = default);
 }

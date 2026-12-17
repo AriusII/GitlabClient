@@ -16,7 +16,7 @@ public sealed record PersonalAccessTokenListOptions
     /// <summary>Return only tokens whose revoked state matches this value.</summary>
     public bool? Revoked { get; init; }
 
-    /// <summary><c>active</c> or <c>inactive</c>.</summary>
+    /// <summary><c>active</c>, <c>inactive</c>, or <c>all</c>.</summary>
     public string? State { get; init; }
 
     /// <summary>Filters tokens by name.</summary>

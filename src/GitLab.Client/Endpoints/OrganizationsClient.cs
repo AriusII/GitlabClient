@@ -44,4 +44,11 @@ internal sealed class OrganizationsClient(IGitLabApiConnection connection) : IOr
             GitLabRouteBuilder.Create("organizations").Segment(organizationId).Build(),
             cancellationToken);
     }
+
+    public Task RestoreAsync(long organizationId, CancellationToken cancellationToken = default)
+    {
+        return connection.PostAsync(
+            GitLabRouteBuilder.Create("organizations").Segment(organizationId).Literal("restore").Build(),
+            cancellationToken);
+    }
 }

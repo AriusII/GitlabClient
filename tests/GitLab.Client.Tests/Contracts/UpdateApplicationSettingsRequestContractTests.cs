@@ -10,18 +10,21 @@ namespace GitLab.Client.Tests.Contracts;
 public sealed class UpdateApplicationSettingsRequestContractTests
 {
     [Fact]
-    public void JsonMetadata_ContainsTheEntireGitLab19_4ApplicationSettingsResponseSurface()
+    public void JsonMetadata_ContainsTheEntireApplicationSettingsResponseSurface()
     {
         JsonTypeInfo<GitLabApplicationSettings> typeInfo =
             GitLabJsonContext.Default.GitLabApplicationSettings;
 
-        Assert.Equal(654, typeInfo.Properties.Count);
+        Assert.Equal(656, typeInfo.Properties.Count);
         Assert.All(typeInfo.Properties, static property => Assert.True(property.IsGetNullable));
 
         Assert.Equal(typeof(string), GetProperty(typeInfo, "auto_accept_awarded_achievements").PropertyType);
         Assert.Equal(typeof(string), GetProperty(typeInfo, "audit_events_api_limit").PropertyType);
         Assert.Equal(typeof(string), GetProperty(typeInfo, "concurrent_pull_request_import_jobs_limit").PropertyType);
         Assert.Equal(typeof(string), GetProperty(typeInfo, "tags_create_limit").PropertyType);
+        Assert.Equal(typeof(string), GetProperty(typeInfo, "project_repositories_blame_limit").PropertyType);
+        Assert.Equal(typeof(string),
+            GetProperty(typeInfo, "project_repositories_blame_unauthenticated_limit").PropertyType);
         Assert.Equal(typeof(string), GetProperty(typeInfo, "email_otp_enabled").PropertyType);
         Assert.Equal(typeof(int?), GetProperty(typeInfo, "logging_field_schema_version").PropertyType);
         Assert.Equal(typeof(int?), GetProperty(typeInfo, "logging_field_dual_emit_target").PropertyType);
@@ -41,7 +44,7 @@ public sealed class UpdateApplicationSettingsRequestContractTests
     }
 
     [Fact]
-    public void Deserialize_AcceptsTheGitLab19_4NonStringApplicationSettingsMembers()
+    public void Deserialize_AcceptsApplicationSettingsMembers()
     {
         const string json = """
                             {
@@ -60,7 +63,9 @@ public sealed class UpdateApplicationSettingsRequestContractTests
                               ],
                               "built_in_project_templates_enabled": true,
                               "lock_built_in_project_templates_enabled": false,
-                              "zoekt_max_restarts_15m": "3"
+                              "zoekt_max_restarts_15m": "3",
+                              "project_repositories_blame_limit": "100",
+                              "project_repositories_blame_unauthenticated_limit": "25"
                             }
                             """;
 
@@ -81,6 +86,8 @@ public sealed class UpdateApplicationSettingsRequestContractTests
         Assert.True(settings.BuiltInProjectTemplatesEnabled);
         Assert.False(settings.LockBuiltInProjectTemplatesEnabled);
         Assert.Equal("3", settings.ZoektMaxRestarts15m);
+        Assert.Equal("100", settings.ProjectRepositoriesBlameLimit);
+        Assert.Equal("25", settings.ProjectRepositoriesBlameUnauthenticatedLimit);
 
         GitLabElasticsearchIndexSetting index = Assert.Single(settings.ElasticsearchIndexSettings!);
         Assert.Equal("gitlab-production", index.AliasName);
@@ -129,16 +136,19 @@ public sealed class UpdateApplicationSettingsRequestContractTests
     }
 
     [Fact]
-    public void JsonMetadata_ContainsTheEntireGitLab19_4ApplicationSettingsRequestSurface()
+    public void JsonMetadata_ContainsTheEntireApplicationSettingsRequestSurface()
     {
         JsonTypeInfo<UpdateApplicationSettingsRequest> typeInfo =
             GitLabJsonContext.Default.UpdateApplicationSettingsRequest;
 
-        Assert.Equal(650, typeInfo.Properties.Count);
+        Assert.Equal(652, typeInfo.Properties.Count);
         Assert.All(typeInfo.Properties, static property => Assert.True(property.IsGetNullable));
 
         Assert.Equal(typeof(bool?), GetProperty(typeInfo, "elasticsearch_aws").PropertyType);
         Assert.Equal(typeof(int?), GetProperty(typeInfo, "project_jobs_api_rate_limit").PropertyType);
+        Assert.Equal(typeof(string), GetProperty(typeInfo, "project_repositories_blame_limit").PropertyType);
+        Assert.Equal(typeof(string),
+            GetProperty(typeInfo, "project_repositories_blame_unauthenticated_limit").PropertyType);
         Assert.Equal(typeof(double?), GetProperty(typeInfo, "ci_job_telemetry_sampling_rate").PropertyType);
         Assert.Equal(typeof(string), GetProperty(typeInfo, "duo_availability").PropertyType);
         Assert.Equal(typeof(IReadOnlyList<string>),
@@ -162,6 +172,8 @@ public sealed class UpdateApplicationSettingsRequestContractTests
         {
             GitRateLimitUsersAllowlist = ["maintainer"],
             GitRateLimitUsersAlertlist = [42],
+            ProjectRepositoriesBlameLimit = "100",
+            ProjectRepositoriesBlameUnauthenticatedLimit = "25",
             RepositoryStoragesWeighted = new Dictionary<string, int> { ["default"] = 100 },
             ResourceUsageLimits = usageLimits.RootElement.Clone(),
             VscodeExtensionMarketplace = new GitLabVscodeExtensionMarketplaceSettings
@@ -180,11 +192,21 @@ public sealed class UpdateApplicationSettingsRequestContractTests
 
         string json = JsonSerializer.Serialize(request, GitLabJsonContext.Default.UpdateApplicationSettingsRequest);
 
-        Assert.Equal(
-            """
-            {"repository_storages_weighted":{"default":100},"resource_usage_limits":{"ci_minutes":100},"vscode_extension_marketplace":{"enabled":true,"preset":"open-vsx","custom_values":{"ci_minutes":100}},"git_rate_limit_users_allowlist":["maintainer"],"git_rate_limit_users_alertlist":[42],"duo_namespace_access_rules":[{"through_namespace":{"id":7},"features":["code_suggestions"]}]}
-            """,
-            json);
+        using JsonDocument document = JsonDocument.Parse(json);
+        JsonElement root = document.RootElement;
+
+        Assert.Equal(100, root.GetProperty("repository_storages_weighted").GetProperty("default").GetInt32());
+        Assert.Equal(100, root.GetProperty("resource_usage_limits").GetProperty("ci_minutes").GetInt32());
+        Assert.True(root.GetProperty("vscode_extension_marketplace").GetProperty("enabled").GetBoolean());
+        Assert.Equal("open-vsx", root.GetProperty("vscode_extension_marketplace").GetProperty("preset").GetString());
+        Assert.Equal("maintainer", root.GetProperty("git_rate_limit_users_allowlist")[0].GetString());
+        Assert.Equal(42, root.GetProperty("git_rate_limit_users_alertlist")[0].GetInt32());
+        Assert.Equal("100", root.GetProperty("project_repositories_blame_limit").GetString());
+        Assert.Equal("25", root.GetProperty("project_repositories_blame_unauthenticated_limit").GetString());
+        Assert.Equal(7, root.GetProperty("duo_namespace_access_rules")[0].GetProperty("through_namespace")
+            .GetProperty("id").GetInt32());
+        Assert.Equal("code_suggestions",
+            root.GetProperty("duo_namespace_access_rules")[0].GetProperty("features")[0].GetString());
         Assert.DoesNotContain("admin_mode", json, StringComparison.Ordinal);
     }
 

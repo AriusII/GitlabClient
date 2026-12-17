@@ -1175,6 +1175,10 @@ public sealed record UpdateApplicationSettingsRequest
 
     public string? ProjectRepositoriesBlobsBatchLimit { get; init; }
 
+    public string? ProjectRepositoriesBlameLimit { get; init; }
+
+    public string? ProjectRepositoriesBlameUnauthenticatedLimit { get; init; }
+
     public string? ProjectsApiLimit { get; init; }
 
     public string? ProjectMembersApiLimit { get; init; }

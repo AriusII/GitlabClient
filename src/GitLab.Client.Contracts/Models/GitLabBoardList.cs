@@ -15,6 +15,8 @@ public sealed record GitLabBoardList
 
     public GitLabSafeUser? Assignee { get; init; }
 
+    public long? StatusId { get; init; }
+
     public int? MaxIssueCount { get; init; }
 
     public int? MaxIssueWeight { get; init; }

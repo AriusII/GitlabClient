@@ -1,4 +1,10 @@
 #nullable enable
+GitLab.Client.Configuration.GitLabClientOptions.InitialRetryDelay.get -> System.TimeSpan
+GitLab.Client.Configuration.GitLabClientOptions.InitialRetryDelay.set -> void
+GitLab.Client.Configuration.GitLabClientOptions.MaxRetryAttempts.get -> int
+GitLab.Client.Configuration.GitLabClientOptions.MaxRetryAttempts.set -> void
+GitLab.Client.Configuration.GitLabClientOptions.MaxRetryDelay.get -> System.TimeSpan
+GitLab.Client.Configuration.GitLabClientOptions.MaxRetryDelay.set -> void
 GitLab.Client.Abstractions.IAccessRequestsClient.ApproveForGroupAsync(GitLab.Client.Domain.GroupId groupId, long userId, GitLab.Client.Models.Requests.ApproveAccessRequestRequest? request = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabMember!>!
 GitLab.Client.Abstractions.IAccessRequestsClient.ApproveForProjectAsync(GitLab.Client.Domain.ProjectId projectId, long userId, GitLab.Client.Models.Requests.ApproveAccessRequestRequest? request = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabMember!>!
 GitLab.Client.Abstractions.IAccessRequestsClient.ListForGroupAsync(GitLab.Client.Domain.GroupId groupId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<GitLab.Client.Models.Responses.GitLabAccessRequest!>!
@@ -467,6 +473,7 @@ GitLab.Client.Abstractions.INotificationSettingsClient.UpdateForGroupAsync(GitLa
 GitLab.Client.Abstractions.INotificationSettingsClient.UpdateForProjectAsync(GitLab.Client.Domain.ProjectId projectId, GitLab.Client.Models.Requests.UpdateNotificationSettingsRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabNotificationSettings!>!
 GitLab.Client.Abstractions.INotificationSettingsClient.UpdateGlobalAsync(GitLab.Client.Models.Requests.UpdateNotificationSettingsRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabNotificationSettings!>!
 GitLab.Client.Abstractions.IOrganizationsClient.CreateAsync(GitLab.Client.Models.Requests.CreateOrganizationRequest! request, GitLab.Client.Abstractions.GitLabFileUpload? avatar = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabOrganization!>!
+GitLab.Client.Abstractions.IOrganizationsClient.RestoreAsync(long organizationId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 GitLab.Client.Abstractions.IPackagesComposerClient.CreateAsync(GitLab.Client.Domain.ProjectId projectId, GitLab.Client.Models.Requests.ComposerPackageCreateRequest? request = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 GitLab.Client.Abstractions.IPackagesDebianClient.AuthorizePackageUploadAsync(GitLab.Client.Domain.ProjectId projectId, string! fileName, GitLab.Client.Models.Requests.AuthorizeDebianPackageUploadRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 GitLab.Client.Abstractions.IPackagesDebianClient.CreateDistributionForGroupAsync(GitLab.Client.Domain.GroupId groupId, GitLab.Client.Models.Requests.CreateDebianDistributionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabDebianDistribution!>!
@@ -792,6 +799,7 @@ GitLab.Client.Abstractions.IEventsClient.ListForUserAsync(string! userId, GitLab
 GitLab.Client.Abstractions.IGraphQLClient
 GitLab.Client.Abstractions.IGraphQLClient.ExecuteBatchAsync<TData>(System.Collections.Generic.IReadOnlyList<GitLab.Client.GraphQL.Protocol.GitLabGraphQLRequest!>! requests, System.Text.Json.Serialization.Metadata.JsonTypeInfo<GitLab.Client.GraphQL.Protocol.GitLabGraphQLResponse<TData>![]!>! responseTypeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.GraphQL.Protocol.GitLabGraphQLResponse<TData>![]!>!
 GitLab.Client.Abstractions.IGraphQLClient.ExecuteAsync<TData>(GitLab.Client.GraphQL.Protocol.GitLabGraphQLRequest! request, System.Text.Json.Serialization.Metadata.JsonTypeInfo<GitLab.Client.GraphQL.Protocol.GitLabGraphQLResponse<TData>!>! responseTypeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.GraphQL.Protocol.GitLabGraphQLResponse<TData>!>!
+GitLab.Client.Abstractions.IGraphQLClient.ExecuteMultipartAsync<TData>(GitLab.Client.GraphQL.Protocol.GitLabGraphQLRequest! request, GitLab.Client.Abstractions.GitLabFileUpload! file, System.Collections.Generic.IReadOnlyList<string!>! variablePaths, System.Text.Json.Serialization.Metadata.JsonTypeInfo<GitLab.Client.GraphQL.Protocol.GitLabGraphQLResponse<TData>!>! responseTypeInfo, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.GraphQL.Protocol.GitLabGraphQLResponse<TData>!>!
 GitLab.Client.Abstractions.IGraphQLClient.WorkItems.get -> GitLab.Client.Abstractions.IGraphQLWorkItemsClient!
 GitLab.Client.Abstractions.IGraphQLWorkItemsClient
 GitLab.Client.Abstractions.IGraphQLWorkItemsClient.CreateAsync(GitLab.Client.GraphQL.WorkItems.Mutations.GitLabWorkItemCreateInput! input, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.GraphQL.Protocol.GitLabGraphQLResponse<GitLab.Client.GraphQL.WorkItems.Mutations.GitLabWorkItemCreateMutationData!>!>!
@@ -882,3 +890,37 @@ GitLab.Client.Abstractions.IVulnerabilitiesClient.RevertAsync(long vulnerability
 GitLab.Client.Abstractions.IVulnerabilitiesClient.UpdateAiDetectionAsync(long vulnerabilityId, GitLab.Client.Models.Requests.UpdateVulnerabilityAiDetectionRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 static Microsoft.Extensions.DependencyInjection.GitLabClientServiceCollectionExtensions.AddGitLabClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, Microsoft.Extensions.Configuration.IConfiguration! configuration, string! sectionName = "GitLab") -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
 static Microsoft.Extensions.DependencyInjection.GitLabClientServiceCollectionExtensions.AddGitLabClient(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services, System.Action<GitLab.Client.Configuration.GitLabClientOptions!>! configureOptions) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
+GitLab.Client.Models.CreateBoardListRequest.StatusId.get -> long?
+GitLab.Client.Models.CreateBoardListRequest.StatusId.init -> void
+GitLab.Client.Models.GitLabBoardList.StatusId.get -> long?
+GitLab.Client.Models.GitLabBoardList.StatusId.init -> void
+GitLab.Client.Models.GitLabMetadata.Plan.get -> string?
+GitLab.Client.Models.GitLabMetadata.Plan.init -> void
+GitLab.Client.Models.ProjectSearchListOptions.AuthorUsername.get -> string?
+GitLab.Client.Models.ProjectSearchListOptions.AuthorUsername.init -> void
+GitLab.Client.Models.ProjectSearchListOptions.LabelName.get -> string?
+GitLab.Client.Models.ProjectSearchListOptions.LabelName.init -> void
+GitLab.Client.Models.ProjectSearchListOptions.NotLabelName.get -> string?
+GitLab.Client.Models.ProjectSearchListOptions.NotLabelName.init -> void
+GitLab.Client.Models.ProjectSearchListOptions.OrderBy.get -> string?
+GitLab.Client.Models.ProjectSearchListOptions.OrderBy.init -> void
+GitLab.Client.Models.ProjectSearchListOptions.Sort.get -> string?
+GitLab.Client.Models.ProjectSearchListOptions.Sort.init -> void
+GitLab.Client.Models.ProjectSearchListOptions.SourceBranch.get -> string?
+GitLab.Client.Models.ProjectSearchListOptions.SourceBranch.init -> void
+GitLab.Client.Models.ProjectSearchListOptions.TargetBranch.get -> string?
+GitLab.Client.Models.ProjectSearchListOptions.TargetBranch.init -> void
+GitLab.Client.Models.SearchListOptions.AuthorUsername.get -> string?
+GitLab.Client.Models.SearchListOptions.AuthorUsername.init -> void
+GitLab.Client.Models.SearchListOptions.LabelName.get -> string?
+GitLab.Client.Models.SearchListOptions.LabelName.init -> void
+GitLab.Client.Models.SearchListOptions.NotLabelName.get -> string?
+GitLab.Client.Models.SearchListOptions.NotLabelName.init -> void
+GitLab.Client.Models.SearchListOptions.OrderBy.get -> string?
+GitLab.Client.Models.SearchListOptions.OrderBy.init -> void
+GitLab.Client.Models.SearchListOptions.Sort.get -> string?
+GitLab.Client.Models.SearchListOptions.Sort.init -> void
+GitLab.Client.Models.SearchListOptions.SourceBranch.get -> string?
+GitLab.Client.Models.SearchListOptions.SourceBranch.init -> void
+GitLab.Client.Models.SearchListOptions.TargetBranch.get -> string?
+GitLab.Client.Models.SearchListOptions.TargetBranch.init -> void

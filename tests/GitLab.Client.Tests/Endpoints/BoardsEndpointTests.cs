@@ -90,6 +90,7 @@ public sealed class BoardsEndpointTests
                                        "lists": [
                                          {
                                            "id": 546,
+                                           "status_id": 88,
                                            "position": 1,
                                            "max_issue_count": 0,
                                            "max_issue_weight": 0,
@@ -141,6 +142,7 @@ public sealed class BoardsEndpointTests
     private const string BoardListJson = """
                                          {
                                            "id": 546,
+                                           "status_id": 88,
                                            "position": 1,
                                            "max_issue_count": 5,
                                            "max_issue_weight": 20,
@@ -247,6 +249,7 @@ public sealed class BoardsEndpointTests
 
         GitLabBoardList labelList = board.Lists[0];
         Assert.Equal(546, labelList.Id);
+        Assert.Equal(88, labelList.StatusId);
         Assert.Equal(1, labelList.Position);
         Assert.Equal("all_metrics", labelList.LimitMetric);
         Assert.Equal(0, labelList.MaxIssueCount);
@@ -517,6 +520,7 @@ public sealed class BoardsEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/projects/12/boards/1/lists/546",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal(546, list.Id);
+        Assert.Equal(88, list.StatusId);
         Assert.Equal("Testing", list.Label?.Name);
     }
 
@@ -545,7 +549,7 @@ public sealed class BoardsEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/projects/12/boards/1/lists",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
 
-        // Exactly one scope id goes on the wire; the other three are omitted, not nulled.
+        // Exactly one scope id goes on the wire; the other four are omitted, not nulled.
         Assert.Equal("""{"label_id":69}""", sentBody);
         Assert.Equal(546, list.Id);
     }
@@ -572,7 +576,8 @@ public sealed class BoardsEndpointTests
             new() { LabelId = 69 },
             new() { MilestoneId = 44 },
             new() { IterationId = 53 },
-            new() { AssigneeId = 7 }
+            new() { AssigneeId = 7 },
+            new() { StatusId = 88 }
         ];
 
         foreach (CreateBoardListRequest request in requests)
@@ -587,7 +592,8 @@ public sealed class BoardsEndpointTests
             "{\"label_id\":69}",
             "{\"milestone_id\":44}",
             "{\"iteration_id\":53}",
-            "{\"assignee_id\":7}"
+            "{\"assignee_id\":7}",
+            "{\"status_id\":88}"
         ], sentBodies);
         Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
         Assert.Equal("https://gitlab.example/api/v4/projects/12/boards/1/lists",
@@ -874,6 +880,7 @@ public sealed class BoardsEndpointTests
 
         GitLabBoardList list = Assert.Single(lists);
         Assert.Equal(546, list.Id);
+        Assert.Equal(88, list.StatusId);
         Assert.Equal(1, list.Position);
         Assert.Equal("Testing", list.Label?.Name);
         Assert.Equal("issue_count", list.LimitMetric);
@@ -924,7 +931,7 @@ public sealed class BoardsEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/groups/5/boards/1/lists",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
 
-        // The three scope ids that were not set must be omitted: GitLab rejects a body carrying more than one.
+        // The four scope ids that were not set must be omitted: GitLab rejects a body carrying more than one.
         Assert.Equal("""{"label_id":69}""", sentBody);
         Assert.Equal(546, list.Id);
     }
