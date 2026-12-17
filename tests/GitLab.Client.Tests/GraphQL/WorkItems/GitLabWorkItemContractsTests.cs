@@ -75,10 +75,34 @@ public sealed class GitLabWorkItemContractsTests
             new GitLabWorkItemTypesQueryVariables("group/project", -1));
         ArgumentException blankCursor = Assert.Throws<ArgumentException>(() =>
             new GitLabWorkItemsQueryVariables("group/project", after: " "));
+        ArgumentException mixedDirections = Assert.Throws<ArgumentException>(() =>
+            new GitLabWorkItemTypesQueryVariables("group/project", first: 20, last: 20));
 
         Assert.Equal("first", zeroPage.ParamName);
         Assert.Equal("first", negativePage.ParamName);
         Assert.Equal("after", blankCursor.ParamName);
+        Assert.Null(mixedDirections.ParamName);
+    }
+
+    [Fact]
+    public void CursorPage_ForwardAndBackwardFactories_ValidateRelayShapes()
+    {
+        GitLabGraphQLCursorPage forward = GitLabGraphQLCursorPage.Forward(20, "cursor-after");
+        GitLabGraphQLCursorPage backward = GitLabGraphQLCursorPage.Backward(15, "cursor-before");
+
+        Assert.Equal(20, forward.First);
+        Assert.Equal("cursor-after", forward.After);
+        Assert.Null(forward.Last);
+        Assert.Null(forward.Before);
+
+        Assert.Equal(15, backward.Last);
+        Assert.Equal("cursor-before", backward.Before);
+        Assert.Null(backward.First);
+        Assert.Null(backward.After);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => GitLabGraphQLCursorPage.Forward(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            GitLabGraphQLCursorPage.Forward(GitLabGraphQLCursorPage.RecommendedMaxPageSize + 1));
     }
 
     [Fact]

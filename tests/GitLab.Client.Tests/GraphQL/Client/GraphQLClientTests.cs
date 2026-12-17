@@ -131,6 +131,97 @@ public sealed class GraphQLClientTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_WithTypedConvenienceOverload_SerializesVariablesAndOperationName()
+    {
+        string? requestBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            requestBody = request.Content?.ReadAsStringAsync(TestContext.Current.CancellationToken)
+                .GetAwaiter().GetResult();
+            return JsonResponse(HttpStatusCode.OK, """{ "data": { "project": { "name": "Client SDK" } } }""");
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
+        GraphQLClient client = CreateClient(httpClient);
+
+        GitLabGraphQLResponse<GraphQLClientTestData> response = await client.ExecuteAsync(
+            ProjectDocument,
+            new GraphQLClientTestVariables { FullPath = "group/client-sdk" },
+            GraphQLClientTestJsonContext.Default.GraphQLClientTestVariables,
+            ResponseTypeInfo,
+            "Project",
+            TestContext.Current.CancellationToken);
+
+        using JsonDocument body = JsonDocument.Parse(Assert.IsType<string>(requestBody));
+        Assert.Equal("Project", body.RootElement.GetProperty("operationName").GetString());
+        Assert.Equal("group/client-sdk", body.RootElement.GetProperty("variables").GetProperty("fullPath").GetString());
+        Assert.Equal("Client SDK", response.Data?.Project?.Name);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_RejectedSubscriptionDocument_ThrowsNotSupportedExceptionBeforeSending()
+    {
+        using StubHttpMessageHandler handler = new(_ =>
+            throw new InvalidOperationException("Subscription requests must not reach HTTP."));
+        using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
+        GraphQLClient client = CreateClient(httpClient);
+
+        NotSupportedException exception = await Assert.ThrowsAsync<NotSupportedException>(() =>
+            client.ExecuteAsync(
+                "subscription WorkItemUpdates { workItemUpdated { id } }",
+                ResponseTypeInfo,
+                cancellationToken: TestContext.Current.CancellationToken));
+
+        Assert.Contains("/-/cable", exception.Message, StringComparison.Ordinal);
+        Assert.Null(handler.LastRequest);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_WithHttp401_UsesAuthenticationException()
+    {
+        using StubHttpMessageHandler handler = new(_ => JsonResponse(HttpStatusCode.Unauthorized,
+            """{ "message": "401 Unauthorized" }"""));
+        using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
+        GraphQLClient client = CreateClient(httpClient);
+
+        GitLabAuthenticationException exception = await Assert.ThrowsAsync<GitLabAuthenticationException>(() =>
+            client.ExecuteAsync(CreateProjectRequest(), ResponseTypeInfo, TestContext.Current.CancellationToken));
+
+        Assert.Equal(HttpMethod.Post, exception.RequestMethod);
+        Assert.Equal(new Uri("https://gitlab.example/api/graphql"), exception.RequestUri);
+    }
+
+    [Fact]
+    public async Task ExecuteAsync_WithGraphQLValidationError_PreservesErrorsAndNullData()
+    {
+        const string responseJson = """
+                                    {
+                                      "data": null,
+                                      "errors": [
+                                        {
+                                          "message": "Field 'workItemz' doesn't exist on type 'Query'.",
+                                          "locations": [{ "line": 2, "column": 3 }],
+                                          "extensions": { "code": "undefinedField" }
+                                        }
+                                      ]
+                                    }
+                                    """;
+        using StubHttpMessageHandler handler = new(_ => JsonResponse(HttpStatusCode.OK, responseJson));
+        using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
+        GraphQLClient client = CreateClient(httpClient);
+
+        GitLabGraphQLResponse<GraphQLClientTestData> response = await client.ExecuteAsync(
+            CreateProjectRequest(),
+            ResponseTypeInfo,
+            TestContext.Current.CancellationToken);
+
+        Assert.Null(response.Data);
+        GitLabGraphQLError error = Assert.Single(response.Errors!);
+        Assert.Equal("Field 'workItemz' doesn't exist on type 'Query'.", error.Message);
+        Assert.Equal(2, Assert.Single(error.Locations!).Line);
+        Assert.Equal("undefinedField", error.Extensions?.GetProperty("code").GetString());
+    }
+
+    [Fact]
     public async Task ExecuteMultipartAsync_PostsOperationsMapAndFileParts()
     {
         string? operations = null;

@@ -13,6 +13,11 @@ namespace GitLab.Client.Abstractions;
 ///     <see cref="GitLabGraphQLResponse{TData}" /> consumed by the document; this keeps the escape hatch
 ///     Native-AOT and trimming safe without reflection-based JSON serialization.
 ///     <para>
+///         GraphQL subscriptions are intentionally out of scope for this HTTP client. GitLab delivers
+///         subscriptions over Action Cable (<c>/-/cable</c>, <c>GraphqlChannel</c>), not via GraphQL-over-HTTP.
+///         Use query and mutation operations here.
+///     </para>
+///     <para>
 ///         A successful HTTP response can contain both partial <c>data</c> and top-level GraphQL
 ///         <c>errors</c>. Those errors are deliberately returned in the response envelope rather than
 ///         converted to a REST transport exception. Non-success HTTP responses still use the library's
@@ -26,6 +31,46 @@ public interface IGraphQLClient
     ///     callers can inspect both partial data and GraphQL errors.
     /// </summary>
     IGraphQLWorkItemsClient WorkItems { get; }
+
+    /// <summary>
+    ///     Creates and executes one typed GraphQL query or mutation document with source-generated variables and
+    ///     response metadata.
+    /// </summary>
+    /// <typeparam name="TVariables">The operation-specific variables contract.</typeparam>
+    /// <typeparam name="TData">The data shape selected by the GraphQL document.</typeparam>
+    /// <param name="query">The GraphQL document text.</param>
+    /// <param name="variables">The operation-specific variables object.</param>
+    /// <param name="variablesTypeInfo">Source-generated metadata for <typeparamref name="TVariables" />.</param>
+    /// <param name="responseTypeInfo">
+    ///     Source-generated metadata for the exact closed response envelope selected by the document.
+    /// </param>
+    /// <param name="operationName">Optional operation name for multi-operation documents.</param>
+    /// <param name="cancellationToken">Cancels the HTTP operation.</param>
+    /// <returns>The GraphQL response envelope, including any partial data and top-level errors.</returns>
+    Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TVariables, TData>(
+        string query,
+        TVariables variables,
+        JsonTypeInfo<TVariables> variablesTypeInfo,
+        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        string? operationName = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Creates and executes one GraphQL query or mutation document without variables.
+    /// </summary>
+    /// <typeparam name="TData">The data shape selected by the GraphQL document.</typeparam>
+    /// <param name="query">The GraphQL document text.</param>
+    /// <param name="responseTypeInfo">
+    ///     Source-generated metadata for the exact closed response envelope selected by the document.
+    /// </param>
+    /// <param name="operationName">Optional operation name for multi-operation documents.</param>
+    /// <param name="cancellationToken">Cancels the HTTP operation.</param>
+    /// <returns>The GraphQL response envelope, including any partial data and top-level errors.</returns>
+    Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TData>(
+        string query,
+        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        string? operationName = null,
+        CancellationToken cancellationToken = default);
 
     /// <summary>Executes one GraphQL query or mutation document.</summary>
     /// <typeparam name="TData">The data shape selected by the GraphQL document.</typeparam>

@@ -40,7 +40,9 @@ public sealed class GitLabGraphQLJsonContextRegistrationTests
             [typeof(GitLabWorkItemWidgetProfile)] =
                 "A client-side selection profile, not a GraphQL variable or response member.",
             [typeof(GitLabWorkItemRelativePosition)] =
-                "Serialized manually by GitLabWorkItemHierarchyUpdateWidgetInputJsonConverter."
+                "Serialized manually by GitLabWorkItemHierarchyUpdateWidgetInputJsonConverter.",
+            [typeof(GitLabGraphQLCursorPage)] =
+                "A client-side paging helper converted to variables before JSON serialization."
         };
 
     [Fact]

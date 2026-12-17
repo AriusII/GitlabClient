@@ -33,6 +33,40 @@ public sealed record GitLabGraphQLRequest
     public string? OperationName { get; init; }
 
     /// <summary>
+    ///     Creates a GraphQL query request without variables.
+    /// </summary>
+    /// <param name="query">The non-empty GraphQL query document.</param>
+    /// <param name="operationName">The optional operation name.</param>
+    /// <returns>A request envelope ready for source-generated JSON serialization.</returns>
+    public static GitLabGraphQLRequest CreateQuery(string query, string? operationName = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(query);
+
+        return new GitLabGraphQLRequest
+        {
+            Query = query,
+            OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName
+        };
+    }
+
+    /// <summary>
+    ///     Creates a GraphQL mutation request without variables.
+    /// </summary>
+    /// <param name="mutation">The non-empty GraphQL mutation document.</param>
+    /// <param name="operationName">The optional operation name.</param>
+    /// <returns>A request envelope ready for source-generated JSON serialization.</returns>
+    public static GitLabGraphQLRequest CreateMutation(string mutation, string? operationName = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(mutation);
+
+        return new GitLabGraphQLRequest
+        {
+            Query = mutation,
+            OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName
+        };
+    }
+
+    /// <summary>
     ///     Creates a GraphQL request while serializing <paramref name="variables" /> with explicitly supplied
     ///     source-generated metadata.
     /// </summary>
@@ -62,5 +96,31 @@ public sealed record GitLabGraphQLRequest
             Variables = JsonSerializer.SerializeToElement(variables, variablesTypeInfo),
             OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName
         };
+    }
+
+    /// <summary>
+    ///     Returns a copy of this request with a normalized operation name.
+    /// </summary>
+    /// <param name="operationName">The optional operation name.</param>
+    /// <returns>A copied request with <paramref name="operationName" /> applied.</returns>
+    public GitLabGraphQLRequest WithOperationName(string? operationName)
+    {
+        return this with { OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName };
+    }
+
+    /// <summary>
+    ///     Returns a copy of this request with variables serialized through source-generated metadata.
+    /// </summary>
+    /// <typeparam name="TVariables">The operation-specific GraphQL variables contract.</typeparam>
+    /// <param name="variables">The variables object to include in the request envelope.</param>
+    /// <param name="variablesTypeInfo">
+    ///     Source-generated metadata for <typeparamref name="TVariables" /> from a caller-owned
+    ///     <see cref="JsonSerializerContext" />.
+    /// </param>
+    /// <returns>A copied request with serialized variables attached.</returns>
+    public GitLabGraphQLRequest WithVariables<TVariables>(TVariables variables, JsonTypeInfo<TVariables> variablesTypeInfo)
+    {
+        ArgumentNullException.ThrowIfNull(variablesTypeInfo);
+        return this with { Variables = JsonSerializer.SerializeToElement(variables, variablesTypeInfo) };
     }
 }

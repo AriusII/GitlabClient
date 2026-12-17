@@ -58,6 +58,38 @@ public sealed class GitLabGraphQLProtocolTests
     }
 
     [Fact]
+    public void QueryAndMutation_FactoryMethods_CreateNormalizedEnvelopesWithoutVariables()
+    {
+        GitLabGraphQLRequest query = GitLabGraphQLRequest.CreateQuery("query { currentUser { id } }", "CurrentUser");
+        GitLabGraphQLRequest mutation = GitLabGraphQLRequest.CreateMutation(
+            "mutation { workItemDelete(input: { id: \"gid://gitlab/WorkItem/1\" }) { errors } }");
+
+        Assert.Equal("query { currentUser { id } }", query.Query);
+        Assert.Equal("CurrentUser", query.OperationName);
+        Assert.Null(query.Variables);
+        Assert.Equal("mutation { workItemDelete(input: { id: \"gid://gitlab/WorkItem/1\" }) { errors } }",
+            mutation.Query);
+        Assert.Null(mutation.OperationName);
+        Assert.Null(mutation.Variables);
+    }
+
+    [Fact]
+    public void WithVariablesAndWithOperationName_CopyAndNormalizeTheRequest()
+    {
+        GitLabGraphQLRequest request = GitLabGraphQLRequest.CreateQuery(
+                "query GetWorkItem($namespaceFullPath: ID!, $workItemIid: String!) { workItem { id } }")
+            .WithVariables(CreateVariables(), GraphQLProtocolTestJsonContext.Default.GraphQLProtocolVariables)
+            .WithOperationName("GetWorkItem");
+
+        string json = JsonSerializer.Serialize(request, GitLabGraphQLJsonContext.Default.GitLabGraphQLRequest);
+        using JsonDocument document = JsonDocument.Parse(json);
+
+        Assert.Equal("GetWorkItem", request.OperationName);
+        Assert.Equal("group/project",
+            document.RootElement.GetProperty("variables").GetProperty("namespaceFullPath").GetString());
+    }
+
+    [Fact]
     public void Create_RejectsANullQuery()
     {
         ArgumentNullException exception = Assert.Throws<ArgumentNullException>(() =>

@@ -14,7 +14,35 @@ namespace GitLab.Client.Endpoints;
 internal sealed partial class GraphQLClient(IGitLabGraphQLConnection connection)
     : IGraphQLClient, IGraphQLWorkItemsClient
 {
+    private const string SubscriptionOperationPrefix = "subscription";
+
     public IGraphQLWorkItemsClient WorkItems => this;
+
+    public Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TVariables, TData>(
+        string query,
+        TVariables variables,
+        JsonTypeInfo<TVariables> variablesTypeInfo,
+        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        string? operationName = null,
+        CancellationToken cancellationToken = default)
+    {
+        return ExecuteAsync(
+            GitLabGraphQLRequest.Create(query, variables, variablesTypeInfo, operationName),
+            responseTypeInfo,
+            cancellationToken);
+    }
+
+    public Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TData>(
+        string query,
+        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        string? operationName = null,
+        CancellationToken cancellationToken = default)
+    {
+        return ExecuteAsync(
+            GitLabGraphQLRequest.CreateQuery(query, operationName),
+            responseTypeInfo,
+            cancellationToken);
+    }
 
     public Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TData>(
         GitLabGraphQLRequest request,
@@ -102,5 +130,29 @@ internal sealed partial class GraphQLClient(IGitLabGraphQLConnection connection)
     private static void ValidateRequest(GitLabGraphQLRequest request)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(request.Query, nameof(GitLabGraphQLRequest.Query));
+
+        if (IsSubscriptionDocument(request.Query))
+        {
+            throw new NotSupportedException(
+                "GitLab GraphQL subscriptions are not supported over HTTP. Use Action Cable GraphqlChannel at /-/cable.");
+        }
+    }
+
+    private static bool IsSubscriptionDocument(string query)
+    {
+        ReadOnlySpan<char> remaining = query.AsSpan().TrimStart();
+
+        while (!remaining.IsEmpty && remaining[0] == '#')
+        {
+            int newlineIndex = remaining.IndexOfAny('\r', '\n');
+            if (newlineIndex < 0)
+            {
+                return false;
+            }
+
+            remaining = remaining[(newlineIndex + 1)..].TrimStart();
+        }
+
+        return remaining.StartsWith(SubscriptionOperationPrefix.AsSpan(), StringComparison.Ordinal);
     }
 }

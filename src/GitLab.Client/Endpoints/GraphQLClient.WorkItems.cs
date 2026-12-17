@@ -26,12 +26,6 @@ internal sealed partial class GraphQLClient
                                                  updatedAt
                                                  closedAt
                                                  webUrl
-                                                 author {
-                                                   id
-                                                   name
-                                                   username
-                                                   webUrl
-                                                 }
                                                  workItemType {
                                                    id
                                                    name
@@ -84,7 +78,7 @@ internal sealed partial class GraphQLClient
                                                          description
                                                          startDate
                                                          dueDate
-                                                         webUrl
+                                                         webUrl: webPath
                                                        }
                                                      }
                                                    """;
@@ -202,11 +196,11 @@ internal sealed partial class GraphQLClient
         """;
 
     private const string GetWorkItemTypesDocument = """
-                                                    query GetWorkItemTypes($fullPath: ID!, $first: Int, $after: String) {
-                                                      namespace(fullPath: $fullPath) {
+                                                    query GetWorkItemTypes($fullPath: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+                                                      namespace: group(fullPath: $fullPath) {
                                                         id
                                                         fullPath
-                                                        workItemTypes(first: $first, after: $after) {
+                                                        workItemTypes(first: $first, after: $after, last: $last, before: $before) {
                                                           nodes {
                                                             id
                                                             name
@@ -234,7 +228,7 @@ internal sealed partial class GraphQLClient
         }
 
         query GetWorkItemByLocator($fullPath: ID!, $iid: String!) {
-          namespace(fullPath: $fullPath) {
+          namespace: group(fullPath: $fullPath) {
             id
             fullPath
             workItem(iid: $iid) {
@@ -243,11 +237,11 @@ internal sealed partial class GraphQLClient
                                         }
                                       }
 
-                                      query ListWorkItems($fullPath: ID!, $first: Int, $after: String) {
-                                        namespace(fullPath: $fullPath) {
+                                      query ListWorkItems($fullPath: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+                                        namespace: group(fullPath: $fullPath) {
                                           id
                                           fullPath
-                                          workItems(first: $first, after: $after) {
+                                          workItems(first: $first, after: $after, last: $last, before: $before) {
                                             nodes {
                                       """ + CoreWorkItemSelection + """
                                                                           }
@@ -270,7 +264,7 @@ internal sealed partial class GraphQLClient
         }
 
         query GetWorkItemByLocator($fullPath: ID!, $iid: String!) {
-          namespace(fullPath: $fullPath) {
+          namespace: group(fullPath: $fullPath) {
             id
             fullPath
             workItem(iid: $iid) {
@@ -279,11 +273,11 @@ internal sealed partial class GraphQLClient
                                             }
                                           }
 
-                                          query ListWorkItems($fullPath: ID!, $first: Int, $after: String) {
-                                            namespace(fullPath: $fullPath) {
+                                          query ListWorkItems($fullPath: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+                                            namespace: group(fullPath: $fullPath) {
                                               id
                                               fullPath
-                                              workItems(first: $first, after: $after) {
+                                              workItems(first: $first, after: $after, last: $last, before: $before) {
                                                 nodes {
                                           """ + StandardWorkItemSelection + """
                                                                                   }
@@ -306,7 +300,7 @@ internal sealed partial class GraphQLClient
         }
 
         query GetWorkItemByLocator($fullPath: ID!, $iid: String!) {
-          namespace(fullPath: $fullPath) {
+          namespace: group(fullPath: $fullPath) {
             id
             fullPath
             workItem(iid: $iid) {
@@ -315,11 +309,11 @@ internal sealed partial class GraphQLClient
                                             }
                                           }
 
-                                          query ListWorkItems($fullPath: ID!, $first: Int, $after: String) {
-                                            namespace(fullPath: $fullPath) {
+                                          query ListWorkItems($fullPath: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+                                            namespace: group(fullPath: $fullPath) {
                                               id
                                               fullPath
-                                              workItems(first: $first, after: $after) {
+                                              workItems(first: $first, after: $after, last: $last, before: $before) {
                                                 nodes {
                                           """ + PlanningWorkItemSelection + """
                                                                                   }
@@ -342,7 +336,7 @@ internal sealed partial class GraphQLClient
         }
 
         query GetWorkItemByLocator($fullPath: ID!, $iid: String!) {
-          namespace(fullPath: $fullPath) {
+          namespace: group(fullPath: $fullPath) {
             id
             fullPath
             workItem(iid: $iid) {
@@ -351,11 +345,11 @@ internal sealed partial class GraphQLClient
                                             }
                                           }
 
-                                          query ListWorkItems($fullPath: ID!, $first: Int, $after: String) {
-                                            namespace(fullPath: $fullPath) {
+                                          query ListWorkItems($fullPath: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+                                            namespace: group(fullPath: $fullPath) {
                                               id
                                               fullPath
-                                              workItems(first: $first, after: $after) {
+                                              workItems(first: $first, after: $after, last: $last, before: $before) {
                                                 nodes {
                                           """ + UltimateWorkItemSelection + """
                                                                                   }
@@ -378,7 +372,7 @@ internal sealed partial class GraphQLClient
         }
 
         query GetWorkItemByLocator($fullPath: ID!, $iid: String!) {
-          namespace(fullPath: $fullPath) {
+          namespace: group(fullPath: $fullPath) {
             id
             fullPath
             workItem(iid: $iid) {
@@ -387,11 +381,11 @@ internal sealed partial class GraphQLClient
                                                  }
                                                }
 
-                                               query ListWorkItems($fullPath: ID!, $first: Int, $after: String) {
-                                                 namespace(fullPath: $fullPath) {
+                                               query ListWorkItems($fullPath: ID!, $first: Int, $after: String, $last: Int, $before: String) {
+                                                 namespace: group(fullPath: $fullPath) {
                                                    id
                                                    fullPath
-                                                   workItems(first: $first, after: $after) {
+                                                   workItems(first: $first, after: $after, last: $last, before: $before) {
                                                      nodes {
                                                """ + ComprehensiveWorkItemSelection + """
               }
@@ -443,6 +437,20 @@ internal sealed partial class GraphQLClient
                                                   }
                                                   """;
 
+    internal static IReadOnlyDictionary<string, string> CuratedSchemaDocuments { get; } =
+        new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["GetWorkItemTypes"] = GetWorkItemTypesDocument,
+            ["CoreWorkItems"] = CoreWorkItemsQueryDocument,
+            ["StandardWorkItems"] = StandardWorkItemsQueryDocument,
+            ["PlanningWorkItems"] = PlanningWorkItemsQueryDocument,
+            ["UltimateWorkItems"] = UltimateWorkItemsQueryDocument,
+            ["ComprehensiveWorkItems"] = ComprehensiveWorkItemsQueryDocument,
+            ["CreateWorkItem"] = CreateWorkItemDocument,
+            ["UpdateWorkItem"] = UpdateWorkItemDocument,
+            ["DeleteWorkItem"] = DeleteWorkItemDocument
+        };
+
     public Task<GitLabGraphQLResponse<GitLabWorkItemTypesQueryData>> GetTypesAsync(
         string namespacePath,
         int? first = null,
@@ -450,6 +458,23 @@ internal sealed partial class GraphQLClient
         CancellationToken cancellationToken = default)
     {
         GitLabWorkItemTypesQueryVariables variables = new(namespacePath, first, after);
+
+        return ExecuteWorkItemAsync(
+            GetWorkItemTypesDocument,
+            variables,
+            GitLabGraphQLJsonContext.Default.GitLabWorkItemTypesQueryVariables,
+            GitLabGraphQLJsonContext.Default.GitLabGraphQLResponseGitLabWorkItemTypesQueryData,
+            "GetWorkItemTypes",
+            cancellationToken);
+    }
+
+    public Task<GitLabGraphQLResponse<GitLabWorkItemTypesQueryData>> GetTypesAsync(
+        string namespacePath,
+        GitLabGraphQLCursorPage page,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        GitLabWorkItemTypesQueryVariables variables = new(namespacePath, page.First, page.After, page.Last, page.Before);
 
         return ExecuteWorkItemAsync(
             GetWorkItemTypesDocument,
@@ -523,6 +548,32 @@ internal sealed partial class GraphQLClient
         CancellationToken cancellationToken = default)
     {
         GitLabWorkItemsQueryVariables variables = new(namespacePath, first, after);
+
+        return ExecuteWorkItemAsync(
+            GetWorkItemsQueryDocument(widgetProfile),
+            variables,
+            GitLabGraphQLJsonContext.Default.GitLabWorkItemsQueryVariables,
+            GitLabGraphQLJsonContext.Default.GitLabGraphQLResponseGitLabWorkItemsQueryData,
+            "ListWorkItems",
+            cancellationToken);
+    }
+
+    public Task<GitLabGraphQLResponse<GitLabWorkItemsQueryData>> ListAsync(
+        string namespacePath,
+        GitLabGraphQLCursorPage page,
+        CancellationToken cancellationToken = default)
+    {
+        return ListAsync(namespacePath, page, GitLabWorkItemWidgetProfile.Core, cancellationToken);
+    }
+
+    public Task<GitLabGraphQLResponse<GitLabWorkItemsQueryData>> ListAsync(
+        string namespacePath,
+        GitLabGraphQLCursorPage page,
+        GitLabWorkItemWidgetProfile widgetProfile,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+        GitLabWorkItemsQueryVariables variables = new(namespacePath, page.First, page.After, page.Last, page.Before);
 
         return ExecuteWorkItemAsync(
             GetWorkItemsQueryDocument(widgetProfile),

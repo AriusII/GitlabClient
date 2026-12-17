@@ -32,6 +32,16 @@ public interface IGraphQLWorkItemsClient
         string? after = null,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets one Relay cursor page of the work-item types available to a project or group namespace.</summary>
+    /// <param name="namespacePath">The project or group full path.</param>
+    /// <param name="page">Forward or backward Relay cursor arguments.</param>
+    /// <param name="cancellationToken">Cancels the HTTP operation.</param>
+    /// <returns>The GraphQL envelope containing the selected namespace and type page.</returns>
+    Task<GitLabGraphQLResponse<GitLabWorkItemTypesQueryData>> GetTypesAsync(
+        string namespacePath,
+        GitLabGraphQLCursorPage page,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Gets one work item from its opaque GraphQL global ID.</summary>
     /// <param name="id">The work item's opaque GraphQL global ID.</param>
     /// <param name="cancellationToken">Cancels the HTTP operation.</param>
@@ -80,6 +90,16 @@ public interface IGraphQLWorkItemsClient
         string? after = null,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Gets one Relay cursor page of work items belonging directly to a project or group namespace.</summary>
+    /// <param name="namespacePath">The project or group full path.</param>
+    /// <param name="page">Forward or backward Relay cursor arguments.</param>
+    /// <param name="cancellationToken">Cancels the HTTP operation.</param>
+    /// <returns>The GraphQL envelope containing the selected namespace and work-item page.</returns>
+    Task<GitLabGraphQLResponse<GitLabWorkItemsQueryData>> ListAsync(
+        string namespacePath,
+        GitLabGraphQLCursorPage page,
+        CancellationToken cancellationToken = default);
+
     /// <summary>Gets one cursor page of work items with an explicit closed widget profile.</summary>
     /// <param name="namespacePath">The project or group full path.</param>
     /// <param name="first">The positive maximum number of work items to return, or null for GitLab's default.</param>
@@ -91,6 +111,18 @@ public interface IGraphQLWorkItemsClient
         string namespacePath,
         int? first,
         string? after,
+        GitLabWorkItemWidgetProfile widgetProfile,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Gets one Relay cursor page of work items with an explicit closed widget profile.</summary>
+    /// <param name="namespacePath">The project or group full path.</param>
+    /// <param name="page">Forward or backward Relay cursor arguments.</param>
+    /// <param name="widgetProfile">The closed selection budget for optional work-item widgets.</param>
+    /// <param name="cancellationToken">Cancels the HTTP operation.</param>
+    /// <returns>The GraphQL envelope containing the requested core and widget projections for this page.</returns>
+    Task<GitLabGraphQLResponse<GitLabWorkItemsQueryData>> ListAsync(
+        string namespacePath,
+        GitLabGraphQLCursorPage page,
         GitLabWorkItemWidgetProfile widgetProfile,
         CancellationToken cancellationToken = default);
 

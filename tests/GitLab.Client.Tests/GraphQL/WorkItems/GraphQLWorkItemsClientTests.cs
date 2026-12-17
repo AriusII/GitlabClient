@@ -161,6 +161,32 @@ public sealed class GraphQLWorkItemsClientTests
     }
 
     [Fact]
+    public async Task GetTypesAsync_WithRelayCursorPage_SendsBackwardArguments()
+    {
+        string? requestBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            requestBody = request.Content?.ReadAsStringAsync(TestContext.Current.CancellationToken)
+                .GetAwaiter().GetResult();
+            return JsonResponse("""{ "data": { "namespace": { "workItemTypes": { "nodes": [] } } } }""");
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
+        GraphQLClient client = CreateClient(httpClient);
+
+        await client.WorkItems.GetTypesAsync(
+            "gitlab-org/gitlab",
+            GitLabGraphQLCursorPage.Backward(15, "before-type"),
+            TestContext.Current.CancellationToken);
+
+        using JsonDocument body = ParseRequestBody(requestBody);
+        JsonElement variables = body.RootElement.GetProperty("variables");
+        Assert.Equal(15, variables.GetProperty("last").GetInt32());
+        Assert.Equal("before-type", variables.GetProperty("before").GetString());
+        Assert.False(variables.TryGetProperty("first", out _));
+        Assert.False(variables.TryGetProperty("after", out _));
+    }
+
+    [Fact]
     public async Task ListAsync_UsesGraphQLCursorPagingAndPreservesPageInfoWithoutRestLinkHeaders()
     {
         string? requestBody = null;
@@ -485,6 +511,34 @@ public sealed class GraphQLWorkItemsClientTests
             StringComparison.Ordinal);
         Assert.DoesNotContain("cursor-104", body.RootElement.GetProperty("query").GetString(),
             StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ListAsync_WithRelayCursorPageAndProfile_SendsLastBeforeArguments()
+    {
+        string? requestBody = null;
+        using StubHttpMessageHandler handler = new(request =>
+        {
+            requestBody = request.Content?.ReadAsStringAsync(TestContext.Current.CancellationToken)
+                .GetAwaiter().GetResult();
+            return JsonResponse("""{ "data": { "namespace": { "workItems": { "nodes": [] } } } }""");
+        });
+        using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
+        GraphQLClient client = CreateClient(httpClient);
+
+        await client.WorkItems.ListAsync(
+            "group/backward",
+            GitLabGraphQLCursorPage.Backward(5, "before-105"),
+            GitLabWorkItemWidgetProfile.Standard,
+            TestContext.Current.CancellationToken);
+
+        using JsonDocument body = ParseRequestBody(requestBody);
+        JsonElement variables = body.RootElement.GetProperty("variables");
+        Assert.Equal(5, variables.GetProperty("last").GetInt32());
+        Assert.Equal("before-105", variables.GetProperty("before").GetString());
+        Assert.False(variables.TryGetProperty("first", out _));
+        Assert.False(variables.TryGetProperty("after", out _));
+        Assert.Contains("last: $last", body.RootElement.GetProperty("query").GetString(), StringComparison.Ordinal);
     }
 
     private static GraphQLClient CreateClient(HttpClient httpClient)

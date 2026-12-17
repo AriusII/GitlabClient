@@ -81,6 +81,10 @@ public sealed class GraphQLClientBatchTests
             [new GitLabGraphQLRequest { Query = null! }], ResponseTypeInfo, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<ArgumentException>(() => client.ExecuteBatchAsync(
             [new GitLabGraphQLRequest { Query = " \t\r\n" }], ResponseTypeInfo, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<NotSupportedException>(() => client.ExecuteBatchAsync(
+            [GitLabGraphQLRequest.CreateQuery("subscription WorkItemUpdates { workItemUpdated { id } }")],
+            ResponseTypeInfo,
+            TestContext.Current.CancellationToken));
 
         Assert.Null(handler.LastRequest);
     }

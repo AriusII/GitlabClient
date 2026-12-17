@@ -41,4 +41,8 @@
     <ProjectReference Include="..\..\generators\GitLab.Client.SourceGenerators\GitLab.Client.SourceGenerators.csproj"/>
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="GraphQL\Schema\v19.6.4\*.json" CopyToOutputDirectory="PreserveNewest"/>
+  </ItemGroup>
+
 </Project>
