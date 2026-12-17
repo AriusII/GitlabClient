@@ -24,7 +24,7 @@ internal static class GitLabFormFields
             throw new ArgumentException("A GitLab form request must serialize to a JSON object.", nameof(request));
         }
 
-        SortedDictionary<string, string> fields = new(StringComparer.Ordinal);
+        SortedDictionary<string, string> fields = [with(StringComparer.Ordinal)];
         AddObject(fields, root, null);
         return fields;
     }

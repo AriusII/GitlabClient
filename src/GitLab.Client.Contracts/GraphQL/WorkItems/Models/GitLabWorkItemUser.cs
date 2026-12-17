@@ -9,7 +9,7 @@ public sealed record GitLabWorkItemUser
 {
     /// <summary>The user's opaque GraphQL global ID, when resolved.</summary>
     [JsonPropertyName("id")]
-    public GitLabGraphQLGlobalId? Id { get; init; }
+    public GitLabGraphQlGlobalId? Id { get; init; }
 
     /// <summary>The user's display name, when resolved.</summary>
     [JsonPropertyName("name")]

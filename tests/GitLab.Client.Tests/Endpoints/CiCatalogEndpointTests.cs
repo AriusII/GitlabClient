@@ -5,7 +5,7 @@ public sealed class CiCatalogEndpointTests
     [Fact]
     public async Task PublishAsync_PostsToTheCatalogPublishRoute_AndDeserializesTheCatalogUrl()
     {
-        const string Json = """
+        const string json = """
                             { "catalog_url": "https://gitlab.example/explore/catalog/my-namespace/my-component" }
                             """;
 
@@ -15,7 +15,7 @@ public sealed class CiCatalogEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -40,7 +40,7 @@ public sealed class CiCatalogEndpointTests
     [Fact]
     public async Task PublishAsync_WithExplicitNullMetadata_PreservesTheRequiredNullableMember()
     {
-        const string Json = """{ "catalog_url": "https://gitlab.example/explore/catalog/component" }""";
+        const string json = """{ "catalog_url": "https://gitlab.example/explore/catalog/component" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -48,7 +48,7 @@ public sealed class CiCatalogEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -65,11 +65,11 @@ public sealed class CiCatalogEndpointTests
     [Fact]
     public async Task PublishAsync_OnErrorResponse_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": "Invalid metadata" }""";
+        const string json = """{ "message": "Invalid metadata" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.UnprocessableEntity)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

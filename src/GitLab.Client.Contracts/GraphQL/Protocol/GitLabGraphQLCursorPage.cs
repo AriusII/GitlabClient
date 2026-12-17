@@ -5,12 +5,12 @@ namespace GitLab.Client.GraphQL.Protocol;
 ///     This helper follows the standard Relay argument pairs:
 ///     <c>first</c>/<c>after</c> for forward paging and <c>last</c>/<c>before</c> for backward paging.
 /// </remarks>
-public sealed record GitLabGraphQLCursorPage
+public sealed record GitLabGraphQlCursorPage
 {
     /// <summary>The recommended maximum Relay page size used by GitLab GraphQL connections.</summary>
     public const int RecommendedMaxPageSize = 100;
 
-    private GitLabGraphQLCursorPage(int? first, int? last, string? after, string? before)
+    private GitLabGraphQlCursorPage(int? first, int? last, string? after, string? before)
     {
         if (first is <= 0)
         {
@@ -68,14 +68,14 @@ public sealed record GitLabGraphQLCursorPage
     public string? Before { get; }
 
     /// <summary>Creates forward Relay arguments (<c>first</c>/<c>after</c>).</summary>
-    public static GitLabGraphQLCursorPage Forward(int first, string? after = null)
+    public static GitLabGraphQlCursorPage Forward(int first, string? after = null)
     {
-        return new GitLabGraphQLCursorPage(first, null, after, null);
+        return new GitLabGraphQlCursorPage(first, null, after, null);
     }
 
     /// <summary>Creates backward Relay arguments (<c>last</c>/<c>before</c>).</summary>
-    public static GitLabGraphQLCursorPage Backward(int last, string? before = null)
+    public static GitLabGraphQlCursorPage Backward(int last, string? before = null)
     {
-        return new GitLabGraphQLCursorPage(null, last, null, before);
+        return new GitLabGraphQlCursorPage(null, last, null, before);
     }
 }

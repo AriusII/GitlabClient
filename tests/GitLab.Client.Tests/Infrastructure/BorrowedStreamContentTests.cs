@@ -5,7 +5,7 @@ public sealed class BorrowedStreamContentTests
     [Fact]
     public async Task CopyToAsync_RestoresTheSeekableSourcePosition()
     {
-        using MemoryStream source = new("prefix-payload"u8.ToArray());
+        using MemoryStream source = new([.. "prefix-payload"u8]);
         source.Position = "prefix-"u8.Length;
         long initialPosition = source.Position;
         using BorrowedStreamContent content = new(source);
@@ -21,7 +21,7 @@ public sealed class BorrowedStreamContentTests
     [Fact]
     public async Task CopyToAsync_WhenCancelled_RestoresTheSeekableSourcePosition()
     {
-        using MemoryStream source = new("prefix-payload"u8.ToArray());
+        using MemoryStream source = new([.. "prefix-payload"u8]);
         source.Position = "prefix-"u8.Length;
         long initialPosition = source.Position;
         using BorrowedStreamContent content = new(source);
@@ -39,7 +39,7 @@ public sealed class BorrowedStreamContentTests
     [Fact]
     public void CopyTo_RestoresTheSeekableSourcePosition()
     {
-        using MemoryStream source = new("prefix-payload"u8.ToArray());
+        using MemoryStream source = new([.. "prefix-payload"u8]);
         source.Position = "prefix-"u8.Length;
         long initialPosition = source.Position;
         using BorrowedStreamContent content = new(source);

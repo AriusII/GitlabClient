@@ -52,11 +52,11 @@ public sealed class AttestationsEndpointTests
     [Fact]
     public async Task DownloadAsync_OnMissingAttestation_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -73,7 +73,7 @@ public sealed class AttestationsEndpointTests
     [Fact]
     public async Task ListSigningCertificatesAsync_UsesPagingAndDeserializesCertificateDates()
     {
-        const string Json = """
+        const string json = """
                             [{
                               "id": 3,
                               "certificate": "-----BEGIN CERTIFICATE-----",
@@ -84,7 +84,7 @@ public sealed class AttestationsEndpointTests
                             """;
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         AttestationsClient repository = new(new GitLabApiConnection(httpClient));

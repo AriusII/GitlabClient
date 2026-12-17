@@ -685,7 +685,7 @@ internal sealed class GitLabApiConnection : IGitLabApiConnection
         GitLabFileUpload file,
         IReadOnlyDictionary<string, string>? formFields)
     {
-        MultipartFormDataContent content = new();
+        MultipartFormDataContent content = [];
 
         // Fields first, file last: GitLab's Grape parameter coercion does not care about part order, but a
         // server streaming the request can start acting on the metadata before the bytes arrive.
@@ -719,7 +719,7 @@ internal sealed class GitLabApiConnection : IGitLabApiConnection
     {
         ArgumentNullException.ThrowIfNull(formFields);
 
-        MultipartFormDataContent content = new();
+        MultipartFormDataContent content = [];
         foreach (KeyValuePair<string, string> field in formFields)
         {
             content.Add(new StringContent(field.Value), field.Key);

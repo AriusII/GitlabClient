@@ -10,5 +10,5 @@ public sealed record GitLabWorkItemMilestoneWidgetInput
     /// <summary>The milestone global ID to assign, or null to remove the assignment.</summary>
     [JsonPropertyName("milestoneId")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
-    public GitLabGraphQLGlobalId? MilestoneId { get; init; }
+    public GitLabGraphQlGlobalId? MilestoneId { get; init; }
 }

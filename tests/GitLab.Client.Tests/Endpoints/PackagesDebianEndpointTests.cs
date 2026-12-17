@@ -327,11 +327,11 @@ public sealed class PackagesDebianEndpointTests
     [Fact]
     public async Task GetInReleaseForProjectAsync_StreamsTheRawReleaseFile_WithoutTouchingTheSerializer()
     {
-        const string ReleaseBody = "Origin: Grep\nCodename: sid\n";
+        const string releaseBody = "Origin: Grep\nCodename: sid\n";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(ReleaseBody, Encoding.UTF8, "text/plain")
+            Content = new StringContent(releaseBody, Encoding.UTF8, "text/plain")
         });
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         GitLabApiConnection connection = new(httpClient);
@@ -347,7 +347,7 @@ public sealed class PackagesDebianEndpointTests
                 handler.LastRequest?.RequestUri?.AbsoluteUri);
 
             using StreamReader reader = new(response.Content);
-            Assert.Equal(ReleaseBody, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+            Assert.Equal(releaseBody, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
         }
     }
 
@@ -386,16 +386,16 @@ public sealed class PackagesDebianEndpointTests
         GitLabApiConnection connection = new(httpClient);
         PackagesDebianClient repository = new(connection);
 
-        const string Hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
+        const string hash = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
         GitLabFileResponse response = await repository.GetBinaryPackagesIndexByHashForProjectAsync(7, "sid",
-            "main", "amd64", Hash, TestContext.Current.CancellationToken);
+            "main", "amd64", hash, TestContext.Current.CancellationToken);
 
         await using (response.ConfigureAwait(true))
         {
             Assert.Equal(
                 "https://gitlab.example/api/v4/projects/7/packages/debian/dists/sid/main/binary-amd64/by-hash/SHA256/"
-                + Hash,
+                + hash,
                 handler.LastRequest?.RequestUri?.AbsoluteUri);
         }
     }
@@ -456,16 +456,16 @@ public sealed class PackagesDebianEndpointTests
         GitLabApiConnection connection = new(httpClient);
         PackagesDebianClient repository = new(connection);
 
-        const string FileName = "example_1.0.0~alpha2_amd64.deb";
+        const string fileName = "example_1.0.0~alpha2_amd64.deb";
 
         GitLabFileResponse response = await repository.DownloadPackageFileForProjectAsync(7, "sid", "e",
-            "example", "1.0.0~alpha2", FileName, TestContext.Current.CancellationToken);
+            "example", "1.0.0~alpha2", fileName, TestContext.Current.CancellationToken);
 
         await using (response.ConfigureAwait(true))
         {
             Assert.Equal(
                 "https://gitlab.example/api/v4/projects/7/packages/debian/pool/sid/e/example/1.0.0~alpha2/"
-                + FileName,
+                + fileName,
                 handler.LastRequest?.RequestUri?.AbsoluteUri);
             Assert.Equal("application/octet-stream", response.ContentType);
         }
@@ -532,17 +532,17 @@ public sealed class PackagesDebianEndpointTests
         GitLabApiConnection connection = new(httpClient);
         PackagesDebianClient repository = new(connection);
 
-        const string FileName = "example_1.0.0~alpha2_amd64.deb";
+        const string fileName = "example_1.0.0~alpha2_amd64.deb";
 
         await repository.AuthorizePackageUploadAsync(
             7,
-            FileName,
+            fileName,
             new AuthorizeDebianPackageUploadRequest { Component = "main", Distribution = "sid" },
             TestContext.Current.CancellationToken);
 
         Assert.Equal(HttpMethod.Put, handler.LastRequest?.Method);
         Assert.Equal(
-            "https://gitlab.example/api/v4/projects/7/packages/debian/" + FileName + "/authorize",
+            "https://gitlab.example/api/v4/projects/7/packages/debian/" + fileName + "/authorize",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal("""{"component":"main","distribution":"sid"}""", sentBody);
     }

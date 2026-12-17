@@ -9,5 +9,5 @@ public sealed record GitLabWorkItemLabelsCreateWidgetInput
 {
     /// <summary>The complete initial set of label global IDs.</summary>
     [JsonPropertyName("labelIds")]
-    public required IReadOnlyList<GitLabGraphQLGlobalId> LabelIds { get; init; }
+    public required IReadOnlyList<GitLabGraphQlGlobalId> LabelIds { get; init; }
 }

@@ -4,7 +4,7 @@ namespace GitLab.Client.Abstractions;
 ///     Internal GraphQL transport boundary. It deliberately exposes only a source-generated JSON operation:
 ///     GraphQL documents do not use REST routes, query projection, or RFC 5988 pagination.
 /// </summary>
-internal interface IGitLabGraphQLConnection
+internal interface IGitLabGraphQlConnection
 {
     /// <summary>
     ///     Posts one GraphQL query or mutation through GitLab's shared authenticated HTTP pipeline. HTTP
@@ -19,7 +19,7 @@ internal interface IGitLabGraphQLConnection
 
     /// <summary>Posts a GraphQL multipart upload through the shared authenticated HTTP pipeline.</summary>
     Task<TResponse> ExecuteMultipartAsync<TResponse>(
-        GitLabGraphQLRequest request,
+        GitLabGraphQlRequest request,
         JsonTypeInfo<TResponse> responseTypeInfo,
         GitLabFileUpload file,
         IReadOnlyList<string> variablePaths,

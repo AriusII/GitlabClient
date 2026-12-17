@@ -105,7 +105,7 @@ internal static class Program
 
         int mappedOperationCount = 0;
         int excludedOperationCount = 0;
-        List<Operation> operations = new(catalog.Operations.Count);
+        List<Operation> operations = [with(catalog.Operations.Count)];
         foreach (Operation operation in catalog.Operations)
         {
             if (coverageByOperation.TryGetValue(operation.OperationId, out CoverageEntry? entry))
@@ -151,7 +151,7 @@ internal static class Program
         }
 
         using StreamReader reader = File.OpenText(openApiPath);
-        YamlStream stream = new();
+        YamlStream stream = [];
         stream.Load(reader);
         if (stream.Documents.Count == 0 || stream.Documents[0].RootNode is not YamlMappingNode root)
         {
@@ -162,7 +162,7 @@ internal static class Program
         string specVersion = RequiredScalar(info, "version", openApiPath);
         YamlMappingNode paths = RequiredMapping(root, "paths", openApiPath);
 
-        HashSet<string> operationIds = new(StringComparer.Ordinal);
+        HashSet<string> operationIds = [with(StringComparer.Ordinal)];
         List<Operation> operations = [];
 
         foreach ((string openApiPathKey, YamlMappingNode pathNode) in EnumerateSortedMappings(paths))
@@ -240,7 +240,7 @@ internal static class Program
         Dictionary<string, Operation> operationsById = operations.ToDictionary(
             static operation => operation.OperationId,
             StringComparer.Ordinal);
-        HashSet<string> recordedOperationIds = new(StringComparer.Ordinal);
+        HashSet<string> recordedOperationIds = [with(StringComparer.Ordinal)];
         List<CoverageEntry> entries = [];
         int entryIndex = 0;
         foreach (JsonElement element in RequiredArray(root, "entries", ledgerPath).EnumerateArray())
@@ -347,8 +347,8 @@ internal static class Program
             throw new JsonException($"{entryPath} has no client methods.");
         }
 
-        HashSet<string> clientMethods = new(StringComparer.Ordinal);
-        HashSet<string> endpointMethods = new(StringComparer.Ordinal);
+        HashSet<string> clientMethods = [with(StringComparer.Ordinal)];
+        HashSet<string> endpointMethods = [with(StringComparer.Ordinal)];
         List<CoverageMethod> values = [];
         int index = 0;
         foreach (JsonElement method in methods.EnumerateArray())
@@ -561,7 +561,7 @@ internal static class Program
         }
 
         List<GraphQlTypeShape> types = [];
-        HashSet<string> names = new(StringComparer.Ordinal);
+        HashSet<string> names = [with(StringComparer.Ordinal)];
         foreach (JsonElement type in RequiredArray(schema, "types", sourceLabel).EnumerateArray())
         {
             string name = RequiredString(type, "name", sourceLabel);
@@ -1212,9 +1212,9 @@ internal static class Program
 
     private static List<string> GetSchemaReferences(YamlNode schema)
     {
-        HashSet<string> references = new(StringComparer.Ordinal);
+        HashSet<string> references = [with(StringComparer.Ordinal)];
         CollectSchemaReferences(schema, references);
-        return references.OrderBy(static reference => reference, StringComparer.Ordinal).ToList();
+        return [.. references.OrderBy(static reference => reference, StringComparer.Ordinal)];
     }
 
     private static void CollectSchemaReferences(YamlNode node, HashSet<string> references)
@@ -1302,7 +1302,7 @@ internal static class Program
 
     private static HashSet<string> CollectNames(JsonElement parent, string property)
     {
-        HashSet<string> values = new(StringComparer.Ordinal);
+        HashSet<string> values = [with(StringComparer.Ordinal)];
         if (!parent.TryGetProperty(property, out JsonElement list) || list.ValueKind != JsonValueKind.Array)
         {
             return values;

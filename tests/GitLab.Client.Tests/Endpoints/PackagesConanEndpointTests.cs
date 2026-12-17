@@ -440,7 +440,7 @@ public sealed class PackagesConanEndpointTests
     [Fact]
     public async Task DownloadRecipeFileAsync_StreamsTheRawBody()
     {
-        byte[] bytes = "print('conanfile')"u8.ToArray();
+        byte[] bytes = [.. "print('conanfile')"u8];
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new ByteArrayContent(bytes)
@@ -1052,10 +1052,10 @@ public sealed class PackagesConanEndpointTests
     [Fact]
     public async Task GetRecipeSnapshotAsync_OnMissingRecipe_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
         PackagesConanClient repository = CreateRepository(handler, out HttpClient httpClient);
         using (httpClient)
@@ -1071,10 +1071,10 @@ public sealed class PackagesConanEndpointTests
     [Fact]
     public async Task SearchAsync_OnBadRequest_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": "q is empty" }""";
+        const string json = """{ "message": "q is empty" }""";
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
         PackagesConanClient repository = CreateRepository(handler, out HttpClient httpClient);
         using (httpClient)

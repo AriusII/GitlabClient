@@ -31,7 +31,7 @@ public sealed class InvitationsEndpointTests
 
         InvitationListOptions options = new() { Query = "member@example.org", Page = 2, PerPage = 20 };
 
-        List<GitLabInvitation> invitations = new();
+        List<GitLabInvitation> invitations = [];
         await foreach (GitLabInvitation item in
                        repository.ListForProjectAsync(1, options, TestContext.Current.CancellationToken))
         {
@@ -94,7 +94,7 @@ public sealed class InvitationsEndpointTests
 
         InvitationListOptions options = new() { Query = "raymond" };
 
-        List<GitLabInvitation> invitations = new();
+        List<GitLabInvitation> invitations = [];
         await foreach (GitLabInvitation item in repository.ListForGroupAsync("parent-group/subgroup", options,
                            TestContext.Current.CancellationToken))
         {
@@ -167,11 +167,11 @@ public sealed class InvitationsEndpointTests
         // GitLab answers a multi-invitee create with a status envelope instead of the invitation entity
         // the spec advertises. Every GitLabInvitation member is nullable precisely so this deserializes
         // rather than throwing.
-        const string Json = """{ "status": "success" }""";
+        const string json = """{ "status": "success" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -320,11 +320,11 @@ public sealed class InvitationsEndpointTests
     [Fact]
     public async Task CreateForProjectAsync_OnValidationFailure_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "email": ["is invalid"] } }""";
+        const string json = """{ "message": { "email": ["is invalid"] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -343,11 +343,11 @@ public sealed class InvitationsEndpointTests
     [Fact]
     public async Task DeleteForProjectAsync_OnMissingInvitation_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

@@ -14,7 +14,7 @@ public sealed class NotesRepositoryBTests
     [Fact]
     public async Task UpdateMergeRequestNoteAsync_BuildsMergeRequestNoteRoute_AndSendsSerializedBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 501,
                               "body": "Edited review comment",
@@ -28,7 +28,7 @@ public sealed class NotesRepositoryBTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -51,11 +51,11 @@ public sealed class NotesRepositoryBTests
     [Fact]
     public async Task UpdateMergeRequestNoteAsync_OnUnprocessableEntity_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "body": ["can't be blank"] } }""";
+        const string json = """{ "message": { "body": ["can't be blank"] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.UnprocessableEntity)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -74,7 +74,7 @@ public sealed class NotesRepositoryBTests
     [Fact]
     public async Task CreateSnippetNoteAsync_PostsToSnippetNotesRoute_WithSerializedBody_AndDeserializesCreatedNote()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 88,
                               "body": "Nice snippet",
@@ -88,7 +88,7 @@ public sealed class NotesRepositoryBTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -112,7 +112,7 @@ public sealed class NotesRepositoryBTests
     [Fact]
     public async Task GetSnippetNoteAsync_EncodesNamespacedProjectPath_AndDeserializesNote()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 11,
                               "body": "snippet comment",
@@ -122,7 +122,7 @@ public sealed class NotesRepositoryBTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -142,11 +142,11 @@ public sealed class NotesRepositoryBTests
     [Fact]
     public async Task GetSnippetNoteAsync_OnMissingNote_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Note Not Found" }""";
+        const string json = """{ "message": "404 Note Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -180,11 +180,11 @@ public sealed class NotesRepositoryBTests
     public async Task DeleteSnippetNoteAsync_Tolerates200WithTheDeletedNoteAsBody()
     {
         // GitLab answers a note deletion with 200 and the deleted note, not the usual 204.
-        const string Json = """{ "id": 11, "body": "gone" }""";
+        const string json = """{ "id": 11, "body": "gone" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -201,18 +201,18 @@ public sealed class NotesRepositoryBTests
     [Fact]
     public async Task ListVulnerabilityNotesAsync_BuildsVulnerabilityNotesRoute_AndDeserializesNotes()
     {
-        const string Json = """[ { "id": 77, "body": "triaged", "internal": true } ]""";
+        const string json = """[ { "id": 77, "body": "triaged", "internal": true } ]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         NotesClient repository = new(connection);
 
-        List<GitLabNote> notes = new();
+        List<GitLabNote> notes = [];
         await foreach (GitLabNote item in repository.ListVulnerabilityNotesAsync(1, 9,
                            cancellationToken: TestContext.Current.CancellationToken))
         {

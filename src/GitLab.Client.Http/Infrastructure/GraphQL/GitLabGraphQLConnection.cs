@@ -5,12 +5,12 @@ namespace GitLab.Client.Infrastructure.GraphQL;
 ///     to the regular POST path, preserving authentication, rate-limit observation, timeout handling and the
 ///     existing no-write-retry policy without introducing a second <see cref="HttpClient" /> pipeline.
 /// </summary>
-internal sealed class GitLabGraphQLConnection : IGitLabGraphQLConnection
+internal sealed class GitLabGraphQlConnection : IGitLabGraphQlConnection
 {
     private readonly IGitLabApiConnection _connection;
     private readonly IOptionsMonitor<GitLabClientOptions> _options;
 
-    public GitLabGraphQLConnection(IGitLabApiConnection connection, IOptionsMonitor<GitLabClientOptions> options)
+    public GitLabGraphQlConnection(IGitLabApiConnection connection, IOptionsMonitor<GitLabClientOptions> options)
     {
         ArgumentNullException.ThrowIfNull(connection);
         ArgumentNullException.ThrowIfNull(options);
@@ -30,7 +30,7 @@ internal sealed class GitLabGraphQLConnection : IGitLabGraphQLConnection
 
         // Read CurrentValue for every operation so configuration reloads update an explicit GraphQL endpoint
         // in the same way the named HttpClient updates its REST BaseAddress and timeout.
-        Uri endpoint = GitLabGraphQLEndpoint.Resolve(_options.CurrentValue);
+        Uri endpoint = GitLabGraphQlEndpoint.Resolve(_options.CurrentValue);
 
         // POST is deliberately used once. GitLabRetryHandler retries only safe HTTP methods, so a mutation is
         // never automatically replayed after an ambiguous transient response.
@@ -38,7 +38,7 @@ internal sealed class GitLabGraphQLConnection : IGitLabGraphQLConnection
     }
 
     public Task<TResponse> ExecuteMultipartAsync<TResponse>(
-        GitLabGraphQLRequest request,
+        GitLabGraphQlRequest request,
         JsonTypeInfo<TResponse> responseTypeInfo,
         GitLabFileUpload file,
         IReadOnlyList<string> variablePaths,
@@ -54,10 +54,10 @@ internal sealed class GitLabGraphQLConnection : IGitLabGraphQLConnection
             throw new ArgumentException("At least one GraphQL variable path is required.", nameof(variablePaths));
         }
 
-        Uri endpoint = GitLabGraphQLEndpoint.Resolve(_options.CurrentValue);
+        Uri endpoint = GitLabGraphQlEndpoint.Resolve(_options.CurrentValue);
         JsonObject operations = JsonNode
                                     .Parse(JsonSerializer.Serialize(request,
-                                        GitLabGraphQLJsonContext.Default.GitLabGraphQLRequest))
+                                        GitLabGraphQLJsonContext.Default.GitLabGraphQlRequest))
                                     ?.AsObject()
                                 ?? throw new JsonException(
                                     "GraphQL multipart operations payload must be a JSON object.");
@@ -76,9 +76,10 @@ internal sealed class GitLabGraphQLConnection : IGitLabGraphQLConnection
 
         JsonObject map = new()
         {
-            ["0"] = new JsonArray(variablePaths
-                .Select(path => JsonValue.Create(path))
-                .ToArray())
+            ["0"] = new JsonArray([
+                .. variablePaths
+                    .Select(path => JsonValue.Create(path))
+            ])
         };
         string operationsJson = operations.ToJsonString();
         string mapJson = map.ToJsonString();

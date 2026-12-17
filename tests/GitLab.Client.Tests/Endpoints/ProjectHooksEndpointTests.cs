@@ -27,7 +27,7 @@ public sealed class ProjectHooksEndpointTests
     [Fact]
     public async Task ListAsync_BuildsHooksRoute_AndDeserializesAllPages()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1,
@@ -46,14 +46,14 @@ public sealed class ProjectHooksEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         ProjectHooksClient repository = new(connection);
 
-        List<GitLabProjectHook> hooks = new();
+        List<GitLabProjectHook> hooks = [];
         await foreach (GitLabProjectHook item in repository.ListAsync(42, TestContext.Current.CancellationToken))
         {
             hooks.Add(item);
@@ -73,7 +73,7 @@ public sealed class ProjectHooksEndpointTests
     [Fact]
     public async Task GetAsync_BuildsHookRoute_WithNamespacedProjectPath_AndDeserializesHook()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 7,
                               "url": "https://example.com/webhook",
@@ -89,7 +89,7 @@ public sealed class ProjectHooksEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -111,7 +111,7 @@ public sealed class ProjectHooksEndpointTests
     [Fact]
     public async Task AddAsync_PostsToHooksRoute_WithSerializedBody_AndDeserializesCreatedHook()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 99,
                               "url": "https://example.com/new-hook",
@@ -131,7 +131,7 @@ public sealed class ProjectHooksEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -159,7 +159,7 @@ public sealed class ProjectHooksEndpointTests
     [Fact]
     public async Task UpdateAsync_PutsToHookRoute_WithSerializedBody_AndDeserializesUpdatedHook()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 7,
                               "url": "https://example.com/updated-hook",
@@ -179,7 +179,7 @@ public sealed class ProjectHooksEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -220,11 +220,11 @@ public sealed class ProjectHooksEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Project Hook Not Found" }""";
+        const string json = """{ "message": "404 Project Hook Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -241,11 +241,11 @@ public sealed class ProjectHooksEndpointTests
     [Fact]
     public async Task DeleteAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Project Hook Not Found" }""";
+        const string json = """{ "message": "404 Project Hook Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -262,7 +262,7 @@ public sealed class ProjectHooksEndpointTests
     [Fact]
     public async Task GetAsync_DeserializesTheFullHookEntity_IncludingKeyOnlyVariablesAndHeaders()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 7,
                               "url": "https://example.com/webhook",
@@ -297,7 +297,7 @@ public sealed class ProjectHooksEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -329,7 +329,7 @@ public sealed class ProjectHooksEndpointTests
     [Fact]
     public async Task AddAsync_SerializesTheSecretsVariablesAndBranchFilterStrategy()
     {
-        const string Json = """{ "id": 99, "url": "https://example.com/new-hook" }""";
+        const string json = """{ "id": 99, "url": "https://example.com/new-hook" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -337,7 +337,7 @@ public sealed class ProjectHooksEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -371,7 +371,7 @@ public sealed class ProjectHooksEndpointTests
     [Fact]
     public async Task UpdateAsync_WithoutAUrl_SendsOnlyTheChangedFlags()
     {
-        const string Json = """{ "id": 7, "url": "https://example.com/webhook" }""";
+        const string json = """{ "id": 7, "url": "https://example.com/webhook" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -379,7 +379,7 @@ public sealed class ProjectHooksEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 

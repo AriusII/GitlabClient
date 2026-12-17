@@ -20,7 +20,7 @@ public sealed class GitLabClientOptions
     ///     GitLab credential and HTTP pipeline as REST, so permitting a different origin here could disclose
     ///     the configured access token to an unintended host.
     /// </remarks>
-    public Uri? GraphQLEndpoint { get; set; }
+    public Uri? GraphQlEndpoint { get; set; }
 
     /// <summary>
     ///     Allows a plaintext <c>http://</c> endpoint for a deliberately isolated development or test

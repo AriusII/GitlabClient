@@ -22,7 +22,7 @@ public sealed class MilestonesEndpointTests
     [Fact]
     public async Task GetAsync_BuildsExpectedRoute_AndDeserializesMilestone()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 42,
                               "iid": 5,
@@ -41,7 +41,7 @@ public sealed class MilestonesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -69,11 +69,11 @@ public sealed class MilestonesEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Milestone Not Found" }""";
+        const string json = """{ "message": "404 Milestone Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -90,7 +90,7 @@ public sealed class MilestonesEndpointTests
     [Fact]
     public async Task ListAsync_BuildsExpectedRouteWithQuery_AndStreamsAllItems()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "id": 1, "iid": 1, "title": "M1", "state": "active", "web_url": "https://gitlab.example/groups/mygroup/-/milestones/1" },
                               { "id": 2, "iid": 2, "title": "M2", "state": "active", "web_url": "https://gitlab.example/groups/mygroup/-/milestones/2" }
@@ -99,7 +99,7 @@ public sealed class MilestonesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -107,7 +107,7 @@ public sealed class MilestonesEndpointTests
         MilestonesClient repository = new(connection);
 
         MilestoneListOptions options = new() { State = GitLabMilestoneStateFilter.Active, PerPage = 50 };
-        List<GitLabMilestone> milestones = new();
+        List<GitLabMilestone> milestones = [];
 
         await foreach (GitLabMilestone milestone in repository.ListAsync(ProjectId.FromId(123), options,
                            TestContext.Current.CancellationToken))
@@ -260,7 +260,7 @@ public sealed class MilestonesEndpointTests
     [Fact]
     public async Task ListIssuesAsync_BuildsTheMilestoneIssuesRoute_AndDeserializesIssues()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 76,
@@ -276,14 +276,14 @@ public sealed class MilestonesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         MilestonesClient repository = new(connection);
 
-        List<GitLabIssue> issues = new();
+        List<GitLabIssue> issues = [];
         await foreach (GitLabIssue issue in repository.ListIssuesAsync(123, 42,
                            new MilestoneIssuableListOptions { PerPage = 30 }, TestContext.Current.CancellationToken))
         {
@@ -302,7 +302,7 @@ public sealed class MilestonesEndpointTests
     [Fact]
     public async Task ListMergeRequestsAsync_BuildsTheMilestoneMergeRequestsRoute()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 55,
@@ -319,14 +319,14 @@ public sealed class MilestonesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         MilestonesClient repository = new(connection);
 
-        List<GitLabMergeRequest> mergeRequests = new();
+        List<GitLabMergeRequest> mergeRequests = [];
         await foreach (GitLabMergeRequest mergeRequest in repository.ListMergeRequestsAsync("gitlab-org/gitlab", 42,
                            new MilestoneIssuableListOptions { PerPage = 15 }, TestContext.Current.CancellationToken))
         {
@@ -342,7 +342,7 @@ public sealed class MilestonesEndpointTests
     [Fact]
     public async Task ListBurndownEventsAsync_BuildsTheBurndownRoute_AndDeserializesEvents()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "created_at": "2026-02-03T10:15:00Z", "weight": 3, "action": "created" },
                               { "created_at": "2026-02-05T09:00:00Z", "weight": 3, "action": "closed" }
@@ -351,14 +351,14 @@ public sealed class MilestonesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         MilestonesClient repository = new(connection);
 
-        List<GitLabBurndownEvent> events = new();
+        List<GitLabBurndownEvent> events = [];
         await foreach (GitLabBurndownEvent burndownEvent in repository.ListBurndownEventsAsync(123, 42,
                            TestContext.Current.CancellationToken))
         {
@@ -419,7 +419,7 @@ public sealed class MilestonesEndpointTests
             PerPage = 20
         };
 
-        List<GitLabMilestone> milestones = new();
+        List<GitLabMilestone> milestones = [];
         await foreach (GitLabMilestone milestone in repository.ListForGroupAsync(9970, options,
                            TestContext.Current.CancellationToken))
         {
@@ -579,11 +579,11 @@ public sealed class MilestonesEndpointTests
     [Fact]
     public async Task ListBurndownEventsAsync_WithoutTheLicensedFeature_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

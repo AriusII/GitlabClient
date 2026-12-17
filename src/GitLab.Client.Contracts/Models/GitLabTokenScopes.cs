@@ -40,7 +40,7 @@ public static class GitLabTokenScopes
     public const string ManageRunner = "manage_runner";
 
     /// <summary>Permission to make Kubernetes API calls through the GitLab agent proxy.</summary>
-    public const string K8sProxy = "k8s_proxy";
+    public const string K8SProxy = "k8s_proxy";
 
     /// <summary>Permission to use GitLab Duo and other AI features.</summary>
     public const string AiFeatures = "ai_features";

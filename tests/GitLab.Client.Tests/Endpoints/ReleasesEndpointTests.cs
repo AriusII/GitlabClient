@@ -5,7 +5,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task ListAsync_BuildsProjectScopedRoute_AndDeserializesReleases()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "tag_name": "v1.0.0",
@@ -30,14 +30,14 @@ public sealed class ReleasesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         ReleasesClient repository = new(connection);
 
-        List<GitLabRelease> releases = new();
+        List<GitLabRelease> releases = [];
         await foreach (GitLabRelease release in repository.ListAsync("gitlab-org/gitlab",
                            TestContext.Current.CancellationToken))
         {
@@ -91,7 +91,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task GetAsync_EscapesSlashInTagName_AndDeserializesRelease()
     {
-        const string Json = """
+        const string json = """
                             {
                               "tag_name": "release/1.0",
                               "name": "Release 1.0",
@@ -112,7 +112,7 @@ public sealed class ReleasesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -134,7 +134,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task GetAsync_WithReleaseGetOptions_ProjectsRenderedDescriptionAndUsesGeneratedWireName()
     {
-        const string Json = """
+        const string json = """
                             {
                               "tag_name": "v2.0.0",
                               "description_html": "<p>Release notes</p>"
@@ -143,7 +143,7 @@ public sealed class ReleasesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -163,11 +163,11 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Release Not Found" }""";
+        const string json = """{ "message": "404 Release Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -184,7 +184,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task CreateAsync_PostsToReleasesRoute_WithSerializedBody_AndDeserializesCreatedRelease()
     {
-        const string Json = """
+        const string json = """
                             {
                               "tag_name": "v2.0.0",
                               "name": "v2.0.0",
@@ -199,7 +199,7 @@ public sealed class ReleasesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -224,7 +224,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task CreateAsync_PostsTagMessageMilestonesAndReleasedAtWhenSet()
     {
-        const string Json = """{ "tag_name": "v2.0.0" }""";
+        const string json = """{ "tag_name": "v2.0.0" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -232,7 +232,7 @@ public sealed class ReleasesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -259,7 +259,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task CreateAsync_SerializesInitialAssetLinksAndTheCatalogCompatibilityFlag()
     {
-        const string Json = """{ "tag_name": "v2.1.0" }""";
+        const string json = """{ "tag_name": "v2.1.0" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -267,7 +267,7 @@ public sealed class ReleasesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -320,11 +320,11 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task DeleteAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Release Not Found" }""";
+        const string json = """{ "message": "404 Release Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -369,7 +369,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task GetAsync_DeserializesTheNestedAssetsEvidencesCommitAndMilestones()
     {
-        const string Json = """
+        const string json = """
                             {
                               "tag_name": "v1.0.0",
                               "name": "v1.0.0",
@@ -427,7 +427,7 @@ public sealed class ReleasesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -463,7 +463,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task UpdateAsync_PutsToEscapedTagRoute_WithOnlyTheSpecifiedFields()
     {
-        const string Json = """{ "tag_name": "v1.0/rc1", "name": "Release candidate 1" }""";
+        const string json = """{ "tag_name": "v1.0/rc1", "name": "Release candidate 1" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -471,7 +471,7 @@ public sealed class ReleasesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -496,7 +496,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task UpdateAsync_PostsReleasedAtAndMilestoneIds_MutuallyExclusiveWithMilestones()
     {
-        const string Json = """{ "tag_name": "v1.0/rc1" }""";
+        const string json = """{ "tag_name": "v1.0/rc1" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -504,7 +504,7 @@ public sealed class ReleasesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -527,11 +527,11 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task GenerateEvidenceAsync_PostsToTheEvidenceRoute_WithNoBody()
     {
-        const string Json = """{ "tag_name": "v1.0/rc1" }""";
+        const string json = """{ "tag_name": "v1.0/rc1" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -556,7 +556,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task ListLinksAsync_EscapesTheSlashBearingTagName_AndDeserializesEachLink()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 2,
@@ -576,14 +576,14 @@ public sealed class ReleasesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         ReleasesClient repository = new(connection);
 
-        List<GitLabReleaseLink> links = new();
+        List<GitLabReleaseLink> links = [];
         await foreach (GitLabReleaseLink link in repository.ListLinksAsync("gitlab-org/gitlab", "v1.0/rc1",
                            new ReleaseLinkListOptions { PerPage = 50 }, TestContext.Current.CancellationToken))
         {
@@ -604,7 +604,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task GetLinkAsync_BuildsTheLinkRoute_AndDeserializesTheLink()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 2,
                               "name": "installer",
@@ -615,7 +615,7 @@ public sealed class ReleasesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -634,7 +634,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task CreateLinkAsync_PostsSerializedBody_WithTheLinkTypeAsItsWireString()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 3,
                               "name": "installer",
@@ -649,7 +649,7 @@ public sealed class ReleasesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -680,7 +680,7 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task UpdateLinkAsync_PutsToTheLinkRoute_WithOnlyTheSpecifiedFields()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 2,
                               "name": "renamed",
@@ -695,7 +695,7 @@ public sealed class ReleasesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -737,11 +737,11 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task GetLatestReleaseAsync_BuildsThePermalinkRoute_AndStreamsTheBody()
     {
-        const string Json = """{"tag_name":"v2.0.0","name":"Latest"}""";
+        const string json = """{"tag_name":"v2.0.0","name":"Latest"}""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -756,7 +756,7 @@ public sealed class ReleasesEndpointTests
             handler.LastRequest?.RequestUri?.AbsoluteUri);
 
         using StreamReader reader = new(file.Content, Encoding.UTF8);
-        Assert.Equal(Json, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(json, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -783,11 +783,11 @@ public sealed class ReleasesEndpointTests
     [Fact]
     public async Task DownloadReleaseAssetAsync_EscapesTagNameAndAssetPath_AndStreamsTheBody()
     {
-        const string Contents = "binary-content";
+        const string contents = "binary-content";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Contents, Encoding.UTF8, "application/octet-stream")
+            Content = new StringContent(contents, Encoding.UTF8, "application/octet-stream")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -803,6 +803,6 @@ public sealed class ReleasesEndpointTests
             handler.LastRequest?.RequestUri?.AbsoluteUri);
 
         using StreamReader reader = new(file.Content, Encoding.UTF8);
-        Assert.Equal(Contents, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(contents, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
     }
 }

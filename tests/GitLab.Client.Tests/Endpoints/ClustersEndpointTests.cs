@@ -340,14 +340,14 @@ public sealed class ClustersEndpointTests
     [Fact]
     public async Task DiscoverCertificateBasedAsync_SendsTheRequiredGroupId_AndPreservesTheUnspecifiedPartitions()
     {
-        const string DiscoveredClustersJson = """
+        const string discoveredClustersJson = """
                                               {
                                                 "groups": { "9": [{ "id": 43, "name": "group-k8s" }] },
                                                 "projects": { "8": [{ "id": 42, "name": "project-k8s" }] }
                                               }
                                               """;
 
-        using StubHttpMessageHandler handler = JsonHandler(DiscoveredClustersJson);
+        using StubHttpMessageHandler handler = JsonHandler(discoveredClustersJson);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
         ClustersClient client = new(new GitLabApiConnection(httpClient));
 

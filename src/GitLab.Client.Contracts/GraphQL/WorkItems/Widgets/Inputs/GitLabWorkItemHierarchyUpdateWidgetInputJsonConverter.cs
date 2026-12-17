@@ -14,10 +14,10 @@ internal sealed class GitLabWorkItemHierarchyUpdateWidgetInputJsonConverter
             throw new JsonException("A hierarchy widget input must be a JSON object.");
         }
 
-        GitLabGraphQLGlobalId? parentId = null;
+        GitLabGraphQlGlobalId? parentId = null;
         bool removeParent = false;
-        IReadOnlyList<GitLabGraphQLGlobalId>? childrenIds = null;
-        GitLabGraphQLGlobalId? adjacentWorkItemId = null;
+        IReadOnlyList<GitLabGraphQlGlobalId>? childrenIds = null;
+        GitLabGraphQlGlobalId? adjacentWorkItemId = null;
         GitLabWorkItemRelativePosition? relativePosition = null;
 
         while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
@@ -103,7 +103,7 @@ internal sealed class GitLabWorkItemHierarchyUpdateWidgetInputJsonConverter
         {
             writer.WritePropertyName("childrenIds");
             writer.WriteStartArray();
-            foreach (GitLabGraphQLGlobalId childId in value.ChildrenIds)
+            foreach (GitLabGraphQlGlobalId childId in value.ChildrenIds)
             {
                 ArgumentNullException.ThrowIfNull(childId);
                 writer.WriteStringValue(childId.Value);
@@ -130,24 +130,24 @@ internal sealed class GitLabWorkItemHierarchyUpdateWidgetInputJsonConverter
         writer.WriteEndObject();
     }
 
-    private static GitLabGraphQLGlobalId ReadGlobalId(ref Utf8JsonReader reader, string propertyName)
+    private static GitLabGraphQlGlobalId ReadGlobalId(ref Utf8JsonReader reader, string propertyName)
     {
         if (reader.TokenType != JsonTokenType.String || reader.GetString() is not { Length: > 0 } value)
         {
             throw new JsonException($"'{propertyName}' must be a non-empty GraphQL global ID string.");
         }
 
-        return new GitLabGraphQLGlobalId(value);
+        return new GitLabGraphQlGlobalId(value);
     }
 
-    private static List<GitLabGraphQLGlobalId> ReadGlobalIds(ref Utf8JsonReader reader, string propertyName)
+    private static List<GitLabGraphQlGlobalId> ReadGlobalIds(ref Utf8JsonReader reader, string propertyName)
     {
         if (reader.TokenType != JsonTokenType.StartArray)
         {
             throw new JsonException($"'{propertyName}' must be an array of GraphQL global ID strings.");
         }
 
-        List<GitLabGraphQLGlobalId> ids = [];
+        List<GitLabGraphQlGlobalId> ids = [];
         while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
         {
             ids.Add(ReadGlobalId(ref reader, propertyName));

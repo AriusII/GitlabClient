@@ -57,7 +57,7 @@ public sealed class GroupHooksEndpointTests
         GitLabApiConnection connection = new(httpClient);
         GroupHooksClient repository = new(connection);
 
-        List<GitLabGroupHook> hooks = new();
+        List<GitLabGroupHook> hooks = [];
         await foreach (GitLabGroupHook item in repository.ListAsync(9, TestContext.Current.CancellationToken))
         {
             hooks.Add(item);
@@ -212,11 +212,11 @@ public sealed class GroupHooksEndpointTests
     [Fact]
     public async Task GetAsync_OnFreeTierResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

@@ -1,6 +1,6 @@
 namespace GitLab.Client.Tests.GraphQL.Client;
 
-public sealed class GraphQLClientTests
+public sealed class GraphQlClientTests
 {
     private const string ProjectDocument = """
                                            query Project($fullPath: ID!) {
@@ -20,9 +20,9 @@ public sealed class GraphQLClientTests
 
     private static readonly Uri RestBaseAddress = new("https://gitlab.example/api/v4/");
 
-    private static JsonTypeInfo<GitLabGraphQLResponse<GraphQLClientTestData>> ResponseTypeInfo =>
-        (JsonTypeInfo<GitLabGraphQLResponse<GraphQLClientTestData>>)GraphQLClientTestJsonContext.Default
-            .GetTypeInfo(typeof(GitLabGraphQLResponse<GraphQLClientTestData>))!;
+    private static JsonTypeInfo<GitLabGraphQlResponse<GraphQlClientTestData>> ResponseTypeInfo =>
+        (JsonTypeInfo<GitLabGraphQlResponse<GraphQlClientTestData>>)GraphQlClientTestJsonContext.Default
+            .GetTypeInfo(typeof(GitLabGraphQlResponse<GraphQlClientTestData>))!;
 
     [Fact]
     public async Task ExecuteAsync_PostsCamelCaseRequestToTheVersionlessGraphQLEndpoint()
@@ -38,10 +38,10 @@ public sealed class GraphQLClientTests
             return JsonResponse(HttpStatusCode.OK, """{ "data": { "project": { "name": "Client SDK" } } }""");
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
-        GitLabGraphQLRequest request = CreateProjectRequest();
-        GitLabGraphQLResponse<GraphQLClientTestData> response = await client.ExecuteAsync(
+        GitLabGraphQlRequest request = CreateProjectRequest();
+        GitLabGraphQlResponse<GraphQlClientTestData> response = await client.ExecuteAsync(
             request,
             ResponseTypeInfo,
             TestContext.Current.CancellationToken);
@@ -58,7 +58,7 @@ public sealed class GraphQLClientTests
         Assert.Equal("group/client-sdk", root.GetProperty("variables").GetProperty("fullPath").GetString());
         Assert.False(root.GetProperty("variables").TryGetProperty("FullPath", out _));
 
-        GraphQLClientTestProject project = Assert.IsType<GraphQLClientTestProject>(response.Data?.Project);
+        GraphQlClientTestProject project = Assert.IsType<GraphQlClientTestProject>(response.Data?.Project);
         Assert.Equal("Client SDK", project.Name);
     }
 
@@ -78,19 +78,19 @@ public sealed class GraphQLClientTests
                                     """;
         using StubHttpMessageHandler handler = new(_ => JsonResponse(HttpStatusCode.OK, responseJson));
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
-        GitLabGraphQLResponse<GraphQLClientTestData> response = await client.ExecuteAsync(
+        GitLabGraphQlResponse<GraphQlClientTestData> response = await client.ExecuteAsync(
             CreateProjectRequest(),
             ResponseTypeInfo,
             TestContext.Current.CancellationToken);
 
         // HTTP 200 is transport success. The caller needs both portions to decide whether partial data is useful.
         Assert.True(response.HasErrors);
-        GraphQLClientTestProject project = Assert.IsType<GraphQLClientTestProject>(response.Data?.Project);
+        GraphQlClientTestProject project = Assert.IsType<GraphQlClientTestProject>(response.Data?.Project);
         Assert.Equal("Client SDK", project.Name);
 
-        GitLabGraphQLError error = Assert.Single(response.Errors!);
+        GitLabGraphQlError error = Assert.Single(response.Errors!);
         Assert.Equal("The confidential field is not available.", error.Message);
         JsonElement path = Assert.IsType<JsonElement>(error.Path);
         Assert.Equal(JsonValueKind.Array, path.ValueKind);
@@ -104,7 +104,7 @@ public sealed class GraphQLClientTests
         using StubHttpMessageHandler handler = new(_ => JsonResponse(HttpStatusCode.Forbidden,
             """{ "message": "403 Forbidden" }"""));
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
         GitLabForbiddenException exception = await Assert.ThrowsAsync<GitLabForbiddenException>(() =>
             client.ExecuteAsync(CreateProjectRequest(), ResponseTypeInfo, TestContext.Current.CancellationToken));
@@ -125,12 +125,12 @@ public sealed class GraphQLClientTests
             return JsonResponse(HttpStatusCode.OK, """{ "data": { "project": { "name": "Client SDK" } } }""");
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
-        GitLabGraphQLResponse<GraphQLClientTestData> response = await client.ExecuteAsync(
+        GitLabGraphQlResponse<GraphQlClientTestData> response = await client.ExecuteAsync(
             ProjectDocument,
-            new GraphQLClientTestVariables { FullPath = "group/client-sdk" },
-            GraphQLClientTestJsonContext.Default.GraphQLClientTestVariables,
+            new GraphQlClientTestVariables { FullPath = "group/client-sdk" },
+            GraphQlClientTestJsonContext.Default.GraphQlClientTestVariables,
             ResponseTypeInfo,
             "Project",
             TestContext.Current.CancellationToken);
@@ -147,7 +147,7 @@ public sealed class GraphQLClientTests
         using StubHttpMessageHandler handler = new(_ =>
             throw new InvalidOperationException("Subscription requests must not reach HTTP."));
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
         NotSupportedException exception = await Assert.ThrowsAsync<NotSupportedException>(() =>
             client.ExecuteAsync(
@@ -165,7 +165,7 @@ public sealed class GraphQLClientTests
         using StubHttpMessageHandler handler = new(_ => JsonResponse(HttpStatusCode.Unauthorized,
             """{ "message": "401 Unauthorized" }"""));
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
         GitLabAuthenticationException exception = await Assert.ThrowsAsync<GitLabAuthenticationException>(() =>
             client.ExecuteAsync(CreateProjectRequest(), ResponseTypeInfo, TestContext.Current.CancellationToken));
@@ -191,15 +191,15 @@ public sealed class GraphQLClientTests
                                     """;
         using StubHttpMessageHandler handler = new(_ => JsonResponse(HttpStatusCode.OK, responseJson));
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
-        GitLabGraphQLResponse<GraphQLClientTestData> response = await client.ExecuteAsync(
+        GitLabGraphQlResponse<GraphQlClientTestData> response = await client.ExecuteAsync(
             CreateProjectRequest(),
             ResponseTypeInfo,
             TestContext.Current.CancellationToken);
 
         Assert.Null(response.Data);
-        GitLabGraphQLError error = Assert.Single(response.Errors!);
+        GitLabGraphQlError error = Assert.Single(response.Errors!);
         Assert.Equal("Field 'workItemz' doesn't exist on type 'Query'.", error.Message);
         Assert.Equal(2, Assert.Single(error.Locations!).Line);
         Assert.Equal("undefinedField", error.Extensions?.GetProperty("code").GetString());
@@ -244,10 +244,10 @@ public sealed class GraphQLClientTests
                 """{ "data": { "project": { "name": "Uploaded" } } }""");
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
         using MemoryStream upload = new(Encoding.UTF8.GetBytes("work item"));
 
-        GitLabGraphQLResponse<GraphQLClientTestData> response = await client.ExecuteMultipartAsync(
+        GitLabGraphQlResponse<GraphQlClientTestData> response = await client.ExecuteMultipartAsync(
             CreateUploadRequest(),
             new GitLabFileUpload { Content = upload, FileName = "work-items.csv", ContentType = "text/csv" },
             ["variables.file"],
@@ -275,8 +275,8 @@ public sealed class GraphQLClientTests
         using StubHttpMessageHandler handler = new(_ =>
             throw new InvalidOperationException("An invalid GraphQL request must not reach the HTTP pipeline."));
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
-        GitLabGraphQLRequest request = new() { Query = null! };
+        GraphQlClient client = CreateClient(httpClient);
+        GitLabGraphQlRequest request = new() { Query = null! };
 
         ArgumentNullException exception = await Assert.ThrowsAsync<ArgumentNullException>(async () =>
             await client.ExecuteAsync(request, ResponseTypeInfo, TestContext.Current.CancellationToken)
@@ -294,8 +294,8 @@ public sealed class GraphQLClientTests
         using StubHttpMessageHandler handler = new(_ =>
             throw new InvalidOperationException("An invalid GraphQL request must not reach the HTTP pipeline."));
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
-        GitLabGraphQLRequest request = new() { Query = query };
+        GraphQlClient client = CreateClient(httpClient);
+        GitLabGraphQlRequest request = new() { Query = query };
 
         ArgumentException exception = await Assert.ThrowsAsync<ArgumentException>(async () =>
             await client.ExecuteAsync(request, ResponseTypeInfo, TestContext.Current.CancellationToken)
@@ -305,30 +305,30 @@ public sealed class GraphQLClientTests
         Assert.Null(handler.LastRequest);
     }
 
-    private static GraphQLClient CreateClient(HttpClient httpClient)
+    private static GraphQlClient CreateClient(HttpClient httpClient)
     {
         IGitLabApiConnection restConnection = new GitLabApiConnection(httpClient);
         IOptionsMonitor<GitLabClientOptions> options = new FixedOptionsMonitor<GitLabClientOptions>(
             new GitLabClientOptions { AccessToken = "glpat-test-token", BaseAddress = RestBaseAddress });
-        IGitLabGraphQLConnection graphQLConnection = new GitLabGraphQLConnection(restConnection, options);
+        IGitLabGraphQlConnection graphQlConnection = new GitLabGraphQlConnection(restConnection, options);
 
-        return new GraphQLClient(graphQLConnection);
+        return new GraphQlClient(graphQlConnection);
     }
 
-    private static GitLabGraphQLRequest CreateProjectRequest()
+    private static GitLabGraphQlRequest CreateProjectRequest()
     {
-        return GitLabGraphQLRequest.Create(
+        return GitLabGraphQlRequest.Create(
             ProjectDocument,
-            new GraphQLClientTestVariables { FullPath = "group/client-sdk" },
-            GraphQLClientTestJsonContext.Default.GraphQLClientTestVariables);
+            new GraphQlClientTestVariables { FullPath = "group/client-sdk" },
+            GraphQlClientTestJsonContext.Default.GraphQlClientTestVariables);
     }
 
-    private static GitLabGraphQLRequest CreateUploadRequest()
+    private static GitLabGraphQlRequest CreateUploadRequest()
     {
-        return GitLabGraphQLRequest.Create(
+        return GitLabGraphQlRequest.Create(
             MultipartUploadDocument,
-            new GraphQLClientMultipartTestVariables { FullPath = "group/client-sdk", File = "placeholder" },
-            GraphQLClientTestJsonContext.Default.GraphQLClientMultipartTestVariables);
+            new GraphQlClientMultipartTestVariables { FullPath = "group/client-sdk", File = "placeholder" },
+            GraphQlClientTestJsonContext.Default.GraphQlClientMultipartTestVariables);
     }
 
     private static HttpResponseMessage JsonResponse(HttpStatusCode statusCode, string content)

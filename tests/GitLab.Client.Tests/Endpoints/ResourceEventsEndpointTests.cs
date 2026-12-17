@@ -802,11 +802,11 @@ public sealed class ResourceEventsEndpointTests
     [Fact]
     public async Task ListIssueLabelEventsAsync_FollowsTheLinkHeaderAcrossPages()
     {
-        const string FirstPage = """
+        const string firstPage = """
                                  [ { "id": 1, "action": "add" } ]
                                  """;
 
-        const string SecondPage = """
+        const string secondPage = """
                                   [ { "id": 2, "action": "remove" } ]
                                   """;
 
@@ -818,7 +818,7 @@ public sealed class ResourceEventsEndpointTests
             bool isFirst = requested.Count == 1;
             HttpResponseMessage response = new(HttpStatusCode.OK)
             {
-                Content = new StringContent(isFirst ? FirstPage : SecondPage, Encoding.UTF8, "application/json")
+                Content = new StringContent(isFirst ? firstPage : secondPage, Encoding.UTF8, "application/json")
             };
 
             if (isFirst)
@@ -852,9 +852,9 @@ public sealed class ResourceEventsEndpointTests
     [Fact]
     public async Task ListIssueWeightEventsAsync_OnMissingIssue_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Issue Not Found" }""";
+        const string json = """{ "message": "404 Issue Not Found" }""";
 
-        using StubHttpMessageHandler handler = JsonHandler(Json, HttpStatusCode.NotFound);
+        using StubHttpMessageHandler handler = JsonHandler(json, HttpStatusCode.NotFound);
         using HttpClient httpClient = CreateHttpClient(handler);
         GitLabApiConnection connection = new(httpClient);
         ResourceEventsClient repository = new(connection);
@@ -877,9 +877,9 @@ public sealed class ResourceEventsEndpointTests
     [Fact]
     public async Task GetIssueLabelEventAsync_OnMissingEvent_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Resource label event Not Found" }""";
+        const string json = """{ "message": "404 Resource label event Not Found" }""";
 
-        using StubHttpMessageHandler handler = JsonHandler(Json, HttpStatusCode.NotFound);
+        using StubHttpMessageHandler handler = JsonHandler(json, HttpStatusCode.NotFound);
         using HttpClient httpClient = CreateHttpClient(handler);
         GitLabApiConnection connection = new(httpClient);
         ResourceEventsClient repository = new(connection);

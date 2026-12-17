@@ -36,8 +36,8 @@ public sealed class GitLabMapperFacadeTests
 
         Assert.Equal(expected, actual);
         Assert.Same(loadPlan, actual.LoadPlan);
-        Assert.False(actual.Sources.GraphQLCore.WasRequested);
-        Assert.False(actual.Sources.GraphQLCore.IsLoaded);
+        Assert.False(actual.Sources.GraphQlCore.WasRequested);
+        Assert.False(actual.Sources.GraphQlCore.IsLoaded);
     }
 
     [Fact]

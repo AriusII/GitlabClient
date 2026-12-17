@@ -8,7 +8,7 @@ public sealed class GitLabWorkItemContractsTests
     [InlineData(" \t")]
     public void GlobalId_BlankValue_ThrowsArgumentException(string? value)
     {
-        ArgumentException exception = Assert.ThrowsAny<ArgumentException>(() => new GitLabGraphQLGlobalId(value!));
+        ArgumentException exception = Assert.ThrowsAny<ArgumentException>(() => new GitLabGraphQlGlobalId(value!));
 
         Assert.Equal("value", exception.ParamName);
     }
@@ -39,7 +39,7 @@ public sealed class GitLabWorkItemContractsTests
     [Fact]
     public void CreateInput_MissingRequiredIdentity_ThrowsAtTheBoundary()
     {
-        GitLabGraphQLGlobalId typeId = new("gid://gitlab/WorkItemType/4");
+        GitLabGraphQlGlobalId typeId = new("gid://gitlab/WorkItemType/4");
 
         ArgumentException blankTitle = Assert.Throws<ArgumentException>(() =>
             new GitLabWorkItemCreateInput(" ", "group/project", typeId));
@@ -74,8 +74,8 @@ public sealed class GitLabWorkItemContractsTests
     [Fact]
     public void CursorPage_ForwardAndBackwardFactories_ValidateRelayShapes()
     {
-        GitLabGraphQLCursorPage forward = GitLabGraphQLCursorPage.Forward(20, "cursor-after");
-        GitLabGraphQLCursorPage backward = GitLabGraphQLCursorPage.Backward(15, "cursor-before");
+        GitLabGraphQlCursorPage forward = GitLabGraphQlCursorPage.Forward(20, "cursor-after");
+        GitLabGraphQlCursorPage backward = GitLabGraphQlCursorPage.Backward(15, "cursor-before");
 
         Assert.Equal(20, forward.First);
         Assert.Equal("cursor-after", forward.After);
@@ -87,9 +87,9 @@ public sealed class GitLabWorkItemContractsTests
         Assert.Null(backward.First);
         Assert.Null(backward.After);
 
-        Assert.Throws<ArgumentOutOfRangeException>(() => GitLabGraphQLCursorPage.Forward(0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => GitLabGraphQlCursorPage.Forward(0));
         Assert.Throws<ArgumentOutOfRangeException>(() =>
-            GitLabGraphQLCursorPage.Forward(GitLabGraphQLCursorPage.RecommendedMaxPageSize + 1));
+            GitLabGraphQlCursorPage.Forward(GitLabGraphQlCursorPage.RecommendedMaxPageSize + 1));
     }
 
     [Fact]
@@ -98,13 +98,13 @@ public sealed class GitLabWorkItemContractsTests
         GitLabWorkItemCreateInput input = new(
             "Ship the GraphQL SDK",
             "gitlab-org/gitlab",
-            new GitLabGraphQLGlobalId("gid://gitlab/WorkItemType/18"))
+            new GitLabGraphQlGlobalId("gid://gitlab/WorkItemType/18"))
         {
             Confidential = true,
             DescriptionWidget = new GitLabWorkItemDescriptionWidgetInput { Description = "AOT-safe." },
             AssigneesWidget = new GitLabWorkItemAssigneesWidgetInput
             {
-                AssigneeIds = [new GitLabGraphQLGlobalId("gid://gitlab/User/9")]
+                AssigneeIds = [new GitLabGraphQlGlobalId("gid://gitlab/User/9")]
             }
         };
 
@@ -206,12 +206,12 @@ public sealed class GitLabWorkItemContractsTests
                                     }
                                     """;
 
-        GitLabGraphQLResponse<GitLabWorkItemByIdQueryData>? response = JsonSerializer.Deserialize(
+        GitLabGraphQlResponse<GitLabWorkItemByIdQueryData>? response = JsonSerializer.Deserialize(
             responseJson,
-            GitLabGraphQLJsonContext.Default.GitLabGraphQLResponseGitLabWorkItemByIdQueryData);
+            GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemByIdQueryData);
 
-        GitLabGraphQLResponse<GitLabWorkItemByIdQueryData> nonNullResponse = Assert.IsType<
-            GitLabGraphQLResponse<GitLabWorkItemByIdQueryData>>(response);
+        GitLabGraphQlResponse<GitLabWorkItemByIdQueryData> nonNullResponse = Assert.IsType<
+            GitLabGraphQlResponse<GitLabWorkItemByIdQueryData>>(response);
         GitLabWorkItem workItem = Assert.IsType<GitLabWorkItem>(nonNullResponse.Data?.WorkItem);
         IReadOnlyList<GitLabWorkItemWidget?> widgets = Assert.IsAssignableFrom<IReadOnlyList<GitLabWorkItemWidget?>>(
             workItem.Widgets);
@@ -260,12 +260,12 @@ public sealed class GitLabWorkItemContractsTests
                                     }
                                     """;
 
-        GitLabGraphQLResponse<GitLabWorkItemByIdQueryData>? response = JsonSerializer.Deserialize(
+        GitLabGraphQlResponse<GitLabWorkItemByIdQueryData>? response = JsonSerializer.Deserialize(
             responseJson,
-            GitLabGraphQLJsonContext.Default.GitLabGraphQLResponseGitLabWorkItemByIdQueryData);
+            GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemByIdQueryData);
 
-        GitLabGraphQLResponse<GitLabWorkItemByIdQueryData> nonNullResponse = Assert.IsType<
-            GitLabGraphQLResponse<GitLabWorkItemByIdQueryData>>(response);
+        GitLabGraphQlResponse<GitLabWorkItemByIdQueryData> nonNullResponse = Assert.IsType<
+            GitLabGraphQlResponse<GitLabWorkItemByIdQueryData>>(response);
         GitLabWorkItem workItem = Assert.IsType<GitLabWorkItem>(nonNullResponse.Data?.WorkItem);
 
         // Global IDs remain opaque strings: even the temporary Issue-form WorkItemID must never be coerced to long.
@@ -356,9 +356,9 @@ public sealed class GitLabWorkItemContractsTests
                                     }
                                     """;
 
-        GitLabGraphQLResponse<GitLabWorkItemByIdQueryData>? response = JsonSerializer.Deserialize(
+        GitLabGraphQlResponse<GitLabWorkItemByIdQueryData>? response = JsonSerializer.Deserialize(
             responseJson,
-            GitLabGraphQLJsonContext.Default.GitLabGraphQLResponseGitLabWorkItemByIdQueryData);
+            GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemByIdQueryData);
 
         GitLabWorkItem workItem = Assert.IsType<GitLabWorkItem>(response?.Data?.WorkItem);
         IReadOnlyList<GitLabWorkItemWidget?> widgets = Assert.IsAssignableFrom<IReadOnlyList<GitLabWorkItemWidget?>>(

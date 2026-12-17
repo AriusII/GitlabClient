@@ -10,7 +10,7 @@ public sealed record GitLabWorkItemUpdateInput
     /// <summary>Initializes an update for one opaque work-item global ID.</summary>
     /// <param name="id">The target work item's GraphQL global ID.</param>
     /// <exception cref="ArgumentNullException"><paramref name="id" /> is null.</exception>
-    public GitLabWorkItemUpdateInput(GitLabGraphQLGlobalId id)
+    public GitLabWorkItemUpdateInput(GitLabGraphQlGlobalId id)
     {
         ArgumentNullException.ThrowIfNull(id);
         Id = id;
@@ -18,7 +18,7 @@ public sealed record GitLabWorkItemUpdateInput
 
     /// <summary>The opaque GraphQL global ID of the work item to update.</summary>
     [JsonPropertyName("id")]
-    public GitLabGraphQLGlobalId Id { get; }
+    public GitLabGraphQlGlobalId Id { get; }
 
     /// <summary>The replacement title, when supplied.</summary>
     [JsonPropertyName("title")]

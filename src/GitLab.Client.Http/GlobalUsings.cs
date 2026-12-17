@@ -23,5 +23,5 @@ global using GitLab.Client.Models.Responses;
 
 global using Microsoft.Extensions.Options;
 
-global using GitLabGraphQLJsonContext = GitLab.Client.GraphQL.Serialization.GitLabGraphQLJsonContext;
+global using GitLabGraphQLJsonContext = GitLab.Client.GraphQL.Serialization.GitLabGraphQlJsonContext;
 global using GitLabJsonContext = GitLab.Client.Serialization.GitLabJsonContext;

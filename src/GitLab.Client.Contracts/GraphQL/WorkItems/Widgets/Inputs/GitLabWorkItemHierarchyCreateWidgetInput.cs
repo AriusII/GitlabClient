@@ -5,5 +5,5 @@ public sealed record GitLabWorkItemHierarchyCreateWidgetInput
 {
     /// <summary>The parent work-item global ID, when the new item should be created below an existing parent.</summary>
     [JsonPropertyName("parentId")]
-    public GitLabGraphQLGlobalId? ParentId { get; init; }
+    public GitLabGraphQlGlobalId? ParentId { get; init; }
 }

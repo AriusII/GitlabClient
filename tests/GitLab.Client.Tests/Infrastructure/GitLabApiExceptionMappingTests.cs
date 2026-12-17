@@ -86,7 +86,7 @@ public sealed class GitLabApiExceptionMappingTests
     [Fact]
     public async Task StructuredValidationBody_ExposesFieldErrors_AndReadableMessage()
     {
-        const string Json = """
+        const string json = """
                             {
                               "message": {
                                 "title": ["can't be blank"],
@@ -95,7 +95,7 @@ public sealed class GitLabApiExceptionMappingTests
                             }
                             """;
 
-        GitLabApiException exception = await CaptureAsync(HttpStatusCode.UnprocessableEntity, Json);
+        GitLabApiException exception = await CaptureAsync(HttpStatusCode.UnprocessableEntity, json);
 
         GitLabValidationException validation = Assert.IsType<GitLabValidationException>(exception);
         Assert.Equal(2, validation.Errors.Count);
@@ -103,7 +103,7 @@ public sealed class GitLabApiExceptionMappingTests
         Assert.Equal(ExpectedLabelErrors, validation.Errors["labels"]);
         Assert.Contains("title: can't be blank", validation.Message, StringComparison.Ordinal);
         Assert.Contains("labels: is invalid, is too long", validation.Message, StringComparison.Ordinal);
-        Assert.Equal(Json, validation.ResponseBody);
+        Assert.Equal(json, validation.ResponseBody);
     }
 
     [Fact]
@@ -204,13 +204,13 @@ public sealed class GitLabApiExceptionMappingTests
     [Fact]
     public async Task NonJsonErrorBody_KeepsRawBodyAsMessageAndResponseBody()
     {
-        const string Html = "<html><body>502 Bad Gateway</body></html>";
+        const string html = "<html><body>502 Bad Gateway</body></html>";
 
-        GitLabApiException exception = await CaptureAsync(HttpStatusCode.BadGateway, Html);
+        GitLabApiException exception = await CaptureAsync(HttpStatusCode.BadGateway, html);
 
         Assert.IsType<GitLabServerException>(exception);
-        Assert.Equal(Html, exception.Message);
-        Assert.Equal(Html, exception.ResponseBody);
+        Assert.Equal(html, exception.Message);
+        Assert.Equal(html, exception.ResponseBody);
     }
 
     [Fact]

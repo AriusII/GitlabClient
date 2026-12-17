@@ -9,30 +9,36 @@ namespace GitLab.Client.Tests.DependencyInjection;
 /// </summary>
 public sealed class GeneratedWiringTests
 {
-    private static readonly Type[] PublicClientInterfaces = typeof(IGitLabClient).Assembly
-        .GetExportedTypes()
-        .Where(type => type.IsInterface
-                       && string.Equals(type.Namespace, "GitLab.Client.Abstractions", StringComparison.Ordinal)
-                       && type.Name.EndsWith("Client", StringComparison.Ordinal)
-                       && type != typeof(IGitLabClient))
-        .OrderBy(type => type.Name, StringComparer.Ordinal)
-        .ToArray();
+    private static readonly Type[] PublicClientInterfaces =
+    [
+        .. typeof(IGitLabClient).Assembly
+            .GetExportedTypes()
+            .Where(type => type.IsInterface
+                           && string.Equals(type.Namespace, "GitLab.Client.Abstractions", StringComparison.Ordinal)
+                           && type.Name.EndsWith("Client", StringComparison.Ordinal)
+                           && type != typeof(IGitLabClient))
+            .OrderBy(type => type.Name, StringComparer.Ordinal)
+    ];
 
     // A client exposed from another client is intentionally a nested facade, not an additional
     // top-level IGitLabClient property. For example, GraphQL owns WorkItems so callers retain a
     // clear API boundary: gitLab.GraphQL.WorkItems rather than gitLab.WorkItems.
-    private static readonly Type[] NestedClientInterfaces = PublicClientInterfaces
-        .Where(candidate => PublicClientInterfaces
-            .Where(parent => parent != candidate)
-            .SelectMany(parent => parent.GetProperties())
-            .Any(property => property.PropertyType == candidate))
-        .OrderBy(type => type.Name, StringComparer.Ordinal)
-        .ToArray();
+    private static readonly Type[] NestedClientInterfaces =
+    [
+        .. PublicClientInterfaces
+            .Where(candidate => PublicClientInterfaces
+                .Where(parent => parent != candidate)
+                .SelectMany(parent => parent.GetProperties())
+                .Any(property => property.PropertyType == candidate))
+            .OrderBy(type => type.Name, StringComparer.Ordinal)
+    ];
 
-    private static readonly Type[] RootClientInterfaces = PublicClientInterfaces
-        .Except(NestedClientInterfaces)
-        .OrderBy(type => type.Name, StringComparer.Ordinal)
-        .ToArray();
+    private static readonly Type[] RootClientInterfaces =
+    [
+        .. PublicClientInterfaces
+            .Except(NestedClientInterfaces)
+            .OrderBy(type => type.Name, StringComparer.Ordinal)
+    ];
 
     [Fact]
     public void AddGitLabClient_RegistersEveryRootResourceClientInterface()
@@ -50,11 +56,13 @@ public sealed class GeneratedWiringTests
     [Fact]
     public void IGitLabClient_ExposesExactlyEveryRootResourceClientInterface()
     {
-        HashSet<Type> exposed = typeof(IGitLabClient).GetProperties()
-            .Select(property => property.PropertyType)
-            .ToHashSet();
+        HashSet<Type> exposed =
+        [
+            .. typeof(IGitLabClient).GetProperties()
+                .Select(property => property.PropertyType)
+        ];
 
-        Assert.Equal(RootClientInterfaces.ToHashSet(), exposed);
+        Assert.Equal([.. RootClientInterfaces], exposed);
     }
 
     [Fact]
@@ -62,12 +70,12 @@ public sealed class GeneratedWiringTests
     {
         using ServiceProvider provider = BuildProvider(out _);
 
-        IGraphQLClient graphQL = provider.GetRequiredService<IGraphQLClient>();
-        IGraphQLWorkItemsClient workItems = provider.GetRequiredService<IGraphQLWorkItemsClient>();
+        IGraphQlClient graphQl = provider.GetRequiredService<IGraphQlClient>();
+        IGraphQlWorkItemsClient workItems = provider.GetRequiredService<IGraphQlWorkItemsClient>();
 
-        Assert.Contains(typeof(IGraphQLWorkItemsClient), NestedClientInterfaces);
-        Assert.DoesNotContain(typeof(IGraphQLWorkItemsClient), RootClientInterfaces);
-        Assert.Same(workItems, graphQL.WorkItems);
+        Assert.Contains(typeof(IGraphQlWorkItemsClient), NestedClientInterfaces);
+        Assert.DoesNotContain(typeof(IGraphQlWorkItemsClient), RootClientInterfaces);
+        Assert.Same(workItems, graphQl.WorkItems);
     }
 
     [Fact]

@@ -11,7 +11,7 @@ public sealed record GitLabWorkItemType
 {
     /// <summary>The opaque GraphQL ID required by <c>workItemCreate</c>, when resolved.</summary>
     [JsonPropertyName("id")]
-    public GitLabGraphQLGlobalId? Id { get; init; }
+    public GitLabGraphQlGlobalId? Id { get; init; }
 
     /// <summary>The display name configured for this work-item type, when resolved.</summary>
     [JsonPropertyName("name")]

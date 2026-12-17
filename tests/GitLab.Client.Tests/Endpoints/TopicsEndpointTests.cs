@@ -169,7 +169,7 @@ public sealed class TopicsEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         TopicsClient repository = new(new GitLabApiConnection(httpClient));
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
 
         GitLabTopic topic = await repository.SetAvatarAsync(
             1,
@@ -198,7 +198,7 @@ public sealed class TopicsEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         TopicsClient repository = new(new GitLabApiConnection(httpClient));
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
 
         await repository.SetAvatarAsync(
             1,

@@ -110,7 +110,7 @@ public sealed class HookSubResourcesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ProjectHooksClient repository = new(connection);
 
-        List<GitLabHookEvent> events = new();
+        List<GitLabHookEvent> events = [];
         await foreach (GitLabHookEvent item in repository.ListEventsAsync(42, 7,
                            cancellationToken: TestContext.Current.CancellationToken))
         {

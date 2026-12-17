@@ -82,7 +82,7 @@ public sealed class TodosEndpointTests
             PerPage = 50
         };
 
-        List<GitLabTodo> todos = new();
+        List<GitLabTodo> todos = [];
         await foreach (GitLabTodo item in repository.ListAsync(options, TestContext.Current.CancellationToken))
         {
             todos.Add(item);
@@ -134,7 +134,7 @@ public sealed class TodosEndpointTests
         GitLabApiConnection connection = new(httpClient);
         TodosClient repository = new(connection);
 
-        List<GitLabTodo> todos = new();
+        List<GitLabTodo> todos = [];
         await foreach (GitLabTodo item in repository.ListAsync(cancellationToken: TestContext.Current
                            .CancellationToken))
         {
@@ -158,7 +158,7 @@ public sealed class TodosEndpointTests
     [Fact]
     public async Task MarkAsDoneAsync_PostsEmptyBodyToTodoRoute_AndDeserializesUpdatedTodo()
     {
-        const string DoneJson = """
+        const string doneJson = """
                                 {
                                   "id": 102,
                                   "action_name": "marked",
@@ -171,7 +171,7 @@ public sealed class TodosEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(DoneJson, Encoding.UTF8, "application/json")
+            Content = new StringContent(doneJson, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -291,11 +291,11 @@ public sealed class TodosEndpointTests
     [Fact]
     public async Task MarkAsDoneAsync_OnMissingTodo_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -312,11 +312,11 @@ public sealed class TodosEndpointTests
     [Fact]
     public async Task MarkAllAsDoneAsync_OnUnauthorized_ThrowsGitLabAuthenticationException()
     {
-        const string Json = """{ "message": "401 Unauthorized" }""";
+        const string json = """{ "message": "401 Unauthorized" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Unauthorized)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

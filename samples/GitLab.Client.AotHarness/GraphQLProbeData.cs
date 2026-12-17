@@ -1,6 +1,6 @@
 ﻿namespace GitLab.Client.AotHarness;
 
-internal sealed record GraphQLProbeData
+internal sealed record GraphQlProbeData
 {
-    [JsonPropertyName("project")] public required GraphQLProbeProject Project { get; init; }
+    [JsonPropertyName("project")] public required GraphQlProbeProject Project { get; init; }
 }

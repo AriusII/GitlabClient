@@ -274,7 +274,7 @@ public sealed class MergeRequestApprovalsEndpointTests
     [Fact]
     public async Task GetApprovalStateAsync_BuildsApprovalStateRoute_AndDeserializesStateOnlyMembers()
     {
-        const string StateJson = """
+        const string stateJson = """
                                  {
                                    "approval_rules_overwritten": true,
                                    "rules": [
@@ -298,7 +298,7 @@ public sealed class MergeRequestApprovalsEndpointTests
                                  }
                                  """;
 
-        using StubHttpMessageHandler handler = new(_ => Json(HttpStatusCode.OK, StateJson));
+        using StubHttpMessageHandler handler = new(_ => Json(HttpStatusCode.OK, stateJson));
         MergeRequestApprovalsClient repository = CreateRepository(handler, out HttpClient httpClient);
         using (httpClient)
         {

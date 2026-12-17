@@ -56,7 +56,7 @@ public sealed class DuoWorkflowsEndpointTests
 
         // GitLab spells the two additional-context keys with a leading capital, unlike everything else
         // on the wire, so the snake_case policy must not be allowed to touch them.
-        JsonElement context = Assert.Single(root.GetProperty("additional_context").EnumerateArray().ToList());
+        JsonElement context = Assert.Single([.. root.GetProperty("additional_context").EnumerateArray()]);
         Assert.Equal("file", context.GetProperty("Category").GetString());
         Assert.Equal("README.md", context.GetProperty("Content").GetString());
 

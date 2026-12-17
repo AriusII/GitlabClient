@@ -176,13 +176,13 @@ public static partial class GitLabClientServiceCollectionExtensions
         // GraphQL shares the authenticated named HTTP client and the REST transport's source-generated
         // serialization path. Keep this adapter singleton with the REST connection; it carries no
         // operation state and resolves the configured endpoint for every call.
-        services.TryAddSingleton<IGitLabGraphQLConnection, GitLabGraphQLConnection>();
+        services.TryAddSingleton<IGitLabGraphQlConnection, GitLabGraphQlConnection>();
 
         AddResourceClients(services);
         // The Work Items facade is a view over GraphQLClient, not a second endpoint or transport. Registering
         // it as an alias preserves direct injection while guaranteeing both access paths observe one singleton.
-        services.TryAddSingleton<IGraphQLWorkItemsClient>(static provider =>
-            provider.GetRequiredService<IGraphQLClient>().WorkItems);
+        services.TryAddSingleton<IGraphQlWorkItemsClient>(static provider =>
+            provider.GetRequiredService<IGraphQlClient>().WorkItems);
 
         services.TryAddSingleton<IGitLabClient, GitLabClient>();
 

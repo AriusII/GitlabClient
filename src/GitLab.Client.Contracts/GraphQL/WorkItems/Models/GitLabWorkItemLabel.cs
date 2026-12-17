@@ -9,7 +9,7 @@ public sealed record GitLabWorkItemLabel
 {
     /// <summary>The label's opaque GraphQL global ID, when resolved.</summary>
     [JsonPropertyName("id")]
-    public GitLabGraphQLGlobalId? Id { get; init; }
+    public GitLabGraphQlGlobalId? Id { get; init; }
 
     /// <summary>The label title, when resolved.</summary>
     [JsonPropertyName("title")]

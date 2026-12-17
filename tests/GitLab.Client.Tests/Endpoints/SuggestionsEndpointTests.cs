@@ -140,11 +140,11 @@ public sealed class SuggestionsEndpointTests
     [Fact]
     public async Task ApplyAsync_OnForbiddenResponse_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -161,11 +161,11 @@ public sealed class SuggestionsEndpointTests
     [Fact]
     public async Task ApplyBatchAsync_OnNotFoundResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Suggestion Not Found" }""";
+        const string json = """{ "message": "404 Suggestion Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

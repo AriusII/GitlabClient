@@ -1,6 +1,6 @@
 namespace GitLab.Client.Tests.GraphQL.WorkItems;
 
-public sealed class GraphQLWorkItemsClientTests
+public sealed class GraphQlWorkItemsClientTests
 {
     private static readonly Uri RestBaseAddress = new("https://gitlab.example/api/v4/");
 
@@ -29,20 +29,20 @@ public sealed class GraphQLWorkItemsClientTests
                                 """);
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
-        GitLabGraphQLResponse<GitLabWorkItemByLocatorQueryData> response = await client.WorkItems.GetAsync(
+        GitLabGraphQlResponse<GitLabWorkItemByLocatorQueryData> response = await client.WorkItems.GetAsync(
             new GitLabWorkItemLocator("gitlab-org/gitlab", 7),
             TestContext.Current.CancellationToken);
 
-        AssertVersionlessGraphQLPost(handler);
+        AssertVersionlessGraphQlPost(handler);
         using JsonDocument body = ParseRequestBody(requestBody);
         AssertCoreDocumentDoesNotSelectWidgets(body.RootElement);
         AssertTypedQuery(body.RootElement, "fullPath", "gitlab-org/gitlab");
         Assert.Equal("7", body.RootElement.GetProperty("variables").GetProperty("iid").GetString());
 
         GitLabWorkItem workItem = Assert.IsType<GitLabWorkItem>(response.Data?.Namespace?.WorkItem);
-        GitLabGraphQLGlobalId workItemId = Assert.IsType<GitLabGraphQLGlobalId>(workItem.Id);
+        GitLabGraphQlGlobalId workItemId = Assert.IsType<GitLabGraphQlGlobalId>(workItem.Id);
         Assert.Equal("gid://gitlab/WorkItem/42", workItemId.Value);
         Assert.Equal("7", workItem.Iid);
         Assert.Equal("Ship GraphQL", workItem.Title);
@@ -71,19 +71,19 @@ public sealed class GraphQLWorkItemsClientTests
                                 """);
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
-        GitLabGraphQLGlobalId id = new("gid://gitlab/WorkItem/44");
+        GraphQlClient client = CreateClient(httpClient);
+        GitLabGraphQlGlobalId id = new("gid://gitlab/WorkItem/44");
 
-        GitLabGraphQLResponse<GitLabWorkItemByIdQueryData> response = await client.WorkItems.GetAsync(
+        GitLabGraphQlResponse<GitLabWorkItemByIdQueryData> response = await client.WorkItems.GetAsync(
             id,
             TestContext.Current.CancellationToken);
 
-        AssertVersionlessGraphQLPost(handler);
+        AssertVersionlessGraphQlPost(handler);
         using JsonDocument body = ParseRequestBody(requestBody);
         AssertCoreDocumentDoesNotSelectWidgets(body.RootElement);
         AssertTypedQuery(body.RootElement, "id", id.Value);
         GitLabWorkItem workItem = Assert.IsType<GitLabWorkItem>(response.Data?.WorkItem);
-        Assert.Equal("gid://gitlab/WorkItem/44", Assert.IsType<GitLabGraphQLGlobalId>(workItem.Id).Value);
+        Assert.Equal("gid://gitlab/WorkItem/44", Assert.IsType<GitLabGraphQlGlobalId>(workItem.Id).Value);
         Assert.Equal(GitLabWorkItemState.Closed, workItem.State);
     }
 
@@ -115,9 +115,9 @@ public sealed class GraphQLWorkItemsClientTests
                                 """);
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
-        GitLabGraphQLResponse<GitLabWorkItemTypesQueryData> response = await client.WorkItems.GetTypesAsync(
+        GitLabGraphQlResponse<GitLabWorkItemTypesQueryData> response = await client.WorkItems.GetTypesAsync(
             "gitlab-org/gitlab",
             25,
             "previous-type",
@@ -133,7 +133,7 @@ public sealed class GraphQLWorkItemsClientTests
         GitLabWorkItemTypeConnection connection = Assert.IsType<GitLabWorkItemTypeConnection>(
             response.Data?.Namespace?.WorkItemTypes);
         GitLabWorkItemType type = Assert.IsType<GitLabWorkItemType>(Assert.Single(connection.Nodes!));
-        Assert.Equal("gid://gitlab/WorkItemType/3", Assert.IsType<GitLabGraphQLGlobalId>(type.Id).Value);
+        Assert.Equal("gid://gitlab/WorkItemType/3", Assert.IsType<GitLabGraphQlGlobalId>(type.Id).Value);
         Assert.Equal("Issue", type.Name);
         Assert.True(connection.PageInfo?.HasNextPage);
         Assert.Equal("next-type", connection.PageInfo?.EndCursor);
@@ -150,11 +150,11 @@ public sealed class GraphQLWorkItemsClientTests
             return JsonResponse("""{ "data": { "namespace": { "workItemTypes": { "nodes": [] } } } }""");
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
         await client.WorkItems.GetTypesAsync(
             "gitlab-org/gitlab",
-            GitLabGraphQLCursorPage.Backward(15, "before-type"),
+            GitLabGraphQlCursorPage.Backward(15, "before-type"),
             TestContext.Current.CancellationToken);
 
         using JsonDocument body = ParseRequestBody(requestBody);
@@ -200,15 +200,15 @@ public sealed class GraphQLWorkItemsClientTests
                                 """);
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
-        GitLabGraphQLResponse<GitLabWorkItemsQueryData> response = await client.WorkItems.ListAsync(
+        GitLabGraphQlResponse<GitLabWorkItemsQueryData> response = await client.WorkItems.ListAsync(
             "gitlab-org/gitlab",
             10,
             "start",
             TestContext.Current.CancellationToken);
 
-        AssertVersionlessGraphQLPost(handler);
+        AssertVersionlessGraphQlPost(handler);
         using JsonDocument body = ParseRequestBody(requestBody);
         AssertCoreDocumentDoesNotSelectWidgets(body.RootElement);
         JsonElement variables = body.RootElement.GetProperty("variables");
@@ -252,20 +252,20 @@ public sealed class GraphQLWorkItemsClientTests
                                 """);
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
         GitLabWorkItemCreateInput input = new(
             "Create through GraphQL",
             "gitlab-org/gitlab",
-            new GitLabGraphQLGlobalId("gid://gitlab/WorkItemType/3"))
+            new GitLabGraphQlGlobalId("gid://gitlab/WorkItemType/3"))
         {
             DescriptionWidget = new GitLabWorkItemDescriptionWidgetInput { Description = "Typed input" }
         };
 
-        GitLabGraphQLResponse<GitLabWorkItemCreateMutationData> response = await client.WorkItems.CreateAsync(
+        GitLabGraphQlResponse<GitLabWorkItemCreateMutationData> response = await client.WorkItems.CreateAsync(
             input,
             TestContext.Current.CancellationToken);
 
-        AssertVersionlessGraphQLPost(handler);
+        AssertVersionlessGraphQlPost(handler);
         using JsonDocument body = ParseRequestBody(requestBody);
         AssertCoreDocumentDoesNotSelectWidgets(body.RootElement);
         Assert.Contains("mutation", body.RootElement.GetProperty("query").GetString(), StringComparison.Ordinal);
@@ -306,13 +306,13 @@ public sealed class GraphQLWorkItemsClientTests
                                 """);
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
-        GitLabWorkItemUpdateInput input = new(new GitLabGraphQLGlobalId("gid://gitlab/WorkItem/62"))
+        GraphQlClient client = CreateClient(httpClient);
+        GitLabWorkItemUpdateInput input = new(new GitLabGraphQlGlobalId("gid://gitlab/WorkItem/62"))
         {
             Title = "Updated title"
         };
 
-        GitLabGraphQLResponse<GitLabWorkItemUpdateMutationData> response = await client.WorkItems.UpdateAsync(
+        GitLabGraphQlResponse<GitLabWorkItemUpdateMutationData> response = await client.WorkItems.UpdateAsync(
             input,
             TestContext.Current.CancellationToken);
 
@@ -352,14 +352,14 @@ public sealed class GraphQLWorkItemsClientTests
                                 """);
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
-        GitLabWorkItemDeleteInput input = new(new GitLabGraphQLGlobalId("gid://gitlab/WorkItem/63"));
+        GraphQlClient client = CreateClient(httpClient);
+        GitLabWorkItemDeleteInput input = new(new GitLabGraphQlGlobalId("gid://gitlab/WorkItem/63"));
 
-        GitLabGraphQLResponse<GitLabWorkItemDeleteMutationData> response = await client.WorkItems.DeleteAsync(
+        GitLabGraphQlResponse<GitLabWorkItemDeleteMutationData> response = await client.WorkItems.DeleteAsync(
             input,
             TestContext.Current.CancellationToken);
 
-        AssertVersionlessGraphQLPost(handler);
+        AssertVersionlessGraphQlPost(handler);
         using JsonDocument body = ParseRequestBody(requestBody);
         AssertCoreDocumentDoesNotSelectWidgets(body.RootElement);
         Assert.Contains("mutation", body.RootElement.GetProperty("query").GetString(), StringComparison.Ordinal);
@@ -383,13 +383,13 @@ public sealed class GraphQLWorkItemsClientTests
             return JsonResponse("""{ "data": { "workItem": { "id": "gid://gitlab/WorkItem/101" } } }""");
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
-        GitLabGraphQLGlobalId id = new("gid://gitlab/WorkItem/101");
+        GraphQlClient client = CreateClient(httpClient);
+        GitLabGraphQlGlobalId id = new("gid://gitlab/WorkItem/101");
 
         await client.WorkItems.GetAsync(id, GitLabWorkItemWidgetProfile.Standard,
             TestContext.Current.CancellationToken);
 
-        AssertVersionlessGraphQLPost(handler);
+        AssertVersionlessGraphQlPost(handler);
         using JsonDocument body = ParseRequestBody(requestBody);
         AssertWidgetProfileDocument(
             body.RootElement,
@@ -411,7 +411,7 @@ public sealed class GraphQLWorkItemsClientTests
                                 """);
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
         GitLabWorkItemLocator locator = new("group/planning", 102);
 
         await client.WorkItems.GetAsync(locator, GitLabWorkItemWidgetProfile.Planning,
@@ -437,8 +437,8 @@ public sealed class GraphQLWorkItemsClientTests
             return JsonResponse("""{ "data": { "workItem": { "id": "gid://gitlab/WorkItem/103" } } }""");
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
-        GitLabGraphQLGlobalId id = new("gid://gitlab/WorkItem/103");
+        GraphQlClient client = CreateClient(httpClient);
+        GitLabGraphQlGlobalId id = new("gid://gitlab/WorkItem/103");
 
         await client.WorkItems.GetAsync(id, GitLabWorkItemWidgetProfile.Ultimate,
             TestContext.Current.CancellationToken);
@@ -465,7 +465,7 @@ public sealed class GraphQLWorkItemsClientTests
             return JsonResponse("""{ "data": { "namespace": { "workItems": { "nodes": [] } } } }""");
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
         await client.WorkItems.ListAsync(
             "group/comprehensive",
@@ -503,11 +503,11 @@ public sealed class GraphQLWorkItemsClientTests
             return JsonResponse("""{ "data": { "namespace": { "workItems": { "nodes": [] } } } }""");
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
         await client.WorkItems.ListAsync(
             "group/backward",
-            GitLabGraphQLCursorPage.Backward(5, "before-105"),
+            GitLabGraphQlCursorPage.Backward(5, "before-105"),
             GitLabWorkItemWidgetProfile.Standard,
             TestContext.Current.CancellationToken);
 
@@ -520,17 +520,17 @@ public sealed class GraphQLWorkItemsClientTests
         Assert.Contains("last: $last", body.RootElement.GetProperty("query").GetString(), StringComparison.Ordinal);
     }
 
-    private static GraphQLClient CreateClient(HttpClient httpClient)
+    private static GraphQlClient CreateClient(HttpClient httpClient)
     {
         IGitLabApiConnection restConnection = new GitLabApiConnection(httpClient);
         IOptionsMonitor<GitLabClientOptions> options = new FixedOptionsMonitor<GitLabClientOptions>(
             new GitLabClientOptions { AccessToken = "glpat-test-token", BaseAddress = RestBaseAddress });
-        IGitLabGraphQLConnection graphQLConnection = new GitLabGraphQLConnection(restConnection, options);
+        IGitLabGraphQlConnection graphQlConnection = new GitLabGraphQlConnection(restConnection, options);
 
-        return new GraphQLClient(graphQLConnection);
+        return new GraphQlClient(graphQlConnection);
     }
 
-    private static void AssertVersionlessGraphQLPost(StubHttpMessageHandler handler)
+    private static void AssertVersionlessGraphQlPost(StubHttpMessageHandler handler)
     {
         Assert.Equal(HttpMethod.Post, handler.LastRequest?.Method);
         Assert.Equal("https://gitlab.example/api/graphql", handler.LastRequest?.RequestUri?.AbsoluteUri);

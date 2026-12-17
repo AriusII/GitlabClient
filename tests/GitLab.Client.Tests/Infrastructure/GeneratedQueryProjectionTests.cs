@@ -200,7 +200,7 @@ public sealed class GeneratedQueryProjectionTests
     [Fact]
     public void GeneratedWireNames_MatchTheSpelling_TheGitLabSpecDeclares()
     {
-        Dictionary<string, (string Generated, string Expected)> actual = new(ExpectedWireNames.Count);
+        Dictionary<string, (string Generated, string Expected)> actual = [with(ExpectedWireNames.Count)];
         foreach ((string type, string generated) in GeneratedWireNames)
         {
             actual[type] = (generated, ExpectedWireNames[type]);

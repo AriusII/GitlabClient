@@ -399,11 +399,11 @@ public sealed class DraftNotesEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Draft Note Not Found" }""";
+        const string json = """{ "message": "404 Draft Note Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -420,11 +420,11 @@ public sealed class DraftNotesEndpointTests
     [Fact]
     public async Task PublishAsync_OnErrorResponse_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": "400 Bad request" }""";
+        const string json = """{ "message": "400 Bad request" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

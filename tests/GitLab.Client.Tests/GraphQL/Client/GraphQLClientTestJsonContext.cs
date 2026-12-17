@@ -4,7 +4,7 @@ namespace GitLab.Client.Tests.GraphQL.Client;
 // exact response metadata selected by its document, so it remains Native-AOT-safe without library-side dynamic
 // JSON contracts.
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
-[JsonSerializable(typeof(GraphQLClientTestVariables))]
-[JsonSerializable(typeof(GraphQLClientMultipartTestVariables))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GraphQLClientTestData>))]
-internal sealed partial class GraphQLClientTestJsonContext : JsonSerializerContext;
+[JsonSerializable(typeof(GraphQlClientTestVariables))]
+[JsonSerializable(typeof(GraphQlClientMultipartTestVariables))]
+[JsonSerializable(typeof(GitLabGraphQlResponse<GraphQlClientTestData>))]
+internal sealed partial class GraphQlClientTestJsonContext : JsonSerializerContext;

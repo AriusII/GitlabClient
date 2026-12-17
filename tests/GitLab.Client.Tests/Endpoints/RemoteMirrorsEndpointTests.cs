@@ -27,7 +27,7 @@ public sealed class RemoteMirrorsEndpointTests
     [Fact]
     public async Task ListAsync_BuildsRemoteMirrorsRoute_AndDeserializesEachMirror()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 101486,
@@ -60,14 +60,14 @@ public sealed class RemoteMirrorsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         RemoteMirrorsClient repository = new(connection);
 
-        List<GitLabRemoteMirror> mirrors = new();
+        List<GitLabRemoteMirror> mirrors = [];
         await foreach (GitLabRemoteMirror mirror in repository.ListAsync(42, TestContext.Current.CancellationToken))
         {
             mirrors.Add(mirror);
@@ -114,7 +114,7 @@ public sealed class RemoteMirrorsEndpointTests
     [Fact]
     public async Task GetAsync_EncodesNamespacedProjectPath_AndDeserializesMirror()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 101486,
                               "enabled": true,
@@ -127,7 +127,7 @@ public sealed class RemoteMirrorsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -149,11 +149,11 @@ public sealed class RemoteMirrorsEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Remote Mirror Not Found" }""";
+        const string json = """{ "message": "404 Remote Mirror Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -170,7 +170,7 @@ public sealed class RemoteMirrorsEndpointTests
     [Fact]
     public async Task CreateAsync_PostsToRemoteMirrorsRoute_WithSerializedBody_AndDeserializesCreatedMirror()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 101486,
                               "enabled": false,
@@ -191,7 +191,7 @@ public sealed class RemoteMirrorsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -234,7 +234,7 @@ public sealed class RemoteMirrorsEndpointTests
     [Fact]
     public async Task UpdateAsync_PutsToMirrorRoute_WithOnlyTheSpecifiedFields()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 101486,
                               "enabled": false,
@@ -250,7 +250,7 @@ public sealed class RemoteMirrorsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -312,11 +312,11 @@ public sealed class RemoteMirrorsEndpointTests
     [Fact]
     public async Task GetPublicKeyAsync_HitsThePublicKeyRoute_AndDeserializesTheTypedResponse()
     {
-        const string Json = """{ "public_key": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB" }""";
+        const string json = """{ "public_key": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQAB" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -354,11 +354,11 @@ public sealed class RemoteMirrorsEndpointTests
     [Fact]
     public async Task SyncAsync_OnErrorResponse_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": "Cannot proceed with the push mirroring" }""";
+        const string json = """{ "message": "Cannot proceed with the push mirroring" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

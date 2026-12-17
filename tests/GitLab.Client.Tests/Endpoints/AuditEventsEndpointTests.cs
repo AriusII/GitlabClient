@@ -42,7 +42,7 @@ public sealed class AuditEventsEndpointTests
             PerPage = 50
         };
 
-        List<GitLabAuditEvent> events = new();
+        List<GitLabAuditEvent> events = [];
         await foreach (GitLabAuditEvent item in repository.ListAsync(options, TestContext.Current.CancellationToken))
         {
             events.Add(item);
@@ -121,7 +121,7 @@ public sealed class AuditEventsEndpointTests
 
         GroupAuditEventListOptions options = new() { PerPage = 20 };
 
-        List<GitLabAuditEvent> events = new();
+        List<GitLabAuditEvent> events = [];
         await foreach (GitLabAuditEvent item in
                        repository.ListForGroupAsync("parent-group/subgroup", options,
                            TestContext.Current.CancellationToken))

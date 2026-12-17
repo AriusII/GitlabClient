@@ -1,6 +1,6 @@
 ﻿namespace GitLab.Client.Tests.GraphQL.Client;
 
-internal sealed record GraphQLClientMultipartTestVariables
+internal sealed record GraphQlClientMultipartTestVariables
 {
     public required string FullPath { get; init; }
     public required string File { get; init; }

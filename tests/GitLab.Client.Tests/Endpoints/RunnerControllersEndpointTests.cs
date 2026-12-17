@@ -47,7 +47,7 @@ public sealed class RunnerControllersEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         RunnerControllersClient repository = new(new GitLabApiConnection(httpClient));
 
-        List<GitLabRunnerController> controllers = new();
+        List<GitLabRunnerController> controllers = [];
         await foreach (GitLabRunnerController controller in repository.ListAsync(
                            TestContext.Current.CancellationToken))
         {
@@ -170,7 +170,7 @@ public sealed class RunnerControllersEndpointTests
     [Fact]
     public async Task GetScopesAsync_DeserializesTheOfficialScopeEnvelope()
     {
-        const string Json = """
+        const string json = """
                             {
                               "instance_level_scopings": [
                                 {
@@ -190,7 +190,7 @@ public sealed class RunnerControllersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -215,7 +215,7 @@ public sealed class RunnerControllersEndpointTests
     [Fact]
     public async Task ListScopesAsync_FlattensTheOfficialScopeEnvelopeInStableOrder()
     {
-        const string Json = """
+        const string json = """
                             {
                               "instance_level_scopings": [{ "created_at": "2025-01-15T09:00:00.000Z" }],
                               "runner_level_scopings": [{ "runner_id": 8, "created_at": "2025-01-16T09:00:00.000Z" }]
@@ -224,7 +224,7 @@ public sealed class RunnerControllersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -243,7 +243,7 @@ public sealed class RunnerControllersEndpointTests
     [Fact]
     public async Task AddInstanceScopeAsync_PostsToTheInstanceScopeRoute_WithNoBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "created_at": "2025-01-15T09:00:00.000Z",
                               "updated_at": "2025-01-15T09:00:00.000Z"
@@ -252,7 +252,7 @@ public sealed class RunnerControllersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -286,7 +286,7 @@ public sealed class RunnerControllersEndpointTests
     [Fact]
     public async Task AddRunnerScopeAsync_PostsToTheRunnerScopeRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "runner_id": 8,
                               "created_at": "2025-01-16T09:00:00.000Z",
@@ -296,7 +296,7 @@ public sealed class RunnerControllersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -318,11 +318,11 @@ public sealed class RunnerControllersEndpointTests
     [Fact]
     public async Task AddRunnerScopeAsync_WhenTheInstanceScopeIsHeld_ThrowsGitLabConflictException()
     {
-        const string Json = """{ "message": "409 Conflict - Instance scope already exists" }""";
+        const string json = """{ "message": "409 Conflict - Instance scope already exists" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Conflict)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -361,7 +361,7 @@ public sealed class RunnerControllersEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         RunnerControllersClient repository = new(new GitLabApiConnection(httpClient));
 
-        List<GitLabRunnerControllerToken> tokens = new();
+        List<GitLabRunnerControllerToken> tokens = [];
         await foreach (GitLabRunnerControllerToken token in repository.ListTokensAsync(7,
                            TestContext.Current.CancellationToken))
         {
@@ -453,7 +453,7 @@ public sealed class RunnerControllersEndpointTests
     [Fact]
     public async Task RotateTokenAsync_PostsToTheRotateRoute_AndReturnsTheSecret()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 3,
                               "runner_controller_id": 7,
@@ -467,7 +467,7 @@ public sealed class RunnerControllersEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -488,11 +488,11 @@ public sealed class RunnerControllersEndpointTests
     [Fact]
     public async Task RotateTokenAsync_WhenTheTokenIsGone_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Runner Controller Token Not Found" }""";
+        const string json = """{ "message": "404 Runner Controller Token Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

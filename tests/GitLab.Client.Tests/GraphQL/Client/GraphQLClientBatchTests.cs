@@ -1,11 +1,11 @@
 namespace GitLab.Client.Tests.GraphQL.Client;
 
-public sealed class GraphQLClientBatchTests
+public sealed class GraphQlClientBatchTests
 {
     private static readonly Uri RestBaseAddress = new("https://gitlab.example/api/v4/");
 
-    private static JsonTypeInfo<GitLabGraphQLResponse<GraphQLClientBatchTestData>[]> ResponseTypeInfo =>
-        GraphQLClientBatchTestJsonContext.Default.GitLabGraphQLResponseGraphQLClientBatchTestDataArray;
+    private static JsonTypeInfo<GitLabGraphQlResponse<GraphQlClientBatchTestData>[]> ResponseTypeInfo =>
+        GraphQlClientBatchTestJsonContext.Default.GitLabGraphQlResponseGraphQlClientBatchTestDataArray;
 
     [Fact]
     public async Task ExecuteBatchAsync_PostsAnOrderedJsonArrayAndPreservesPartialResponses()
@@ -26,9 +26,9 @@ public sealed class GraphQLClientBatchTests
                                                    """);
         });
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
-        GitLabGraphQLResponse<GraphQLClientBatchTestData>[] responses = await client.ExecuteBatchAsync(
+        GitLabGraphQlResponse<GraphQlClientBatchTestData>[] responses = await client.ExecuteBatchAsync(
             [CreateProjectRequest("first"), CreateProjectRequest("second")],
             ResponseTypeInfo,
             TestContext.Current.CancellationToken);
@@ -44,7 +44,7 @@ public sealed class GraphQLClientBatchTests
         Assert.Equal("First", responses[0].Data?.Project?.Name);
         Assert.False(responses[0].HasErrors);
         Assert.Equal("Second", responses[1].Data?.Project?.Name);
-        GitLabGraphQLError error = Assert.Single(responses[1].Errors!);
+        GitLabGraphQlError error = Assert.Single(responses[1].Errors!);
         Assert.Equal("Partial result", error.Message);
         Assert.Equal("project", Assert.IsType<JsonElement>(error.Path)[0].GetString());
     }
@@ -55,40 +55,40 @@ public sealed class GraphQLClientBatchTests
         using StubHttpMessageHandler handler = new(_ =>
             throw new InvalidOperationException("An invalid GraphQL multiplex request must not reach HTTP."));
         using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
-        GraphQLClient client = CreateClient(httpClient);
+        GraphQlClient client = CreateClient(httpClient);
 
-        await Assert.ThrowsAsync<ArgumentNullException>(() => client.ExecuteBatchAsync<GraphQLClientBatchTestData>(
+        await Assert.ThrowsAsync<ArgumentNullException>(() => client.ExecuteBatchAsync<GraphQlClientBatchTestData>(
             null!, ResponseTypeInfo, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<ArgumentException>(() => client.ExecuteBatchAsync(
-            Array.Empty<GitLabGraphQLRequest>(), ResponseTypeInfo, TestContext.Current.CancellationToken));
+            [], ResponseTypeInfo, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<ArgumentNullException>(() => client.ExecuteBatchAsync(
-            [new GitLabGraphQLRequest { Query = null! }], ResponseTypeInfo, TestContext.Current.CancellationToken));
+            [new GitLabGraphQlRequest { Query = null! }], ResponseTypeInfo, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<ArgumentException>(() => client.ExecuteBatchAsync(
-            [new GitLabGraphQLRequest { Query = " \t\r\n" }], ResponseTypeInfo, TestContext.Current.CancellationToken));
+            [new GitLabGraphQlRequest { Query = " \t\r\n" }], ResponseTypeInfo, TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<NotSupportedException>(() => client.ExecuteBatchAsync(
-            [GitLabGraphQLRequest.CreateQuery("subscription WorkItemUpdates { workItemUpdated { id } }")],
+            [GitLabGraphQlRequest.CreateQuery("subscription WorkItemUpdates { workItemUpdated { id } }")],
             ResponseTypeInfo,
             TestContext.Current.CancellationToken));
 
         Assert.Null(handler.LastRequest);
     }
 
-    private static GraphQLClient CreateClient(HttpClient httpClient)
+    private static GraphQlClient CreateClient(HttpClient httpClient)
     {
         IGitLabApiConnection restConnection = new GitLabApiConnection(httpClient);
         IOptionsMonitor<GitLabClientOptions> options = new FixedOptionsMonitor<GitLabClientOptions>(
             new GitLabClientOptions { AccessToken = "glpat-test-token", BaseAddress = RestBaseAddress });
-        IGitLabGraphQLConnection graphQLConnection = new GitLabGraphQLConnection(restConnection, options);
+        IGitLabGraphQlConnection graphQlConnection = new GitLabGraphQlConnection(restConnection, options);
 
-        return new GraphQLClient(graphQLConnection);
+        return new GraphQlClient(graphQlConnection);
     }
 
-    private static GitLabGraphQLRequest CreateProjectRequest(string fullPath)
+    private static GitLabGraphQlRequest CreateProjectRequest(string fullPath)
     {
-        return GitLabGraphQLRequest.Create(
+        return GitLabGraphQlRequest.Create(
             "query Project($fullPath: ID!) { project(fullPath: $fullPath) { name } }",
-            new GraphQLClientBatchTestVariables { FullPath = fullPath },
-            GraphQLClientBatchTestJsonContext.Default.GraphQLClientBatchTestVariables);
+            new GraphQlClientBatchTestVariables { FullPath = fullPath },
+            GraphQlClientBatchTestJsonContext.Default.GraphQlClientBatchTestVariables);
     }
 
     private static HttpResponseMessage JsonResponse(HttpStatusCode statusCode, string content)

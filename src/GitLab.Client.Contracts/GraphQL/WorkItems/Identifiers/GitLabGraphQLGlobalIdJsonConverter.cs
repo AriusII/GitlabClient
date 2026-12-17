@@ -1,9 +1,9 @@
 namespace GitLab.Client.GraphQL.WorkItems.Identifiers;
 
-/// <summary>Serializes <see cref="GitLabGraphQLGlobalId" /> as GitLab's scalar GraphQL ID string.</summary>
-internal sealed class GitLabGraphQLGlobalIdJsonConverter : JsonConverter<GitLabGraphQLGlobalId>
+/// <summary>Serializes <see cref="GitLabGraphQlGlobalId" /> as GitLab's scalar GraphQL ID string.</summary>
+internal sealed class GitLabGraphQlGlobalIdJsonConverter : JsonConverter<GitLabGraphQlGlobalId>
 {
-    public override GitLabGraphQLGlobalId Read(ref Utf8JsonReader reader, Type typeToConvert,
+    public override GitLabGraphQlGlobalId Read(ref Utf8JsonReader reader, Type typeToConvert,
         JsonSerializerOptions options)
     {
         if (reader.TokenType != JsonTokenType.String)
@@ -12,11 +12,11 @@ internal sealed class GitLabGraphQLGlobalIdJsonConverter : JsonConverter<GitLabG
         }
 
         return reader.GetString() is { Length: > 0 } value
-            ? new GitLabGraphQLGlobalId(value)
+            ? new GitLabGraphQlGlobalId(value)
             : throw new JsonException("A GitLab GraphQL global ID cannot be empty.");
     }
 
-    public override void Write(Utf8JsonWriter writer, GitLabGraphQLGlobalId value, JsonSerializerOptions options)
+    public override void Write(Utf8JsonWriter writer, GitLabGraphQlGlobalId value, JsonSerializerOptions options)
     {
         ArgumentNullException.ThrowIfNull(value);
         writer.WriteStringValue(value.Value);

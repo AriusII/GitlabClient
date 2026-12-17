@@ -64,7 +64,7 @@ public sealed class MergeTrainsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         MergeTrainsClient repository = new(connection);
 
-        List<GitLabMergeTrainCar> cars = new();
+        List<GitLabMergeTrainCar> cars = [];
         await foreach (GitLabMergeTrainCar item in repository.ListAsync(597,
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -132,7 +132,7 @@ public sealed class MergeTrainsEndpointTests
 
         MergeTrainListOptions options = new() { Scope = "complete" };
 
-        List<GitLabMergeTrainCar> cars = new();
+        List<GitLabMergeTrainCar> cars = [];
         await foreach (GitLabMergeTrainCar item in repository.ListForTargetBranchAsync(597, "release/2.0", options,
                            TestContext.Current.CancellationToken))
         {
@@ -226,11 +226,11 @@ public sealed class MergeTrainsEndpointTests
     [Fact]
     public async Task ListAsync_WhenMergeTrainsAreUnavailable_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

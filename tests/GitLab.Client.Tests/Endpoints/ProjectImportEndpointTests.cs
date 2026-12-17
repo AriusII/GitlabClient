@@ -451,7 +451,7 @@ public sealed class ProjectImportEndpointTests
     [Fact]
     public async Task GetRelationImportStatusAsync_ReadsTheDocumentedTrackerArray()
     {
-        const string ResponseJson = """
+        const string responseJson = """
                                     [
                                       {
                                         "id": 42,
@@ -464,7 +464,7 @@ public sealed class ProjectImportEndpointTests
                                     ]
                                     """;
 
-        using StubHttpMessageHandler handler = Json(ResponseJson);
+        using StubHttpMessageHandler handler = Json(responseJson);
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         ProjectImportClient repository = new(new GitLabApiConnection(httpClient));
 
@@ -527,7 +527,7 @@ public sealed class ProjectImportEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         ProjectImportClient repository = new(new GitLabApiConnection(httpClient));
 
-        using MemoryStream archive = new("ARCHIVE-BYTES"u8.ToArray());
+        using MemoryStream archive = new([.. "ARCHIVE-BYTES"u8]);
 
         GitLabFileUpload upload = new()
         {
@@ -593,7 +593,7 @@ public sealed class ProjectImportEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         ProjectImportClient repository = new(new GitLabApiConnection(httpClient));
 
-        using MemoryStream archive = new("ARCHIVE"u8.ToArray());
+        using MemoryStream archive = new([.. "ARCHIVE"u8]);
 
         GitLabProjectRelationImport tracker = await repository.ImportRelationAsync(
             new GitLabFileUpload { Content = archive, FileName = "export.tar.gz" },

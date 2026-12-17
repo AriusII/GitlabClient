@@ -4,7 +4,7 @@ namespace GitLab.Client.GraphQL.WorkItems.Identifiers;
 ///     Identifies a work item by its namespace path and namespace-local internal ID (IID).
 /// </summary>
 /// <remarks>
-///     This is intentionally distinct from <see cref="GitLabGraphQLGlobalId" />. A locator is suitable for the
+///     This is intentionally distinct from <see cref="GitLabGraphQlGlobalId" />. A locator is suitable for the
 ///     <c>namespace(fullPath: …) { workItem(iid: …) }</c> query; mutations require a global ID instead.
 /// </remarks>
 public sealed record GitLabWorkItemLocator

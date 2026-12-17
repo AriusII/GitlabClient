@@ -179,7 +179,7 @@ public sealed class GitLabRetryHandlerTests : IDisposable
             TransientFailure(HttpStatusCode.ServiceUnavailable));
         using HttpClient client = CreateClient(handler);
 
-        using MemoryStream body = new("{}"u8.ToArray());
+        using MemoryStream body = new([.. "{}"u8]);
         using StreamContent content = new(body);
         using HttpResponseMessage response = await client.PostAsync(
             new Uri("projects/1/hooks", UriKind.Relative), content, TestContext.Current.CancellationToken);

@@ -55,7 +55,7 @@ public sealed class ProtectedEnvironmentsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ProtectedEnvironmentsClient repository = new(connection);
 
-        List<GitLabProtectedEnvironment> environments = new();
+        List<GitLabProtectedEnvironment> environments = [];
         await foreach (GitLabProtectedEnvironment item in
                        repository.ListForProjectAsync(1, TestContext.Current.CancellationToken))
         {
@@ -176,7 +176,7 @@ public sealed class ProtectedEnvironmentsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ProtectedEnvironmentsClient repository = new(connection);
 
-        List<GitLabProtectedEnvironment> environments = new();
+        List<GitLabProtectedEnvironment> environments = [];
         await foreach (GitLabProtectedEnvironment item in
                        repository.ListForGroupAsync(9970, TestContext.Current.CancellationToken))
         {
@@ -380,11 +380,11 @@ public sealed class ProtectedEnvironmentsEndpointTests
     [Fact]
     public async Task GetForProjectAsync_OnMissingEnvironment_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -401,12 +401,12 @@ public sealed class ProtectedEnvironmentsEndpointTests
     [Fact]
     public async Task ProtectForProjectAsync_OnUnprocessableEntity_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "name": ["has already been protected"] } }""";
+        const string json = """{ "message": { "name": ["has already been protected"] } }""";
 
         using StubHttpMessageHandler handler = new(_ =>
             new HttpResponseMessage(HttpStatusCode.UnprocessableEntity)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

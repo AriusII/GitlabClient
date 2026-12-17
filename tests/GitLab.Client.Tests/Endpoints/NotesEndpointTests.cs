@@ -5,7 +5,7 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task ListIssueNotesAsync_BuildsIssueNotesRoute_AndDeserializesNotes()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 302,
@@ -26,14 +26,14 @@ public sealed class NotesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         NotesClient repository = new(connection);
 
-        List<GitLabNote> notes = new();
+        List<GitLabNote> notes = [];
         await foreach (GitLabNote item in repository.ListIssueNotesAsync(1, 6,
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -54,7 +54,7 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task GetIssueNoteAsync_EncodesNamespacedProjectPath_AndBuildsNoteRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 302,
                               "body": "This is a note on an issue",
@@ -65,7 +65,7 @@ public sealed class NotesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -85,7 +85,7 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task CreateIssueNoteAsync_PostsToIssueNotesRoute_WithSerializedBody_AndDeserializesCreatedNote()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 404,
                               "body": "New comment on issue",
@@ -100,7 +100,7 @@ public sealed class NotesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -124,7 +124,7 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task ListMergeRequestNotesAsync_BuildsMergeRequestNotesRoute_AndDeserializesNotes()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 501,
@@ -144,14 +144,14 @@ public sealed class NotesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         NotesClient repository = new(connection);
 
-        List<GitLabNote> notes = new();
+        List<GitLabNote> notes = [];
         await foreach (GitLabNote item in repository.ListMergeRequestNotesAsync("gitlab-org/gitlab", 12,
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -170,7 +170,7 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task GetMergeRequestNoteAsync_BuildsMergeRequestNoteRoute_AndDeserializesNote()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 501,
                               "body": "This is a note on a merge request",
@@ -181,7 +181,7 @@ public sealed class NotesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -200,7 +200,7 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task GetMergeRequestNoteAsync_DeserializesDiffPositionAndEmbeddedSuggestions()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 502,
                               "body": "Use the safer overload.",
@@ -228,7 +228,7 @@ public sealed class NotesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -257,7 +257,7 @@ public sealed class NotesEndpointTests
     public async Task
         CreateMergeRequestNoteAsync_PostsToMergeRequestNotesRoute_WithSerializedBody_AndDeserializesCreatedNote()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 606,
                               "body": "LGTM",
@@ -272,7 +272,7 @@ public sealed class NotesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -296,11 +296,11 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task GetIssueNoteAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Note Not Found" }""";
+        const string json = """{ "message": "404 Note Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -317,11 +317,11 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task GetMergeRequestNoteAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Note Not Found" }""";
+        const string json = """{ "message": "404 Note Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -391,7 +391,7 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task UpdateIssueNoteAsync_PutsToIssueNoteRoute_WithSerializedBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 302,
                               "body": "Edited comment",
@@ -405,7 +405,7 @@ public sealed class NotesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -445,11 +445,11 @@ public sealed class NotesEndpointTests
     public async Task DeleteMergeRequestNoteAsync_Tolerates200WithTheDeletedNoteAsBody()
     {
         // GitLab answers a note deletion with 200 and the deleted note, not the usual 204.
-        const string Json = """{ "id": 501, "body": "gone" }""";
+        const string json = """{ "id": 501, "body": "gone" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -466,18 +466,18 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task ListSnippetNotesAsync_BuildsSnippetNotesRoute()
     {
-        const string Json = """[ { "id": 11, "body": "snippet comment" } ]""";
+        const string json = """[ { "id": 11, "body": "snippet comment" } ]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         NotesClient repository = new(connection);
 
-        List<GitLabNote> notes = new();
+        List<GitLabNote> notes = [];
         await foreach (GitLabNote item in repository.ListSnippetNotesAsync("gitlab-org/gitlab", 52,
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -492,11 +492,11 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task UpdateSnippetNoteAsync_BuildsSnippetNoteRoute()
     {
-        const string Json = """{ "id": 11, "body": "edited snippet comment" }""";
+        const string json = """{ "id": 11, "body": "edited snippet comment" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -515,7 +515,7 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task CreateVulnerabilityNoteAsync_PostsToVulnerabilityNotesRoute_WithInternalFlag()
     {
-        const string Json = """{ "id": 77, "body": "triaged", "internal": true }""";
+        const string json = """{ "id": 77, "body": "triaged", "internal": true }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -523,7 +523,7 @@ public sealed class NotesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -550,7 +550,7 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task CreateMergeRequestNoteAsync_SerializesMergeRequestDiffHeadSha()
     {
-        const string Json = """{ "id": 606, "body": "LGTM" }""";
+        const string json = """{ "id": 606, "body": "LGTM" }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -558,7 +558,7 @@ public sealed class NotesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -583,7 +583,7 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task GetProjectWikiPageNoteAsync_BuildsWikiPageNoteRoute_AndDeserializesImportedFields()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 1201,
                               "body": "wiki page comment",
@@ -596,7 +596,7 @@ public sealed class NotesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -632,18 +632,18 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task ListEpicNotesAsync_EncodesNamespacedGroupPath_AndAppliesOptions()
     {
-        const string Json = """[ { "id": 9001, "body": "epic comment", "noteable_type": "Epic" } ]""";
+        const string json = """[ { "id": 9001, "body": "epic comment", "noteable_type": "Epic" } ]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         NotesClient repository = new(connection);
 
-        List<GitLabNote> notes = new();
+        List<GitLabNote> notes = [];
         await foreach (GitLabNote item in repository.ListEpicNotesAsync("gitlab-org/subgroup", 11,
                            new NoteListOptions { ActivityFilter = "only_activity" },
                            TestContext.Current.CancellationToken))
@@ -660,11 +660,11 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task GetEpicNoteAsync_EncodesNamespacedGroupPath_AndBuildsNoteRoute()
     {
-        const string Json = """{ "id": 9001, "body": "epic comment", "noteable_type": "Epic" }""";
+        const string json = """{ "id": 9001, "body": "epic comment", "noteable_type": "Epic" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -685,11 +685,11 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task CreateEpicNoteAsync_PostsToGroupEpicNotesRoute()
     {
-        const string Json = """{ "id": 9002, "body": "epic comment" }""";
+        const string json = """{ "id": 9002, "body": "epic comment" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -724,11 +724,11 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task UpdateGroupWikiPageNoteAsync_BuildsGroupWikiPageNoteRoute()
     {
-        const string Json = """{ "id": 4004, "body": "edited group wiki comment" }""";
+        const string json = """{ "id": 4004, "body": "edited group wiki comment" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -769,11 +769,11 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task GetVulnerabilityNoteAsync_BuildsVulnerabilityNoteRoute()
     {
-        const string Json = """{ "id": 77, "body": "triaged" }""";
+        const string json = """{ "id": 77, "body": "triaged" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -790,11 +790,11 @@ public sealed class NotesEndpointTests
     [Fact]
     public async Task UpdateEpicNoteAsync_OnForbiddenResponse_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

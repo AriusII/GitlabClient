@@ -211,7 +211,7 @@ public sealed class MlModelsEndpointTests
     [Fact]
     public async Task SearchAsync_ProjectsEveryFilter_AndReadsTheContinuationToken()
     {
-        const string Json = $$"""
+        const string json = $$"""
                               {
                                 "registered_models": [{{RegisteredModelJson}}],
                                 "next_page_token": "eyJvZmZzZXQiOjIwMH0"
@@ -220,7 +220,7 @@ public sealed class MlModelsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };

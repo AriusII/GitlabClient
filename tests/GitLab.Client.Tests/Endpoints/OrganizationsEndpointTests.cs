@@ -173,7 +173,7 @@ public sealed class OrganizationsEndpointTests
     [Fact]
     public async Task ListUsersAsync_BuildsKeysetRoute_AndDeserializesOrganizationUsers()
     {
-        const string Json = """
+        const string json = """
                             [{
                               "id": 7,
                               "username": "jane_doe",
@@ -184,7 +184,7 @@ public sealed class OrganizationsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -221,13 +221,13 @@ public sealed class OrganizationsEndpointTests
     public async Task AddUserAsync_PostsUsernameAndAccessLevel_AndDeserializesResponse()
     {
         string? sentBody = null;
-        const string Json = """{"id":7,"username":"jane_doe","bot":false,"access_level":"default"}""";
+        const string json = """{"id":7,"username":"jane_doe","bot":false,"access_level":"default"}""";
         using StubHttpMessageHandler handler = new(request =>
         {
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -249,13 +249,13 @@ public sealed class OrganizationsEndpointTests
     public async Task UpdateUserAsync_PutsAccessLevel_AndDeserializesResponse()
     {
         string? sentBody = null;
-        const string Json = """{"id":7,"username":"jane_doe","bot":true,"access_level":"owner"}""";
+        const string json = """{"id":7,"username":"jane_doe","bot":true,"access_level":"owner"}""";
         using StubHttpMessageHandler handler = new(request =>
         {
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -290,11 +290,11 @@ public sealed class OrganizationsEndpointTests
     [Fact]
     public async Task CreateAsync_OnBadRequest_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "path": ["has already been taken"] } }""";
+        const string json = """{ "message": { "path": ["has already been taken"] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

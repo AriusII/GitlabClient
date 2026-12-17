@@ -32,9 +32,9 @@ public sealed class GitLabWorkItemWidgetPolymorphismTests
                             }
                             """;
 
-        GitLabGraphQLResponse<GitLabWorkItemByIdQueryData>? response = JsonSerializer.Deserialize(
+        GitLabGraphQlResponse<GitLabWorkItemByIdQueryData>? response = JsonSerializer.Deserialize(
             json,
-            GitLabGraphQLJsonContext.Default.GitLabGraphQLResponseGitLabWorkItemByIdQueryData);
+            GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemByIdQueryData);
 
         GitLabWorkItem workItem =
             Assert.IsType<GitLabWorkItem>(Assert.IsType<GitLabWorkItemByIdQueryData>(response?.Data).WorkItem);

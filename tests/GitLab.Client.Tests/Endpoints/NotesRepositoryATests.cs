@@ -12,7 +12,7 @@ public sealed class NotesRepositoryATests
     [Fact]
     public async Task GetGroupWikiPageNoteAsync_EncodesNamespacedGroupPath_AndBuildsNoteRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 4004,
                               "body": "a group wiki page comment",
@@ -23,7 +23,7 @@ public sealed class NotesRepositoryATests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -45,7 +45,7 @@ public sealed class NotesRepositoryATests
     public async Task
         CreateGroupWikiPageNoteAsync_PostsToGroupWikiPageNotesRoute_WithSerializedBody_AndDeserializesCreatedNote()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 4100,
                               "body": "New comment on group wiki page",
@@ -60,7 +60,7 @@ public sealed class NotesRepositoryATests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -102,11 +102,11 @@ public sealed class NotesRepositoryATests
     public async Task DeleteGroupWikiPageNoteAsync_Tolerates200WithTheDeletedNoteAsBody()
     {
         // GitLab answers a note deletion with 200 and the deleted note, not the usual 204.
-        const string Json = """{ "id": 4004, "body": "gone" }""";
+        const string json = """{ "id": 4004, "body": "gone" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

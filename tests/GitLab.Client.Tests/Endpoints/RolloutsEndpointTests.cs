@@ -5,7 +5,7 @@ public sealed class RolloutsEndpointTests
     [Fact]
     public async Task IngestEventAsync_PostsToTheRolloutRoute_WithSerializedBody_AndDeserializesTheRollout()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 1,
                               "iid": 1,
@@ -22,7 +22,7 @@ public sealed class RolloutsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Accepted)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -59,11 +59,11 @@ public sealed class RolloutsEndpointTests
     [Fact]
     public async Task IngestEventAsync_OnErrorResponse_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": "Unknown rollout" }""";
+        const string json = """{ "message": "Unknown rollout" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

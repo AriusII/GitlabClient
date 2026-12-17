@@ -39,22 +39,22 @@ Console.WriteLine(
 
 // Resolve the GraphQL root and its curated Work Items entry point and exercise the generic
 // JsonTypeInfo<T> executor path with a custom payload contract.
-IGraphQLClient graphQL = gitLab.GraphQL;
-ArgumentNullException.ThrowIfNull(graphQL.WorkItems);
-GitLabGraphQLRequest graphQLRequest = GitLabGraphQLRequest.Create(
+IGraphQlClient graphQl = gitLab.GraphQl;
+ArgumentNullException.ThrowIfNull(graphQl.WorkItems);
+GitLabGraphQlRequest graphQlRequest = GitLabGraphQlRequest.Create(
     "query Probe($fullPath: ID!) { project(fullPath: $fullPath) { name } }",
-    new GraphQLProbeVariables { FullPath = "group/probe" },
-    HarnessJsonContext.Default.GraphQLProbeVariables);
-JsonTypeInfo<GitLabGraphQLResponse<GraphQLProbeData>> graphQLResponseType =
-    (JsonTypeInfo<GitLabGraphQLResponse<GraphQLProbeData>>)(
-        HarnessJsonContext.Default.GetTypeInfo(typeof(GitLabGraphQLResponse<GraphQLProbeData>))
+    new GraphQlProbeVariables { FullPath = "group/probe" },
+    HarnessJsonContext.Default.GraphQlProbeVariables);
+JsonTypeInfo<GitLabGraphQlResponse<GraphQlProbeData>> graphQlResponseType =
+    (JsonTypeInfo<GitLabGraphQlResponse<GraphQlProbeData>>)(
+        HarnessJsonContext.Default.GetTypeInfo(typeof(GitLabGraphQlResponse<GraphQlProbeData>))
         ?? throw new InvalidOperationException("Missing GraphQL response JsonTypeInfo<T>."));
 
-GitLabGraphQLResponse<GraphQLProbeData> graphQLProbe = await graphQL.ExecuteAsync(
-    graphQLRequest,
-    graphQLResponseType,
+GitLabGraphQlResponse<GraphQlProbeData> graphQlProbe = await graphQl.ExecuteAsync(
+    graphQlRequest,
+    graphQlResponseType,
     CancellationToken.None);
-Console.WriteLine($"GraphQL JsonTypeInfo<T> probe returned '{graphQLProbe.Data?.Project?.Name}'.");
+Console.WriteLine($"GraphQL JsonTypeInfo<T> probe returned '{graphQlProbe.Data?.Project?.Name}'.");
 
 // Exercise the client-side batch facade through the generated root client without creating network traffic. This
 // keeps its generic contracts and generated DI wiring in the Native AOT reachability graph.

@@ -2,13 +2,13 @@
 
 internal sealed class ProbePrimaryHandler : HttpMessageHandler
 {
-    private static int _restAttemptCount;
+    private static int s_restAttemptCount;
 
-    public static int RestAttemptCount => Volatile.Read(ref _restAttemptCount);
+    public static int RestAttemptCount => Volatile.Read(ref s_restAttemptCount);
 
     public static void ResetCounters()
     {
-        Interlocked.Exchange(ref _restAttemptCount, 0);
+        Interlocked.Exchange(ref s_restAttemptCount, 0);
     }
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
@@ -24,7 +24,7 @@ internal sealed class ProbePrimaryHandler : HttpMessageHandler
         string path = request.RequestUri?.AbsolutePath ?? string.Empty;
         if (request.Method == HttpMethod.Get && path.Contains("/projects/", StringComparison.Ordinal))
         {
-            int attempt = Interlocked.Increment(ref _restAttemptCount);
+            int attempt = Interlocked.Increment(ref s_restAttemptCount);
             if (attempt == 1)
             {
                 HttpResponseMessage transient = new(HttpStatusCode.ServiceUnavailable)

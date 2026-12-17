@@ -19,7 +19,7 @@ internal static class GeneratorTestHarness
         driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output,
             out ImmutableArray<Diagnostic> diagnostics);
 
-        Dictionary<string, string> generated = new(StringComparer.Ordinal);
+        Dictionary<string, string> generated = [with(StringComparer.Ordinal)];
 
         foreach (GeneratorRunResult result in driver.GetRunResult().Results)
         {
@@ -59,13 +59,15 @@ internal static class GeneratorTestHarness
     {
         string trusted = AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES") as string ?? string.Empty;
 
-        return trusted.Split(Path.PathSeparator)
-            .Where(path => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
-            // The real GitLab.Client types would collide with the inline test sources, which redeclare
-            // IGitLabClient and friends, and every such collision surfaces as CS0436. Anything that needs
-            // the real types must reference them instead of redeclaring them - do not relax this filter.
-            .Where(path => !Path.GetFileName(path).StartsWith("GitLab.Client", StringComparison.Ordinal))
-            .Select(path => (MetadataReference)MetadataReference.CreateFromFile(path))
-            .ToImmutableArray();
+        return
+        [
+            .. trusted.Split(Path.PathSeparator)
+                .Where(path => path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+                // The real GitLab.Client types would collide with the inline test sources, which redeclare
+                // IGitLabClient and friends, and every such collision surfaces as CS0436. Anything that needs
+                // the real types must reference them instead of redeclaring them - do not relax this filter.
+                .Where(path => !Path.GetFileName(path).StartsWith("GitLab.Client", StringComparison.Ordinal))
+                .Select(path => (MetadataReference)MetadataReference.CreateFromFile(path))
+        ];
     }
 }

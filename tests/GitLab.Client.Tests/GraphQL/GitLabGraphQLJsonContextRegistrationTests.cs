@@ -7,12 +7,12 @@ namespace GitLab.Client.Tests.GraphQL;
 /// <remarks>
 ///     The generic document executor deliberately accepts caller-owned metadata for arbitrary documents;
 ///     it is therefore outside this curated-context guard. The Work Items methods on
-///     <see cref="IGraphQLWorkItemsClient" /> are the closed SDK surface and every response envelope they
+///     <see cref="IGraphQlWorkItemsClient" /> are the closed SDK surface and every response envelope they
 ///     return must be registered here.
 /// </remarks>
-public sealed class GitLabGraphQLJsonContextRegistrationTests
+public sealed class GitLabGraphQlJsonContextRegistrationTests
 {
-    private const string GraphQLNamespacePrefix = "GitLab.Client.GraphQL";
+    private const string GraphQlNamespacePrefix = "GitLab.Client.GraphQL";
 
     // These types are public SDK inputs or client-side controls, but are not JSON payload contracts:
     //
@@ -31,16 +31,18 @@ public sealed class GitLabGraphQLJsonContextRegistrationTests
                 "A client-side selection profile, not a GraphQL variable or response member.",
             [typeof(GitLabWorkItemRelativePosition)] =
                 "Serialized manually by GitLabWorkItemHierarchyUpdateWidgetInputJsonConverter.",
-            [typeof(GitLabGraphQLCursorPage)] =
+            [typeof(GitLabGraphQlCursorPage)] =
                 "A client-side paging helper converted to variables before JSON serialization."
         };
 
     [Fact]
     public void EveryCuratedGraphQLPayloadContract_HasJsonMetadata()
     {
-        List<Type> missing = GetCuratedGraphQLPayloadContractTypes()
-            .Where(static type => GitLabGraphQLJsonContext.Default.GetTypeInfo(type) is null)
-            .ToList();
+        List<Type> missing =
+        [
+            .. GetCuratedGraphQlPayloadContractTypes()
+                .Where(static type => GitLabGraphQLJsonContext.Default.GetTypeInfo(type) is null)
+        ];
 
         Assert.True(missing.Count == 0, BuildMissingMessage("GraphQL payload contract", missing));
     }
@@ -48,9 +50,11 @@ public sealed class GitLabGraphQLJsonContextRegistrationTests
     [Fact]
     public void EveryCuratedGraphQLOperationResponseEnvelope_HasJsonMetadata()
     {
-        List<Type> missing = GetCuratedResponseEnvelopeTypes()
-            .Where(static type => GitLabGraphQLJsonContext.Default.GetTypeInfo(type) is null)
-            .ToList();
+        List<Type> missing =
+        [
+            .. GetCuratedResponseEnvelopeTypes()
+                .Where(static type => GitLabGraphQLJsonContext.Default.GetTypeInfo(type) is null)
+        ];
 
         Assert.True(missing.Count == 0, BuildMissingMessage("curated GraphQL response envelope", missing));
     }
@@ -70,36 +74,40 @@ public sealed class GitLabGraphQLJsonContextRegistrationTests
         }
     }
 
-    private static List<Type> GetCuratedGraphQLPayloadContractTypes()
+    private static List<Type> GetCuratedGraphQlPayloadContractTypes()
     {
-        return typeof(GitLabGraphQLRequest).Assembly
-            .GetExportedTypes()
-            .Where(static type => type.Namespace is { } currentNamespace &&
-                                  (string.Equals(currentNamespace, GraphQLNamespacePrefix,
-                                       StringComparison.Ordinal) ||
-                                   currentNamespace.StartsWith(GraphQLNamespacePrefix + ".",
-                                       StringComparison.Ordinal)))
-            // GitLabGraphQLResponse<TData> is intentionally an open protocol envelope. The closed
-            // envelopes actually exposed by the curated client surface are checked separately below.
-            .Where(static type => !type.ContainsGenericParameters)
-            .Where(static type => type.IsClass || type.IsEnum)
-            .Where(static type => !NonPayloadContractExclusions.ContainsKey(type))
-            .OrderBy(static type => type.FullName, StringComparer.Ordinal)
-            .ToList();
+        return
+        [
+            .. typeof(GitLabGraphQlRequest).Assembly
+                .GetExportedTypes()
+                .Where(static type => type.Namespace is { } currentNamespace &&
+                                      (string.Equals(currentNamespace, GraphQlNamespacePrefix,
+                                           StringComparison.Ordinal) ||
+                                       currentNamespace.StartsWith(GraphQlNamespacePrefix + ".",
+                                           StringComparison.Ordinal)))
+                // GitLabGraphQLResponse<TData> is intentionally an open protocol envelope. The closed
+                // envelopes actually exposed by the curated client surface are checked separately below.
+                .Where(static type => !type.ContainsGenericParameters)
+                .Where(static type => type.IsClass || type.IsEnum)
+                .Where(static type => !NonPayloadContractExclusions.ContainsKey(type))
+                .OrderBy(static type => type.FullName, StringComparer.Ordinal)
+        ];
     }
 
     private static List<Type> GetCuratedResponseEnvelopeTypes()
     {
-        return typeof(IGraphQLWorkItemsClient).GetMethods()
-            .Select(static method => method.ReturnType)
-            .Where(static returnType => returnType.IsGenericType &&
-                                        returnType.GetGenericTypeDefinition() == typeof(Task<>))
-            .Select(static returnType => returnType.GetGenericArguments()[0])
-            .Where(static resultType => resultType.IsGenericType &&
-                                        resultType.GetGenericTypeDefinition() == typeof(GitLabGraphQLResponse<>))
-            .Distinct()
-            .OrderBy(static type => type.FullName, StringComparer.Ordinal)
-            .ToList();
+        return
+        [
+            .. typeof(IGraphQlWorkItemsClient).GetMethods()
+                .Select(static method => method.ReturnType)
+                .Where(static returnType => returnType.IsGenericType &&
+                                            returnType.GetGenericTypeDefinition() == typeof(Task<>))
+                .Select(static returnType => returnType.GetGenericArguments()[0])
+                .Where(static resultType => resultType.IsGenericType &&
+                                            resultType.GetGenericTypeDefinition() == typeof(GitLabGraphQlResponse<>))
+                .Distinct()
+                .OrderBy(static type => type.FullName, StringComparer.Ordinal)
+        ];
     }
 
     private static string BuildMissingMessage(string contractKind, List<Type> missing)

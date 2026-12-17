@@ -1,30 +1,30 @@
 namespace GitLab.Client.Tests.Http.GraphQL;
 
-public sealed class GitLabGraphQLEndpointTests
+public sealed class GitLabGraphQlEndpointTests
 {
     [Theory]
     [InlineData("https://gitlab.example/api/v4/", "https://gitlab.example/api/graphql")]
     [InlineData("https://gitlab.example/gitlab/api/v4/", "https://gitlab.example/gitlab/api/graphql")]
     public void Resolve_DerivesTheVersionlessGraphQLEndpointFromAStandardRestRoot(
         string restBaseAddress,
-        string expectedGraphQLEndpoint)
+        string expectedGraphQlEndpoint)
     {
         GitLabClientOptions options = CreateValidOptions(restBaseAddress);
 
-        Uri endpoint = GitLabGraphQLEndpoint.Resolve(options);
+        Uri endpoint = GitLabGraphQlEndpoint.Resolve(options);
 
-        Assert.Equal(new Uri(expectedGraphQLEndpoint), endpoint);
+        Assert.Equal(new Uri(expectedGraphQlEndpoint), endpoint);
     }
 
     [Fact]
     public void Resolve_UsesTheExplicitSameOriginOverrideWithoutDerivingFromTheRestPath()
     {
         GitLabClientOptions options = CreateValidOptions("https://gitlab.example/custom-rest/");
-        options.GraphQLEndpoint = new Uri("https://gitlab.example/custom/graphql");
+        options.GraphQlEndpoint = new Uri("https://gitlab.example/custom/graphql");
 
-        Uri endpoint = GitLabGraphQLEndpoint.Resolve(options);
+        Uri endpoint = GitLabGraphQlEndpoint.Resolve(options);
 
-        Assert.Equal(options.GraphQLEndpoint, endpoint);
+        Assert.Equal(options.GraphQlEndpoint, endpoint);
     }
 
     [Fact]
@@ -33,9 +33,9 @@ public sealed class GitLabGraphQLEndpointTests
         GitLabClientOptions options = CreateValidOptions("https://gitlab.example/custom-rest/");
 
         InvalidOperationException exception =
-            Assert.Throws<InvalidOperationException>(() => GitLabGraphQLEndpoint.Resolve(options));
+            Assert.Throws<InvalidOperationException>(() => GitLabGraphQlEndpoint.Resolve(options));
 
-        Assert.Contains(nameof(GitLabClientOptions.GraphQLEndpoint), exception.Message,
+        Assert.Contains(nameof(GitLabClientOptions.GraphQlEndpoint), exception.Message,
             StringComparison.Ordinal);
     }
 
@@ -53,7 +53,7 @@ public sealed class GitLabGraphQLEndpointTests
     public void Validate_AcceptsAnExplicitGraphQLEndpointOnTheRestOrigin()
     {
         GitLabClientOptions options = CreateValidOptions("https://gitlab.example/gitlab/api/v4/");
-        options.GraphQLEndpoint = new Uri("https://gitlab.example/gitlab/api/graphql");
+        options.GraphQlEndpoint = new Uri("https://gitlab.example/gitlab/api/graphql");
 
         ValidateOptionsResult result = Validate(options);
 
@@ -63,10 +63,10 @@ public sealed class GitLabGraphQLEndpointTests
     [Theory]
     [InlineData("https://other-gitlab.example/api/graphql")]
     [InlineData("https://gitlab.example:8443/api/graphql")]
-    public void Validate_RejectsAGraphQLEndpointOnADifferentOrigin(string graphQLEndpoint)
+    public void Validate_RejectsAGraphQLEndpointOnADifferentOrigin(string graphQlEndpoint)
     {
         GitLabClientOptions options = CreateValidOptions("https://gitlab.example/api/v4/");
-        options.GraphQLEndpoint = new Uri(graphQLEndpoint);
+        options.GraphQlEndpoint = new Uri(graphQlEndpoint);
 
         ValidateOptionsResult result = Validate(options);
 
@@ -80,7 +80,7 @@ public sealed class GitLabGraphQLEndpointTests
     {
         GitLabClientOptions options = CreateValidOptions("http://gitlab.example/api/v4/");
         options.AllowInsecureHttp = true;
-        options.GraphQLEndpoint = new Uri("https://gitlab.example/api/graphql");
+        options.GraphQlEndpoint = new Uri("https://gitlab.example/api/graphql");
 
         ValidateOptionsResult result = Validate(options);
 
@@ -93,13 +93,13 @@ public sealed class GitLabGraphQLEndpointTests
     public void Validate_RequiresAnExplicitOptInForAPlaintextGraphQLEndpoint()
     {
         GitLabClientOptions options = CreateValidOptions("http://gitlab.example/api/v4/");
-        options.GraphQLEndpoint = new Uri("http://gitlab.example/api/graphql");
+        options.GraphQlEndpoint = new Uri("http://gitlab.example/api/graphql");
 
         ValidateOptionsResult rejected = Validate(options);
 
         Assert.False(rejected.Succeeded);
         Assert.Contains(rejected.Failures ?? [],
-            failure => failure.Contains(nameof(GitLabClientOptions.GraphQLEndpoint), StringComparison.Ordinal));
+            failure => failure.Contains(nameof(GitLabClientOptions.GraphQlEndpoint), StringComparison.Ordinal));
 
         options.AllowInsecureHttp = true;
         Assert.True(Validate(options).Succeeded);
@@ -109,16 +109,16 @@ public sealed class GitLabGraphQLEndpointTests
     [InlineData("https://token@gitlab.example/api/graphql")]
     [InlineData("https://gitlab.example/api/graphql?private_token=secret")]
     [InlineData("https://gitlab.example/api/graphql#fragment")]
-    public void Validate_RejectsAGraphQLEndpointWithAnUnsafeUriComponent(string graphQLEndpoint)
+    public void Validate_RejectsAGraphQLEndpointWithAnUnsafeUriComponent(string graphQlEndpoint)
     {
         GitLabClientOptions options = CreateValidOptions("https://gitlab.example/api/v4/");
-        options.GraphQLEndpoint = new Uri(graphQLEndpoint);
+        options.GraphQlEndpoint = new Uri(graphQlEndpoint);
 
         ValidateOptionsResult result = Validate(options);
 
         Assert.False(result.Succeeded);
         Assert.Contains(result.Failures ?? [],
-            failure => failure.Contains(nameof(GitLabClientOptions.GraphQLEndpoint), StringComparison.Ordinal));
+            failure => failure.Contains(nameof(GitLabClientOptions.GraphQlEndpoint), StringComparison.Ordinal));
     }
 
     private static GitLabClientOptions CreateValidOptions(string restBaseAddress)

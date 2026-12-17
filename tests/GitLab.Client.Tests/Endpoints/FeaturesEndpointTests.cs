@@ -45,7 +45,7 @@ public sealed class FeaturesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         FeaturesClient repository = new(connection);
 
-        List<GitLabFeature> features = new();
+        List<GitLabFeature> features = [];
         await foreach (GitLabFeature feature in repository.ListAsync(TestContext.Current.CancellationToken))
         {
             features.Add(feature);
@@ -76,7 +76,7 @@ public sealed class FeaturesEndpointTests
     [Fact]
     public async Task ListDefinitionsAsync_BuildsTheDefinitionsRoute()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "name": "geo_registry_replication",
@@ -93,14 +93,14 @@ public sealed class FeaturesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         FeaturesClient repository = new(connection);
 
-        List<GitLabFeatureDefinition> definitions = new();
+        List<GitLabFeatureDefinition> definitions = [];
         await foreach (GitLabFeatureDefinition definition in
                        repository.ListDefinitionsAsync(TestContext.Current.CancellationToken))
         {
@@ -193,7 +193,7 @@ public sealed class FeaturesEndpointTests
     [Fact]
     public async Task GetUnleashFeaturesAsync_BuildsTheUnleashRoute_AndHandsBackTheRawDocument()
     {
-        const string Json = """
+        const string json = """
                             {
                               "version": 1,
                               "features": [
@@ -211,7 +211,7 @@ public sealed class FeaturesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -228,7 +228,7 @@ public sealed class FeaturesEndpointTests
             handler.LastRequest?.RequestUri?.AbsoluteUri);
 
         Assert.Equal(1, document.GetProperty("version").GetInt32());
-        JsonElement feature = Assert.Single(document.GetProperty("features").EnumerateArray().ToList());
+        JsonElement feature = Assert.Single([.. document.GetProperty("features").EnumerateArray()]);
         Assert.Equal("merge_train", feature.GetProperty("name").GetString());
     }
 

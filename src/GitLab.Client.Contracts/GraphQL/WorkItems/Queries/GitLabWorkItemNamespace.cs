@@ -10,7 +10,7 @@ public sealed record GitLabWorkItemNamespace
 {
     /// <summary>The namespace's opaque GraphQL global ID, when selected.</summary>
     [JsonPropertyName("id")]
-    public GitLabGraphQLGlobalId? Id { get; init; }
+    public GitLabGraphQlGlobalId? Id { get; init; }
 
     /// <summary>The namespace's full path, when selected.</summary>
     [JsonPropertyName("fullPath")]

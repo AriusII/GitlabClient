@@ -5,7 +5,7 @@ namespace GitLab.Client.Models;
 ///     <para>
 ///         GitLab's spec declares this object's members in camelCase rather than the snake_case every
 ///         other DTO in this library uses, so <see cref="ExternalUrl" /> and
-///         <see cref="ExternalK8sProxyUrl" /> carry an explicit <see cref="JsonPropertyNameAttribute" />.
+///         <see cref="ExternalK8SProxyUrl" /> carry an explicit <see cref="JsonPropertyNameAttribute" />.
 ///     </para>
 /// </summary>
 public sealed record GitLabKasMetadata
@@ -24,7 +24,7 @@ public sealed record GitLabKasMetadata
     [JsonPropertyName("externalK8sProxyUrl")]
     [SuppressMessage("Design", "CA1056",
         Justification = "Kept as string like the rest of this nullable-permissive DTO.")]
-    public string? ExternalK8sProxyUrl { get; init; }
+    public string? ExternalK8SProxyUrl { get; init; }
 
     /// <summary>The running KAS version.</summary>
     public string? Version { get; init; }

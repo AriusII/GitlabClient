@@ -51,18 +51,18 @@ public sealed class WikisEndpointTests
     [Fact]
     public async Task ListForProjectAsync_BuildsWikisRoute_WithContentQuery_AndDeserializesPages()
     {
-        const string Json = $"[{FullPageJson}]";
+        const string json = $"[{FullPageJson}]";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         WikisClient repository = new(connection);
 
-        List<GitLabWikiPage> pages = new();
+        List<GitLabWikiPage> pages = [];
         await foreach (GitLabWikiPage page in repository.ListForProjectAsync(42, true,
                            TestContext.Current.CancellationToken))
         {
@@ -86,7 +86,7 @@ public sealed class WikisEndpointTests
     [Fact]
     public async Task ListForProjectAsync_OmitsWithContent_WhenNotRequested_AndLeavesContentNull()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "slug": "home", "title": "Home", "format": "markdown", "wiki_page_meta_id": 1 }
                             ]
@@ -94,14 +94,14 @@ public sealed class WikisEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         WikisClient repository = new(connection);
 
-        List<GitLabWikiPage> pages = new();
+        List<GitLabWikiPage> pages = [];
         await foreach (GitLabWikiPage page in repository.ListForProjectAsync("gitlab-org/gitlab",
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -168,7 +168,7 @@ public sealed class WikisEndpointTests
     [Fact]
     public async Task CreateForProjectAsync_PostsSerializedBody_AndReturnsPageWithServerDerivedSlug()
     {
-        const string Json = """
+        const string json = """
                             {
                               "slug": "Release-Notes",
                               "title": "Release Notes",
@@ -185,7 +185,7 @@ public sealed class WikisEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -222,7 +222,7 @@ public sealed class WikisEndpointTests
     [Fact]
     public async Task UpdateForProjectAsync_PutsOnlySuppliedMembers_AndEscapesSlug()
     {
-        const string Json = """
+        const string json = """
                             {
                               "slug": "home/setup",
                               "title": "Home / Setup",
@@ -238,7 +238,7 @@ public sealed class WikisEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -357,18 +357,18 @@ public sealed class WikisEndpointTests
     [Fact]
     public async Task ListForGroupAsync_BuildsGroupWikisRoute_AndEncodesNamespacedGroupPath()
     {
-        const string Json = $"[{FullPageJson}]";
+        const string json = $"[{FullPageJson}]";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         WikisClient repository = new(connection);
 
-        List<GitLabWikiPage> pages = new();
+        List<GitLabWikiPage> pages = [];
         await foreach (GitLabWikiPage page in repository.ListForGroupAsync("gitlab-org/subgroup", true,
                            TestContext.Current.CancellationToken))
         {
@@ -406,7 +406,7 @@ public sealed class WikisEndpointTests
     [Fact]
     public async Task CreateForGroupAsync_PostsToGroupWikisRoute_WithSerializedBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "slug": "Policies",
                               "title": "Policies",
@@ -422,7 +422,7 @@ public sealed class WikisEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -443,7 +443,7 @@ public sealed class WikisEndpointTests
     [Fact]
     public async Task UpdateForGroupAsync_PutsToGroupWikisRoute_WithSerializedBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "slug": "Policies",
                               "title": "Group Policies",
@@ -459,7 +459,7 @@ public sealed class WikisEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -533,11 +533,11 @@ public sealed class WikisEndpointTests
     [Fact]
     public async Task GetForProjectAsync_OnMissingPage_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Wiki Page Not Found" }""";
+        const string json = """{ "message": "404 Wiki Page Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -554,12 +554,12 @@ public sealed class WikisEndpointTests
     [Fact]
     public async Task CreateForProjectAsync_OnValidationError_ThrowsGitLabValidationExceptionWithFieldErrors()
     {
-        const string Json = """{ "message": { "title": ["cannot be blank"] } }""";
+        const string json = """{ "message": { "title": ["cannot be blank"] } }""";
 
         using StubHttpMessageHandler handler = new(_ =>
             new HttpResponseMessage(HttpStatusCode.UnprocessableEntity)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -577,11 +577,11 @@ public sealed class WikisEndpointTests
     [Fact]
     public async Task ListForGroupAsync_OnFreeTierGroup_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

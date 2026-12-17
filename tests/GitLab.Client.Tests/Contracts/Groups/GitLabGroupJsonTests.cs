@@ -5,7 +5,7 @@ public sealed class GitLabGroupJsonTests
     [Fact]
     public void Deserialize_GroupWithProjectsAndSharedProjects_PreservesProjectLists()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 20,
                               "projects": [
@@ -25,7 +25,7 @@ public sealed class GitLabGroupJsonTests
                             }
                             """;
 
-        GitLabGroup group = JsonSerializer.Deserialize(Json, GitLabJsonContext.Default.GitLabGroup)
+        GitLabGroup group = JsonSerializer.Deserialize(json, GitLabJsonContext.Default.GitLabGroup)
                             ?? throw new InvalidOperationException("The GitLab group payload should deserialize.");
 
         GitLabProject project = Assert.Single(group.Projects ?? []);
@@ -42,7 +42,7 @@ public sealed class GitLabGroupJsonTests
     [Fact]
     public void Deserialize_GroupWithNumericStatisticsAndDefaultBranchProtectionDefaults_PreservesValues()
     {
-        const string Json = """
+        const string json = """
                             {
                               "default_branch_protection_defaults": {
                                 "allowed_to_push": [{ "access_level": 30 }],
@@ -65,7 +65,7 @@ public sealed class GitLabGroupJsonTests
                             }
                             """;
 
-        GitLabGroup group = JsonSerializer.Deserialize(Json, GitLabJsonContext.Default.GitLabGroup)
+        GitLabGroup group = JsonSerializer.Deserialize(json, GitLabJsonContext.Default.GitLabGroup)
                             ?? throw new InvalidOperationException("The GitLab group payload should deserialize.");
 
         GitLabDefaultBranchProtectionDefaults defaultBranchProtectionDefaults =

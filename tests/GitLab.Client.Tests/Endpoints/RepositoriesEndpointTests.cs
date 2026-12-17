@@ -11,7 +11,7 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task ListTreeAsync_BuildsTreeRoute_WithQueryOptions_AndDeserializesEntries()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
@@ -40,7 +40,7 @@ public sealed class RepositoriesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -56,7 +56,7 @@ public sealed class RepositoriesEndpointTests
             PerPage = 20
         };
 
-        List<GitLabTreeItem> entries = new();
+        List<GitLabTreeItem> entries = [];
         await foreach (GitLabTreeItem entry in repository.ListTreeAsync(1, options,
                            TestContext.Current.CancellationToken))
         {
@@ -110,7 +110,7 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task CompareAsync_EscapesRefsInQuery_AndDeserializesCommitsAndDiffs()
     {
-        const string Json = """
+        const string json = """
                             {
                               "commit": {
                                 "id": "12d65c8dd2b2676fa3ac47d955accc085a37a9c1",
@@ -149,7 +149,7 @@ public sealed class RepositoriesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -185,7 +185,7 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task ListContributorsAsync_BuildsContributorsRoute_AndDeserializesMetrics()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "name": "Ada Lovelace",
@@ -199,7 +199,7 @@ public sealed class RepositoriesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -211,7 +211,7 @@ public sealed class RepositoriesEndpointTests
             Ref = "release/1.0", OrderBy = "commits", Sort = "desc", PerPage = 50
         };
 
-        List<GitLabContributor> contributors = new();
+        List<GitLabContributor> contributors = [];
         await foreach (GitLabContributor contributor in repository.ListContributorsAsync(1, options,
                            TestContext.Current.CancellationToken))
         {
@@ -236,7 +236,7 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task GetMergeBaseAsync_RepeatsEachRef_AndDeserializesTheCommonAncestor()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "1a0b36b3cdad1d2ee32457c102a8c0b7056fa863",
                               "short_id": "1a0b36b3",
@@ -249,7 +249,7 @@ public sealed class RepositoriesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -319,7 +319,7 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task ListDiffStatsAsync_BuildsDiffStatsRoute_AndDeserializesLineCounts()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "path": "doc/api/repositories.md",
@@ -332,14 +332,14 @@ public sealed class RepositoriesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         RepositoriesClient repository = new(connection);
 
-        List<GitLabDiffStat> stats = new();
+        List<GitLabDiffStat> stats = [];
         await foreach (GitLabDiffStat stat in repository.ListDiffStatsAsync("gitlab-org/gitlab", "release/1.0", "main",
                            TestContext.Current.CancellationToken))
         {
@@ -362,7 +362,7 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task ListChangedPathsAsync_SendsFindRenames_AndDeserializesStatuses()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "path": "doc/api/repositories.md",
@@ -376,14 +376,14 @@ public sealed class RepositoriesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         RepositoriesClient repository = new(connection);
 
-        List<GitLabChangedPath> paths = new();
+        List<GitLabChangedPath> paths = [];
         await foreach (GitLabChangedPath path in repository.ListChangedPathsAsync(1, "main", "feature/login", true,
                            TestContext.Current.CancellationToken))
         {
@@ -407,11 +407,11 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task GetDivergingCommitCountsAsync_SendsMaxCount_AndDeserializesCounts()
     {
-        const string Json = """{ "behind": 3, "ahead": 5 }""";
+        const string json = """{ "behind": 3, "ahead": 5 }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -434,11 +434,11 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task GenerateChangelogAsync_SendsEveryQueryParameter_AndDeserializesNotes()
     {
-        const string Json = """{ "notes": "## 1.0.0 (2024-03-04)" }""";
+        const string json = """{ "notes": "## 1.0.0 (2024-03-04)" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -465,11 +465,11 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task CompareAsync_OnNotFound_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Project Not Found" }""";
+        const string json = """{ "message": "404 Project Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -486,11 +486,11 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task ListTreeAsync_OnForbidden_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -602,7 +602,7 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task GetBlobAsync_BuildsBlobRoute_AndDeserializesBase64Content()
     {
-        const string Json = """
+        const string json = """
                             {
                               "size": 1476,
                               "encoding": "base64",
@@ -613,7 +613,7 @@ public sealed class RepositoriesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -634,11 +634,11 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task GetRawBlobAsync_StreamsTheBody_FromTheRawRoute()
     {
-        const string Contents = "#!/usr/bin/env ruby\n";
+        const string contents = "#!/usr/bin/env ruby\n";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Contents, Encoding.UTF8, "text/plain")
+            Content = new StringContent(contents, Encoding.UTF8, "text/plain")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -652,13 +652,13 @@ public sealed class RepositoriesEndpointTests
             handler.LastRequest?.RequestUri?.AbsoluteUri);
 
         using StreamReader reader = new(file.Content, Encoding.UTF8);
-        Assert.Equal(Contents, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(contents, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
     public async Task GetBlobsAsync_PostsTheFileList_AndMaterializesTheAnswer()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "path": "README.md",
@@ -685,7 +685,7 @@ public sealed class RepositoriesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -721,7 +721,7 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task GetBlobsAsync_WithoutARef_UsesGitLabsDefaultBranch()
     {
-        const string Json =
+        const string json =
             """[ { "path": "README.md", "size": 25, "truncated": false, "encoding": "base64", "content": "IyBSRUFETUUK" } ]""";
 
         string? sentBody = null;
@@ -730,7 +730,7 @@ public sealed class RepositoriesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -755,9 +755,11 @@ public sealed class RepositoriesEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         RepositoriesClient repository = new(connection);
-        List<BlobBatchFile> files = Enumerable.Range(0, 21)
-            .Select(index => new BlobBatchFile { Path = $"file-{index}.txt" })
-            .ToList();
+        List<BlobBatchFile> files =
+        [
+            .. Enumerable.Range(0, 21)
+                .Select(index => new BlobBatchFile { Path = $"file-{index}.txt" })
+        ];
 
         ArgumentOutOfRangeException exception = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
             repository.GetBlobsAsync(42, new BlobBatchRequest { Files = files },
@@ -803,7 +805,7 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task GetHealthAsync_SendsGenerate_AndDeserializesTheNestedStatistics()
     {
-        const string Json = """
+        const string json = """
                             {
                               "size": 42000,
                               "references": { "loose_count": 3, "packed_size": 1024, "reference_backend": "files" },
@@ -838,7 +840,7 @@ public sealed class RepositoriesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -869,7 +871,7 @@ public sealed class RepositoriesEndpointTests
     [Fact]
     public async Task UpdateSubmoduleAsync_EscapesTheSubmodulePath_AndPutsTheBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": "ed899a2f4b50b4370feeea94676502b42383c746",
                               "short_id": "ed899a2f4b5",
@@ -884,7 +886,7 @@ public sealed class RepositoriesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 

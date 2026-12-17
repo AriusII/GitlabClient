@@ -71,12 +71,12 @@ public sealed class MlModelPackageFilesEndpointTests
     [Fact]
     public async Task DownloadFileAsync_OnMissingFile_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not Found" }""";
+        const string json = """{ "message": "404 Not Found" }""";
 
         (HttpClient httpClient, _) = CreateClient(_ =>
             new HttpResponseMessage(HttpStatusCode.NotFound)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             });
 
         GitLabApiConnection connection = new(httpClient);
@@ -92,7 +92,7 @@ public sealed class MlModelPackageFilesEndpointTests
     [Fact]
     public async Task UploadFileAsync_PutsMultipartFormData_WithTheStatusField_AndReturnsTheJsonElement()
     {
-        const string Json = """{ "message": "201 Created" }""";
+        const string json = """{ "message": "201 Created" }""";
 
         string? sentBody = null;
         MediaTypeHeaderValue? sentContentType = null;
@@ -104,7 +104,7 @@ public sealed class MlModelPackageFilesEndpointTests
 
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 

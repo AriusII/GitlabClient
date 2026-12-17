@@ -26,5 +26,5 @@ public sealed record GitLabWorkItemCompositionInput
     public GitLabEpic? LegacyRestEpic { get; init; }
 
     /// <summary>A GraphQL work-item result with any selected curated widget fragments.</summary>
-    public GitLabWorkItem? GraphQLWorkItem { get; init; }
+    public GitLabWorkItem? GraphQlWorkItem { get; init; }
 }

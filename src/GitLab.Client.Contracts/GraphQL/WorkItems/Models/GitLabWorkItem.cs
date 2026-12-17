@@ -14,7 +14,7 @@ public sealed record GitLabWorkItem
 {
     /// <summary>The opaque GraphQL global ID of this work item, when resolved.</summary>
     [JsonPropertyName("id")]
-    public GitLabGraphQLGlobalId? Id { get; init; }
+    public GitLabGraphQlGlobalId? Id { get; init; }
 
     /// <summary>The namespace-local internal ID emitted as a string by GraphQL, when resolved.</summary>
     [JsonPropertyName("iid")]

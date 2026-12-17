@@ -1,6 +1,6 @@
 ﻿namespace GitLab.Client.Tests.GraphQL.Client;
 
-internal sealed record GraphQLClientBatchTestData
+internal sealed record GraphQlClientBatchTestData
 {
-    public GraphQLClientBatchTestProject? Project { get; init; }
+    public GraphQlClientBatchTestProject? Project { get; init; }
 }

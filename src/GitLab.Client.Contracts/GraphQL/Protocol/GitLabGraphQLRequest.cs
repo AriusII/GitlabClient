@@ -9,7 +9,7 @@ namespace GitLab.Client.GraphQL.Protocol;
 ///     converts a caller-defined variables contract with supplied source-generated metadata, so the shared
 ///     transport never needs reflection-based serialization.
 /// </remarks>
-public sealed record GitLabGraphQLRequest
+public sealed record GitLabGraphQlRequest
 {
     /// <summary>The GraphQL document to execute.</summary>
     [JsonPropertyName("query")]
@@ -34,11 +34,11 @@ public sealed record GitLabGraphQLRequest
     /// <param name="query">The non-empty GraphQL query document.</param>
     /// <param name="operationName">The optional operation name.</param>
     /// <returns>A request envelope ready for source-generated JSON serialization.</returns>
-    public static GitLabGraphQLRequest CreateQuery(string query, string? operationName = null)
+    public static GitLabGraphQlRequest CreateQuery(string query, string? operationName = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
 
-        return new GitLabGraphQLRequest
+        return new GitLabGraphQlRequest
         {
             Query = query, OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName
         };
@@ -50,11 +50,11 @@ public sealed record GitLabGraphQLRequest
     /// <param name="mutation">The non-empty GraphQL mutation document.</param>
     /// <param name="operationName">The optional operation name.</param>
     /// <returns>A request envelope ready for source-generated JSON serialization.</returns>
-    public static GitLabGraphQLRequest CreateMutation(string mutation, string? operationName = null)
+    public static GitLabGraphQlRequest CreateMutation(string mutation, string? operationName = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(mutation);
 
-        return new GitLabGraphQLRequest
+        return new GitLabGraphQlRequest
         {
             Query = mutation, OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName
         };
@@ -75,7 +75,7 @@ public sealed record GitLabGraphQLRequest
     /// <returns>A request envelope ready for source-generated JSON serialization.</returns>
     /// <exception cref="ArgumentException"><paramref name="query" /> is null, empty, or whitespace.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="variablesTypeInfo" /> is <see langword="null" />.</exception>
-    public static GitLabGraphQLRequest Create<TVariables>(
+    public static GitLabGraphQlRequest Create<TVariables>(
         string query,
         TVariables variables,
         JsonTypeInfo<TVariables> variablesTypeInfo,
@@ -84,7 +84,7 @@ public sealed record GitLabGraphQLRequest
         ArgumentException.ThrowIfNullOrWhiteSpace(query);
         ArgumentNullException.ThrowIfNull(variablesTypeInfo);
 
-        return new GitLabGraphQLRequest
+        return new GitLabGraphQlRequest
         {
             Query = query,
             Variables = JsonSerializer.SerializeToElement(variables, variablesTypeInfo),
@@ -97,7 +97,7 @@ public sealed record GitLabGraphQLRequest
     /// </summary>
     /// <param name="operationName">The optional operation name.</param>
     /// <returns>A copied request with <paramref name="operationName" /> applied.</returns>
-    public GitLabGraphQLRequest WithOperationName(string? operationName)
+    public GitLabGraphQlRequest WithOperationName(string? operationName)
     {
         return this with { OperationName = string.IsNullOrWhiteSpace(operationName) ? null : operationName };
     }
@@ -112,7 +112,7 @@ public sealed record GitLabGraphQLRequest
     ///     <see cref="JsonSerializerContext" />.
     /// </param>
     /// <returns>A copied request with serialized variables attached.</returns>
-    public GitLabGraphQLRequest WithVariables<TVariables>(TVariables variables,
+    public GitLabGraphQlRequest WithVariables<TVariables>(TVariables variables,
         JsonTypeInfo<TVariables> variablesTypeInfo)
     {
         ArgumentNullException.ThrowIfNull(variablesTypeInfo);

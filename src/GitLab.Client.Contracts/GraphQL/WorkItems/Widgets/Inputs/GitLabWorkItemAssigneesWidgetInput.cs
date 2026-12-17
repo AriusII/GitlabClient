@@ -9,5 +9,5 @@ public sealed record GitLabWorkItemAssigneesWidgetInput
 {
     /// <summary>The complete replacement set of assignee global IDs.</summary>
     [JsonPropertyName("assigneeIds")]
-    public required IReadOnlyList<GitLabGraphQLGlobalId> AssigneeIds { get; init; }
+    public required IReadOnlyList<GitLabGraphQlGlobalId> AssigneeIds { get; init; }
 }

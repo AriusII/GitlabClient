@@ -21,14 +21,14 @@ public sealed record GitLabWorkItemCompositionCorrelation
     public required GitLabWorkItemCompositionCorrelationStatus LocatorIidToLegacyRestEpicIid { get; init; }
 
     /// <summary>The comparison of the requested locator IID and the GraphQL work-item IID.</summary>
-    public required GitLabWorkItemCompositionCorrelationStatus LocatorIidToGraphQLWorkItemIid { get; init; }
+    public required GitLabWorkItemCompositionCorrelationStatus LocatorIidToGraphQlWorkItemIid { get; init; }
 
     /// <summary>The comparison of the REST issue project ID and REST project ID.</summary>
     public required GitLabWorkItemCompositionCorrelationStatus RestIssueProjectIdToRestProjectId { get; init; }
 
     /// <summary>The comparison of the REST issue IID and GraphQL work-item IID.</summary>
-    public required GitLabWorkItemCompositionCorrelationStatus RestIssueIidToGraphQLWorkItemIid { get; init; }
+    public required GitLabWorkItemCompositionCorrelationStatus RestIssueIidToGraphQlWorkItemIid { get; init; }
 
     /// <summary>The comparison of the legacy REST epic IID and GraphQL work-item IID.</summary>
-    public required GitLabWorkItemCompositionCorrelationStatus LegacyRestEpicIidToGraphQLWorkItemIid { get; init; }
+    public required GitLabWorkItemCompositionCorrelationStatus LegacyRestEpicIidToGraphQlWorkItemIid { get; init; }
 }

@@ -33,7 +33,7 @@ public sealed class BroadcastMessagesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         BroadcastMessagesClient repository = new(connection);
 
-        List<GitLabBroadcastMessage> messages = new();
+        List<GitLabBroadcastMessage> messages = [];
         await foreach (GitLabBroadcastMessage item in repository.ListAsync(
                            new BroadcastMessageListOptions { Page = 2, PerPage = 50 },
                            TestContext.Current.CancellationToken))
@@ -175,11 +175,11 @@ public sealed class BroadcastMessagesEndpointTests
     [Fact]
     public async Task GetAsync_OnMissingMessage_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

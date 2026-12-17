@@ -5,6 +5,6 @@
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     RespectNullableAnnotations = true)]
 [JsonSerializable(typeof(RestProbePayload))]
-[JsonSerializable(typeof(GraphQLProbeVariables))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GraphQLProbeData>))]
+[JsonSerializable(typeof(GraphQlProbeVariables))]
+[JsonSerializable(typeof(GitLabGraphQlResponse<GraphQlProbeData>))]
 internal sealed partial class HarnessJsonContext : JsonSerializerContext;

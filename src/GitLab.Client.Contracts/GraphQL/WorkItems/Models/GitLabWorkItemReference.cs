@@ -10,7 +10,7 @@ public sealed record GitLabWorkItemReference
 {
     /// <summary>The linked work item's opaque GraphQL global ID, when resolved.</summary>
     [JsonPropertyName("id")]
-    public GitLabGraphQLGlobalId? Id { get; init; }
+    public GitLabGraphQlGlobalId? Id { get; init; }
 
     /// <summary>The linked work item's namespace-local IID, when selected and resolved.</summary>
     [JsonPropertyName("iid")]

@@ -59,11 +59,11 @@ public sealed class NotificationSettingsEndpointTests
     [Fact]
     public async Task GetGlobalAsync_OnSimpleLevel_LeavesEventFlagsNull()
     {
-        const string Json = """{ "level": "participating", "notification_email": "user@example.com" }""";
+        const string json = """{ "level": "participating", "notification_email": "user@example.com" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -81,11 +81,11 @@ public sealed class NotificationSettingsEndpointTests
     [Fact]
     public async Task GetGlobalAsync_DeserializesSchemaPermittedPayloadWithoutLevel()
     {
-        const string Json = """{ "events": "participating" }""";
+        const string json = """{ "events": "participating" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -139,11 +139,11 @@ public sealed class NotificationSettingsEndpointTests
     [Fact]
     public async Task GetForGroupAsync_BuildsGroupRoute_EncodingNamespacedPath()
     {
-        const string Json = """{ "level": "watch" }""";
+        const string json = """{ "level": "watch" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -194,11 +194,11 @@ public sealed class NotificationSettingsEndpointTests
     [Fact]
     public async Task GetForProjectAsync_BuildsProjectRoute()
     {
-        const string Json = """{ "level": "disabled" }""";
+        const string json = """{ "level": "disabled" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -247,11 +247,11 @@ public sealed class NotificationSettingsEndpointTests
     [Fact]
     public async Task GetForProjectAsync_OnNotFoundResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };
@@ -268,11 +268,11 @@ public sealed class NotificationSettingsEndpointTests
     [Fact]
     public async Task UpdateGlobalAsync_WithoutAuthentication_ThrowsGitLabAuthenticationException()
     {
-        const string Json = """{ "message": "401 Unauthorized" }""";
+        const string json = """{ "message": "401 Unauthorized" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Unauthorized)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri(BaseAddress) };

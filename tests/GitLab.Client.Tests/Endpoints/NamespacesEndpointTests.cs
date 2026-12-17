@@ -129,11 +129,11 @@ public sealed class NamespacesEndpointTests
     [Fact]
     public async Task ExistsAsync_EscapesThePathCandidate_AndSendsTheParentIdFilter()
     {
-        const string Json = """{ "exists": true, "suggests": ["my-group1"] }""";
+        const string json = """{ "exists": true, "suggests": ["my-group1"] }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -152,7 +152,7 @@ public sealed class NamespacesEndpointTests
     [Fact]
     public async Task GetSubscriptionAsync_DeserializesThePlanUsageAndBillingObjects()
     {
-        const string Json = """
+        const string json = """
                             {
                               "plan": { "code": "ultimate", "name": "Ultimate", "trial": false, "auto_renew": true, "upgradable": false, "exclude_guests": false },
                               "usage": { "seats_in_subscription": 10, "seats_in_use": 4, "max_seats_used": 6, "seats_owed": 0 },
@@ -162,7 +162,7 @@ public sealed class NamespacesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -185,11 +185,11 @@ public sealed class NamespacesEndpointTests
     [Fact]
     public async Task ListStorageLimitExclusionsAsync_BuildsTheGlobalRoute()
     {
-        const string Json = """[{ "id": 1, "namespace_id": 123, "namespace_name": "GitLab", "reason": "a reason" }]""";
+        const string json = """[{ "id": 1, "namespace_id": 123, "namespace_name": "GitLab", "reason": "a reason" }]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -260,7 +260,7 @@ public sealed class NamespacesEndpointTests
     [Fact]
     public async Task ListProjectsAsync_BuildsTheInternalRoute_AndDeserializesTheEmbeddedLicense()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1,
@@ -282,7 +282,7 @@ public sealed class NamespacesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -310,11 +310,11 @@ public sealed class NamespacesEndpointTests
     [Fact]
     public async Task GetAsync_OnMissingNamespace_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Namespace Not Found" }""";
+        const string json = """{ "message": "404 Namespace Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

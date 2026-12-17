@@ -35,7 +35,7 @@ public sealed class ErrorTrackingEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ErrorTrackingClient repository = new(connection);
 
-        List<GitLabErrorTrackingClientKey> keys = new();
+        List<GitLabErrorTrackingClientKey> keys = [];
         await foreach (GitLabErrorTrackingClientKey item in repository.ListClientKeysAsync("gitlab-org/gitlab",
                            TestContext.Current.CancellationToken))
         {
@@ -187,11 +187,11 @@ public sealed class ErrorTrackingEndpointTests
     [Fact]
     public async Task GetSettingsAsync_OnMissingSettings_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

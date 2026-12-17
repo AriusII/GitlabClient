@@ -281,7 +281,7 @@ internal sealed class IssuesClient(IGitLabApiConnection connection) : IIssuesCli
 
         if (url is not null || caption is not null)
         {
-            formFields = new Dictionary<string, string>(StringComparer.Ordinal);
+            formFields = [with(StringComparer.Ordinal)];
 
             if (url is not null)
             {

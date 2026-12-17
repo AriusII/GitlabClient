@@ -5,7 +5,7 @@ public sealed class GitLabEpicJsonTests
     [Fact]
     public void Deserialize_MapsDocumentedEpicIssuableReferences()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 29,
                               "iid": 4,
@@ -18,7 +18,7 @@ public sealed class GitLabEpicJsonTests
                             }
                             """;
 
-        GitLabEpic epic = JsonSerializer.Deserialize(Json, GitLabJsonContext.Default.GitLabEpic)
+        GitLabEpic epic = JsonSerializer.Deserialize(json, GitLabJsonContext.Default.GitLabEpic)
                           ?? throw new InvalidOperationException("The GitLab epic payload should deserialize.");
 
         GitLabIssuableReferences references = Assert.IsType<GitLabIssuableReferences>(epic.References);
@@ -30,7 +30,7 @@ public sealed class GitLabEpicJsonTests
     [Fact]
     public void Deserialize_MapsDocumentedRelatedEpicIssuableReferences()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 50,
                               "iid": 35,
@@ -43,7 +43,7 @@ public sealed class GitLabEpicJsonTests
                             }
                             """;
 
-        GitLabRelatedEpic epic = JsonSerializer.Deserialize(Json, GitLabJsonContext.Default.GitLabRelatedEpic)
+        GitLabRelatedEpic epic = JsonSerializer.Deserialize(json, GitLabJsonContext.Default.GitLabRelatedEpic)
                                  ?? throw new InvalidOperationException(
                                      "The GitLab related-epic payload should deserialize.");
 
@@ -56,7 +56,7 @@ public sealed class GitLabEpicJsonTests
     [Fact]
     public void Deserialize_MapsReleaseMilestoneIssueStats()
     {
-        const string Json = """
+        const string json = """
                             {
                               "tag_name": "v19.4",
                               "milestones": [
@@ -73,7 +73,7 @@ public sealed class GitLabEpicJsonTests
                             }
                             """;
 
-        GitLabRelease release = JsonSerializer.Deserialize(Json, GitLabJsonContext.Default.GitLabRelease)
+        GitLabRelease release = JsonSerializer.Deserialize(json, GitLabJsonContext.Default.GitLabRelease)
                                 ?? throw new InvalidOperationException(
                                     "The GitLab release payload should deserialize.");
 

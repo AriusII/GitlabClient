@@ -54,11 +54,11 @@ public sealed class ContainerRegistryEndpointTests
     [Fact]
     public async Task IngestEventsAsync_OnUnauthorized_ThrowsGitLabAuthenticationException()
     {
-        const string Json = """{ "message": "Invalid Token" }""";
+        const string json = """{ "message": "Invalid Token" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Unauthorized)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -305,7 +305,7 @@ public sealed class ContainerRegistryEndpointTests
     [Fact]
     public async Task ListTagsAsync_BuildsTagsRoute_AndDeserializesEntries()
     {
-        const string TagsJson = """
+        const string tagsJson = """
                                 [
                                   {
                                     "name": "0.0.1",
@@ -322,7 +322,7 @@ public sealed class ContainerRegistryEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(TagsJson, Encoding.UTF8, "application/json")
+            Content = new StringContent(tagsJson, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -386,7 +386,7 @@ public sealed class ContainerRegistryEndpointTests
     [Fact]
     public async Task GetTagAsync_ReturnsTagDetails()
     {
-        const string TagDetailsJson = """
+        const string tagDetailsJson = """
                                       {
                                         "name": "0.0.1",
                                         "path": "group/project:0.0.1",
@@ -401,7 +401,7 @@ public sealed class ContainerRegistryEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(TagDetailsJson, Encoding.UTF8, "application/json")
+            Content = new StringContent(tagDetailsJson, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -421,11 +421,11 @@ public sealed class ContainerRegistryEndpointTests
     [Fact]
     public async Task GetTagAsync_OnMissingTag_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Tag Not Found" }""";
+        const string json = """{ "message": "404 Tag Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

@@ -10,9 +10,10 @@ internal sealed record GeneratorHarnessResult(
     IReadOnlyDictionary<string, string> GeneratedSources)
 {
     public ImmutableArray<Diagnostic> CompilationErrors =>
-        Compilation.GetDiagnostics()
+    [
+        .. Compilation.GetDiagnostics()
             .Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error)
-            .ToImmutableArray();
+    ];
 
     public string Source(string hintName)
     {

@@ -88,7 +88,7 @@ public sealed class PipelineSchedulesEndpointTests
 
         PipelineScheduleListOptions options = new() { Scope = "active", Page = 2, PerPage = 25 };
 
-        List<GitLabPipelineSchedule> schedules = new();
+        List<GitLabPipelineSchedule> schedules = [];
         await foreach (GitLabPipelineSchedule schedule in repository.ListAsync(1, options,
                            TestContext.Current.CancellationToken))
         {
@@ -136,7 +136,7 @@ public sealed class PipelineSchedulesEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         PipelineSchedulesClient repository = new(CreateConnection(httpClient));
 
-        List<GitLabPipelineSchedule> schedules = new();
+        List<GitLabPipelineSchedule> schedules = [];
         await foreach (GitLabPipelineSchedule schedule in repository.ListAsync("gitlab-org/gitlab",
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -257,7 +257,7 @@ public sealed class PipelineSchedulesEndpointTests
     [Fact]
     public async Task UpdateAsync_PutsOnlyTheSuppliedFields_AndDeserializesUpdatedSchedule()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 13,
                               "description": "Renamed schedule",
@@ -274,7 +274,7 @@ public sealed class PipelineSchedulesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -358,11 +358,11 @@ public sealed class PipelineSchedulesEndpointTests
     [Fact]
     public async Task PlayAsync_OnForbiddenResponse_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -378,7 +378,7 @@ public sealed class PipelineSchedulesEndpointTests
     [Fact]
     public async Task TakeOwnershipAsync_PostsToTakeOwnershipRoute_AndDeserializesTheNewOwner()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 13,
                               "description": "Test schedule pipeline",
@@ -396,7 +396,7 @@ public sealed class PipelineSchedulesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -417,7 +417,7 @@ public sealed class PipelineSchedulesEndpointTests
     [Fact]
     public async Task ListPipelinesAsync_BuildsScheduledPipelinesRoute_WithQueryOptions_AndDeserializesPipelines()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 47,
@@ -436,7 +436,7 @@ public sealed class PipelineSchedulesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -455,7 +455,7 @@ public sealed class PipelineSchedulesEndpointTests
             PerPage = 50
         };
 
-        List<GitLabPipeline> pipelines = new();
+        List<GitLabPipeline> pipelines = [];
         await foreach (GitLabPipeline pipeline in repository.ListPipelinesAsync("gitlab-org/gitlab", 13, options,
                            TestContext.Current.CancellationToken))
         {
@@ -486,11 +486,11 @@ public sealed class PipelineSchedulesEndpointTests
     [Fact]
     public async Task GetAsync_OnMissingSchedule_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -506,7 +506,7 @@ public sealed class PipelineSchedulesEndpointTests
     [Fact]
     public async Task CreateVariableAsync_PostsToTheScheduleVariablesRoute_AndDeserializesTheVariable()
     {
-        const string Json = """
+        const string json = """
                             {
                               "key": "NIGHTLY",
                               "variable_type": "env_var",
@@ -520,7 +520,7 @@ public sealed class PipelineSchedulesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -546,7 +546,7 @@ public sealed class PipelineSchedulesEndpointTests
     [Fact]
     public async Task GetVariableAsync_EscapesTheKey_AndEncodesTheNamespacedProjectPath()
     {
-        const string Json = """
+        const string json = """
                             {
                               "key": "NIGHTLY",
                               "variable_type": "file",
@@ -556,7 +556,7 @@ public sealed class PipelineSchedulesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -575,7 +575,7 @@ public sealed class PipelineSchedulesEndpointTests
     [Fact]
     public async Task UpdateVariableAsync_PutsToTheVariableRoute_WithSerializedBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "key": "NIGHTLY",
                               "variable_type": "env_var",
@@ -589,7 +589,7 @@ public sealed class PipelineSchedulesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -629,11 +629,11 @@ public sealed class PipelineSchedulesEndpointTests
     [Fact]
     public async Task GetVariableAsync_OnMissingKey_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Variable Not Found" }""";
+        const string json = """{ "message": "404 Variable Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

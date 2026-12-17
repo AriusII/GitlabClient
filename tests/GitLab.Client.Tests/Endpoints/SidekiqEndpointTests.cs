@@ -50,11 +50,11 @@ public sealed class SidekiqEndpointTests
     [Fact]
     public async Task GetQueueMetricsAsync_BuildsTheNonAdminRoute_AndReturnsTheRawPayload()
     {
-        const string Json = """{ "queues": { "default": { "backlog": 3, "latency": 0.1 } } }""";
+        const string json = """{ "queues": { "default": { "backlog": 3, "latency": 0.1 } } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

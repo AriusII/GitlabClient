@@ -54,7 +54,7 @@ public sealed class GroupCredentialsInventoryEndpointTests
 
         PersonalAccessTokenListOptions options = new() { Revoked = false, PerPage = 25 };
 
-        List<GitLabPersonalAccessToken> tokens = new();
+        List<GitLabPersonalAccessToken> tokens = [];
         await foreach (GitLabPersonalAccessToken item in repository.ListPersonalAccessTokensAsync(
                            "parent-group/subgroup", options, TestContext.Current.CancellationToken))
         {
@@ -93,7 +93,7 @@ public sealed class GroupCredentialsInventoryEndpointTests
     [Fact]
     public async Task RotatePersonalAccessTokenAsync_PostsToTheRotateRoute_AndSurfacesThePlaintextToken()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 2,
                               "name": "release-automation",
@@ -110,7 +110,7 @@ public sealed class GroupCredentialsInventoryEndpointTests
 
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -143,7 +143,7 @@ public sealed class GroupCredentialsInventoryEndpointTests
 
         AccessTokenListOptions options = new() { State = "active" };
 
-        List<GitLabAccessToken> tokens = new();
+        List<GitLabAccessToken> tokens = [];
         await foreach (GitLabAccessToken item in repository.ListResourceAccessTokensAsync(
                            5, options, TestContext.Current.CancellationToken))
         {
@@ -237,7 +237,7 @@ public sealed class GroupCredentialsInventoryEndpointTests
             CreatedAfter = new DateTimeOffset(2024, 1, 1, 0, 0, 0, TimeSpan.Zero)
         };
 
-        List<GitLabGroupManagedSshKey> keys = new();
+        List<GitLabGroupManagedSshKey> keys = [];
         await foreach (GitLabGroupManagedSshKey item in repository.ListSshKeysAsync(
                            5, options, TestContext.Current.CancellationToken))
         {

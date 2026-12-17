@@ -48,7 +48,7 @@ public sealed class SecureFilesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         SecureFilesClient repository = new(connection);
 
-        List<GitLabSecureFile> files = new();
+        List<GitLabSecureFile> files = [];
         await foreach (GitLabSecureFile item in repository.ListAsync(1, TestContext.Current.CancellationToken))
         {
             files.Add(item);
@@ -214,11 +214,11 @@ public sealed class SecureFilesEndpointTests
     [Fact]
     public async Task GetAsync_OnMissingFile_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

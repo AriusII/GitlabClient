@@ -24,49 +24,49 @@ public enum GitLabWorkItemCompositionSection
     LegacyRestEpic = 1 << 2,
 
     /// <summary>The stable GraphQL work-item projection.</summary>
-    GraphQLCore = 1 << 3,
+    GraphQlCore = 1 << 3,
 
     /// <summary>The GraphQL description widget fragment.</summary>
-    GraphQLDescriptionWidget = 1 << 4,
+    GraphQlDescriptionWidget = 1 << 4,
 
     /// <summary>The GraphQL assignees widget fragment.</summary>
-    GraphQLAssigneesWidget = 1 << 5,
+    GraphQlAssigneesWidget = 1 << 5,
 
     /// <summary>The GraphQL health-status widget fragment.</summary>
-    GraphQLHealthStatusWidget = 1 << 6,
+    GraphQlHealthStatusWidget = 1 << 6,
 
     /// <summary>The GraphQL start/due-date widget fragment.</summary>
-    GraphQLStartAndDueDateWidget = 1 << 7,
+    GraphQlStartAndDueDateWidget = 1 << 7,
 
     /// <summary>The GraphQL color widget fragment.</summary>
-    GraphQLColorWidget = 1 << 8,
+    GraphQlColorWidget = 1 << 8,
 
     /// <summary>The GraphQL labels widget fragment.</summary>
-    GraphQLLabelsWidget = 1 << 9,
+    GraphQlLabelsWidget = 1 << 9,
 
     /// <summary>The GraphQL milestone widget fragment.</summary>
-    GraphQLMilestoneWidget = 1 << 10,
+    GraphQlMilestoneWidget = 1 << 10,
 
     /// <summary>The GraphQL iteration widget fragment.</summary>
-    GraphQLIterationWidget = 1 << 11,
+    GraphQlIterationWidget = 1 << 11,
 
     /// <summary>The GraphQL shallow hierarchy widget fragment.</summary>
-    GraphQLHierarchyWidget = 1 << 12,
+    GraphQlHierarchyWidget = 1 << 12,
 
     /// <summary>All REST source slices.</summary>
     Rest = RestProject | RestIssue | LegacyRestEpic,
 
     /// <summary>All currently curated GraphQL widget fragments.</summary>
-    GraphQLWidgets = GraphQLDescriptionWidget |
-                     GraphQLAssigneesWidget |
-                     GraphQLHealthStatusWidget |
-                     GraphQLStartAndDueDateWidget |
-                     GraphQLColorWidget |
-                     GraphQLLabelsWidget |
-                     GraphQLMilestoneWidget |
-                     GraphQLIterationWidget |
-                     GraphQLHierarchyWidget,
+    GraphQlWidgets = GraphQlDescriptionWidget |
+                     GraphQlAssigneesWidget |
+                     GraphQlHealthStatusWidget |
+                     GraphQlStartAndDueDateWidget |
+                     GraphQlColorWidget |
+                     GraphQlLabelsWidget |
+                     GraphQlMilestoneWidget |
+                     GraphQlIterationWidget |
+                     GraphQlHierarchyWidget,
 
     /// <summary>Every source slice currently represented by this composition.</summary>
-    All = Rest | GraphQLCore | GraphQLWidgets
+    All = Rest | GraphQlCore | GraphQlWidgets
 }

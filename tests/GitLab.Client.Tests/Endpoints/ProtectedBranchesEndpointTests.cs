@@ -5,7 +5,7 @@ public sealed class ProtectedBranchesEndpointTests
     [Fact]
     public async Task ListAsync_BuildsProtectedBranchesRoute_AndDeserializesAllPages()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "name": "main",
@@ -22,14 +22,14 @@ public sealed class ProtectedBranchesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         ProtectedBranchesClient repository = new(connection);
 
-        List<GitLabProtectedBranch> branches = new();
+        List<GitLabProtectedBranch> branches = [];
         await foreach (GitLabProtectedBranch item in repository.ListAsync(1, TestContext.Current.CancellationToken))
         {
             branches.Add(item);
@@ -77,7 +77,7 @@ public sealed class ProtectedBranchesEndpointTests
     [Fact]
     public async Task GetAsync_EscapesWildcardSlashInName_AndDeserializesProtectedBranch()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "release/*",
                               "allow_force_push": true,
@@ -92,7 +92,7 @@ public sealed class ProtectedBranchesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -112,7 +112,7 @@ public sealed class ProtectedBranchesEndpointTests
     [Fact]
     public async Task ProtectAsync_PostsToProtectedBranchesRoute_WithSerializedBody_AndDeserializesResult()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "release/*",
                               "allow_force_push": true,
@@ -127,7 +127,7 @@ public sealed class ProtectedBranchesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -170,11 +170,11 @@ public sealed class ProtectedBranchesEndpointTests
     [Fact]
     public async Task ListAsync_EncodesNamespacedProjectPath()
     {
-        const string Json = """[{ "name": "main", "allow_force_push": false }]""";
+        const string json = """[{ "name": "main", "allow_force_push": false }]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -193,11 +193,11 @@ public sealed class ProtectedBranchesEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Protected Branch Not Found" }""";
+        const string json = """{ "message": "404 Protected Branch Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -214,7 +214,7 @@ public sealed class ProtectedBranchesEndpointTests
     [Fact]
     public async Task UpdateAsync_PatchesTheEscapedNameRoute_WithOnlyTheSpecifiedFields()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 12,
                               "name": "release/*",
@@ -230,7 +230,7 @@ public sealed class ProtectedBranchesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -284,7 +284,7 @@ public sealed class ProtectedBranchesEndpointTests
     [Fact]
     public async Task GetForGroupAsync_EscapesTheWildcardName_AndDeserializesEveryAccessRuleShape()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 5,
                               "name": "release/*",
@@ -321,7 +321,7 @@ public sealed class ProtectedBranchesEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -356,7 +356,7 @@ public sealed class ProtectedBranchesEndpointTests
     [Fact]
     public async Task ProtectForGroupAsync_PostsTheAccessLevelsAndAllowedToArrays()
     {
-        const string Json = """{ "id": 6, "name": "main", "allow_force_push": false }""";
+        const string json = """{ "id": 6, "name": "main", "allow_force_push": false }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -364,7 +364,7 @@ public sealed class ProtectedBranchesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -399,11 +399,11 @@ public sealed class ProtectedBranchesEndpointTests
     [Fact]
     public async Task UpdateForGroupAsync_PatchesTheGroupBranchRoute()
     {
-        const string Json = """{ "id": 5, "name": "main", "allow_force_push": false }""";
+        const string json = """{ "id": 5, "name": "main", "allow_force_push": false }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -439,11 +439,11 @@ public sealed class ProtectedBranchesEndpointTests
     [Fact]
     public async Task UpdateForGroupAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Protected branch Not Found" }""";
+        const string json = """{ "message": "404 Protected branch Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

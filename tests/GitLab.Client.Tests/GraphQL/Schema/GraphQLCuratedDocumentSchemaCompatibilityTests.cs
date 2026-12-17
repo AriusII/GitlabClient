@@ -1,14 +1,14 @@
 namespace GitLab.Client.Tests.GraphQL.Schema;
 
-public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
+public sealed class GraphQlCuratedDocumentSchemaCompatibilityTests
 {
     private const string FullSchemaSha256 = "8f4af6f75521409f002fdfe2599638e7686113760eda87d7b66b2c1549bddebc";
     private const string NoDeprecatedSchemaSha256 = "8645895fc48cc5d404fbd29233d27017374e4002ff44b4e27348e20e3dda7111";
 
-    private static readonly HashSet<string> NoDeprecatedLegacyOperationExceptions = new(StringComparer.Ordinal)
-    {
-        "GetWorkItemById", "CreateWorkItem", "UpdateWorkItem", "DeleteWorkItem"
-    };
+    private static readonly HashSet<string> NoDeprecatedLegacyOperationExceptions =
+    [
+        with(StringComparer.Ordinal), "GetWorkItemById", "CreateWorkItem", "UpdateWorkItem", "DeleteWorkItem"
+    ];
 
     [Fact]
     public void CuratedWorkItemDocuments_AreCompatibleWithPinnedFullAndNoDeprecatedSchemas()
@@ -19,7 +19,7 @@ public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
         Assert.Equal(FullSchemaSha256, full.SourceSha256);
         Assert.Equal(NoDeprecatedSchemaSha256, noDeprecated.SourceSha256);
 
-        foreach ((string documentName, string document) in GraphQLClient.CuratedSchemaDocuments)
+        foreach ((string documentName, string document) in GraphQlClient.CuratedSchemaDocuments)
         {
             IReadOnlyList<OperationDefinitionNode> operations = DocumentParser.Parse(document);
             Assert.NotEmpty(operations);
@@ -139,17 +139,17 @@ public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
         using JsonDocument document = JsonDocument.Parse(stream);
         JsonElement root = document.RootElement;
 
-        Dictionary<string, SchemaType> types = new(StringComparer.Ordinal);
+        Dictionary<string, SchemaType> types = [with(StringComparer.Ordinal)];
         foreach ((string typeName, JsonElement typeNode) in root.GetProperty("types").EnumerateObject()
                      .Select(static property => (property.Name, property.Value)))
         {
-            Dictionary<string, SchemaField> fields = new(StringComparer.Ordinal);
+            Dictionary<string, SchemaField> fields = [with(StringComparer.Ordinal)];
             if (typeNode.TryGetProperty("fields", out JsonElement fieldsNode))
             {
                 foreach ((string fieldName, JsonElement fieldNode) in fieldsNode.EnumerateObject()
                              .Select(static property => (property.Name, property.Value)))
                 {
-                    Dictionary<string, SchemaArgument> arguments = new(StringComparer.Ordinal);
+                    Dictionary<string, SchemaArgument> arguments = [with(StringComparer.Ordinal)];
                     if (fieldNode.TryGetProperty("args", out JsonElement argsNode))
                     {
                         foreach ((string argumentName, JsonElement argumentNode) in argsNode.EnumerateObject()
@@ -168,7 +168,7 @@ public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
                 }
             }
 
-            HashSet<string> possibleTypes = new(StringComparer.Ordinal);
+            HashSet<string> possibleTypes = [with(StringComparer.Ordinal)];
             if (typeNode.TryGetProperty("possibleTypes", out JsonElement possibleTypesNode))
             {
                 foreach (JsonElement possibleType in possibleTypesNode.EnumerateArray())
@@ -180,7 +180,7 @@ public sealed class GraphQLCuratedDocumentSchemaCompatibilityTests
                 }
             }
 
-            HashSet<string> interfaces = new(StringComparer.Ordinal);
+            HashSet<string> interfaces = [with(StringComparer.Ordinal)];
             if (typeNode.TryGetProperty("interfaces", out JsonElement interfacesNode))
             {
                 foreach (JsonElement @interface in interfacesNode.EnumerateArray())

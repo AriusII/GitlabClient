@@ -69,7 +69,7 @@ public sealed class AnalyticsEndpointTests
     [Fact]
     public async Task ListDeploymentFrequencyAsync_BuildsRoute_WithRequiredAndOptionalQueryParameters()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "value": "2", "from": "2024-01-01", "to": "2024-01-02" },
                               { "value": "5", "from": "2024-01-02", "to": "2024-01-03" }
@@ -78,7 +78,7 @@ public sealed class AnalyticsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -107,7 +107,7 @@ public sealed class AnalyticsEndpointTests
     [Fact]
     public async Task ListCodeReviewAnalyticsAsync_BuildsQueryString_WithNotFilters_AndDeserializesUnknownNestedShapes()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 501,
@@ -131,7 +131,7 @@ public sealed class AnalyticsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -168,11 +168,11 @@ public sealed class AnalyticsEndpointTests
     [Fact]
     public async Task GetGroupDoraMetricsAsync_BuildsRoute_WithMetricAndFilters_AndReturnsRawElement()
     {
-        const string Json = """[{"date":"2024-01-01","value":3}]""";
+        const string json = """[{"date":"2024-01-01","value":3}]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -203,11 +203,11 @@ public sealed class AnalyticsEndpointTests
     [Fact]
     public async Task GetProjectDoraMetricsAsync_BuildsRoute_WithOnlyTheRequiredMetric()
     {
-        const string Json = """[{"date":"2024-01-01","value":0.5}]""";
+        const string json = """[{"date":"2024-01-01","value":0.5}]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

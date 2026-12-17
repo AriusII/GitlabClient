@@ -59,7 +59,7 @@ public sealed class DataManagementEndpointTests
             Sort = AdminModelSortDirection.Ascending
         };
 
-        List<GitLabAdminModelRecord> records = new();
+        List<GitLabAdminModelRecord> records = [];
         await foreach (GitLabAdminModelRecord item in
                        repository.ListModelRecordsAsync("uploads", options, TestContext.Current.CancellationToken))
         {
@@ -215,7 +215,7 @@ public sealed class DataManagementEndpointTests
         GitLabApiConnection connection = new(httpClient);
         DataManagementClient repository = new(connection);
 
-        List<GitLabDictionaryTable> tables = new();
+        List<GitLabDictionaryTable> tables = [];
         await foreach (GitLabDictionaryTable item in repository.ListDictionaryTablesAsync("main",
                            new DictionaryTableListOptions { TableSize = GitLabDictionaryTableSize.Large },
                            TestContext.Current.CancellationToken))

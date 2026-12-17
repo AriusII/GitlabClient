@@ -5,7 +5,7 @@ public sealed class ActiveContextEndpointTests
     [Fact]
     public async Task UpdateEnabledNamespaceStateAsync_PutsToTheEnabledNamespacesRoute_AndSendsTheRawNamespaceId()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 1,
                               "namespace_id": 9970,
@@ -22,7 +22,7 @@ public sealed class ActiveContextEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -82,7 +82,7 @@ public sealed class ActiveContextEndpointTests
     [Fact]
     public async Task UpdateCollectionAsync_EscapesTheCollectionId_AndSendsOnlyTheGivenOptions()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 1,
                               "name": "gitlab_active_context_code",
@@ -99,7 +99,7 @@ public sealed class ActiveContextEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -124,7 +124,7 @@ public sealed class ActiveContextEndpointTests
     [Fact]
     public async Task ListConnectionsAsync_GetsTheConnectionsRoute_AndDeserializesTheUnpaginatedArray()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1234,
@@ -140,7 +140,7 @@ public sealed class ActiveContextEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -163,7 +163,7 @@ public sealed class ActiveContextEndpointTests
     [Fact]
     public async Task ActivateConnectionAsync_PutsTheConnectionId()
     {
-        const string Json = """{"id":1234,"name":"elastic","active":true}""";
+        const string json = """{"id":1234,"name":"elastic","active":true}""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -171,7 +171,7 @@ public sealed class ActiveContextEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -264,11 +264,11 @@ public sealed class ActiveContextEndpointTests
     [Fact]
     public async Task ActivateConnectionAsync_OnForbidden_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

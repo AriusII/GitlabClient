@@ -342,11 +342,11 @@ public sealed class BoardsEndpointTests
     [Fact]
     public async Task GetForProjectAsync_OnMissingBoard_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Board Not Found" }""";
+        const string json = """{ "message": "404 Board Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = CreateHttpClient(handler);
@@ -544,7 +544,7 @@ public sealed class BoardsEndpointTests
     [Fact]
     public async Task GetListForProjectAsync_LegacyStatusIdPayload_StillDeserializes()
     {
-        const string LegacyBoardListJson = """
+        const string legacyBoardListJson = """
                                            {
                                              "id": 546,
                                              "status_id": 88,
@@ -554,7 +554,7 @@ public sealed class BoardsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(LegacyBoardListJson, Encoding.UTF8, "application/json")
+            Content = new StringContent(legacyBoardListJson, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = CreateHttpClient(handler);
@@ -730,12 +730,12 @@ public sealed class BoardsEndpointTests
     public async Task CreateListForProjectAsync_OnBadRequest_ThrowsGitLabValidationException()
     {
         // GitLab requires exactly one of label_id / milestone_id / iteration_id / assignee_id.
-        const string Json =
+        const string json =
             """{ "message": "400 Bad request - One and only one of label_id, milestone_id, iteration_id or assignee_id is required" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = CreateHttpClient(handler);

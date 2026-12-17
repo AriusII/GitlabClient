@@ -56,7 +56,7 @@ public sealed class GitLabRedirectResponse
     /// <summary>Collapses a response's header and entity-header collections into one case-insensitive map.</summary>
     internal static GitLabRedirectResponse FromResponse(HttpResponseMessage response)
     {
-        Dictionary<string, IReadOnlyList<string>> headers = new(StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, IReadOnlyList<string>> headers = [with(StringComparer.OrdinalIgnoreCase)];
 
         Collect(response.Headers, headers);
         Collect(response.Content.Headers, headers);

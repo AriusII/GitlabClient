@@ -68,7 +68,7 @@ public sealed class FeatureFlagsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         FeatureFlagsClient repository = new(connection);
 
-        List<GitLabFeatureFlag> flags = new();
+        List<GitLabFeatureFlag> flags = [];
         await foreach (GitLabFeatureFlag flag in repository.ListAsync(1,
                            cancellationToken: TestContext.Current.CancellationToken))
         {
@@ -317,7 +317,7 @@ public sealed class FeatureFlagsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         FeatureFlagsClient repository = new(connection);
 
-        List<GitLabFeatureFlagUserList> lists = new();
+        List<GitLabFeatureFlagUserList> lists = [];
         await foreach (GitLabFeatureFlagUserList list in repository.ListUserListsAsync(1,
                            new FeatureFlagUserListOptions { Search = "my list", Page = 2, PerPage = 50 },
                            TestContext.Current.CancellationToken))

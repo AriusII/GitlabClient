@@ -78,7 +78,7 @@ public sealed class UpdateApplicationSettingsRequestContractTests
         Assert.True(settings.LockDuoExternalAgentsEnabled);
         Assert.True(settings.BuiltInProjectTemplatesEnabled);
         Assert.False(settings.LockBuiltInProjectTemplatesEnabled);
-        Assert.Equal("3", settings.ZoektMaxRestarts15m);
+        Assert.Equal("3", settings.ZoektMaxRestarts15M);
         Assert.Equal("100", settings.ProjectRepositoriesBlameLimit);
         Assert.Equal("25", settings.ProjectRepositoriesBlameUnauthenticatedLimit);
 
@@ -91,7 +91,7 @@ public sealed class UpdateApplicationSettingsRequestContractTests
     [Fact]
     public void Serialize_UsesTheExactZoektMaxRestarts15mWireName()
     {
-        UpdateApplicationSettingsRequest request = new() { ZoektMaxRestarts15m = "3" };
+        UpdateApplicationSettingsRequest request = new() { ZoektMaxRestarts15M = "3" };
 
         using JsonDocument document = JsonDocument.Parse(
             JsonSerializer.Serialize(request, GitLabJsonContext.Default.UpdateApplicationSettingsRequest));

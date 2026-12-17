@@ -27,7 +27,7 @@ internal sealed class GitLabClientOptionsValidator : IValidateOptions<GitLabClie
 
         ValidateAccessToken(options, failures);
         ValidateBaseAddress(options, failures);
-        ValidateGraphQLEndpoint(options, failures);
+        ValidateGraphQlEndpoint(options, failures);
 
         if (!Enum.IsDefined(options.AuthenticationMode))
         {
@@ -87,9 +87,9 @@ internal sealed class GitLabClientOptionsValidator : IValidateOptions<GitLabClie
         }
     }
 
-    private static void ValidateGraphQLEndpoint(GitLabClientOptions options, List<string> failures)
+    private static void ValidateGraphQlEndpoint(GitLabClientOptions options, List<string> failures)
     {
-        if (options.GraphQLEndpoint is null)
+        if (options.GraphQlEndpoint is null)
         {
             // GraphQL is an optional capability. Do not make an existing REST-only registration fail merely
             // because its valid API root is not the conventional /api/v4/ path. The GraphQL endpoint resolver
@@ -98,33 +98,32 @@ internal sealed class GitLabClientOptionsValidator : IValidateOptions<GitLabClie
             return;
         }
 
-        if (!options.GraphQLEndpoint.IsAbsoluteUri)
+        if (!options.GraphQlEndpoint.IsAbsoluteUri)
         {
             failures.Add(
-                $"{nameof(GitLabClientOptions.GraphQLEndpoint)} must be an absolute https URI without user info, query or fragment (set {nameof(GitLabClientOptions.AllowInsecureHttp)} only for an isolated http development instance).");
+                $"{nameof(GitLabClientOptions.GraphQlEndpoint)} must be an absolute https URI without user info, query or fragment (set {nameof(GitLabClientOptions.AllowInsecureHttp)} only for an isolated http development instance).");
             return;
         }
 
-        bool usesHttp = string.Equals(options.GraphQLEndpoint.Scheme, Uri.UriSchemeHttp,
+        bool usesHttp = string.Equals(options.GraphQlEndpoint.Scheme, Uri.UriSchemeHttp,
             StringComparison.OrdinalIgnoreCase);
-        if ((!string.Equals(options.GraphQLEndpoint.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
+        if ((!string.Equals(options.GraphQlEndpoint.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)
              && (!usesHttp || !options.AllowInsecureHttp))
-            || !string.IsNullOrEmpty(options.GraphQLEndpoint.UserInfo)
-            || !string.IsNullOrEmpty(options.GraphQLEndpoint.Query)
-            || !string.IsNullOrEmpty(options.GraphQLEndpoint.Fragment))
+            || !string.IsNullOrEmpty(options.GraphQlEndpoint.UserInfo)
+            || !string.IsNullOrEmpty(options.GraphQlEndpoint.Query)
+            || !string.IsNullOrEmpty(options.GraphQlEndpoint.Fragment))
         {
             failures.Add(
-                $"{nameof(GitLabClientOptions.GraphQLEndpoint)} must be an absolute https URI without user info, query or fragment (set {nameof(GitLabClientOptions.AllowInsecureHttp)} only for an isolated http development instance).");
+                $"{nameof(GitLabClientOptions.GraphQlEndpoint)} must be an absolute https URI without user info, query or fragment (set {nameof(GitLabClientOptions.AllowInsecureHttp)} only for an isolated http development instance).");
             return;
         }
 
-        if (options.BaseAddress is null
-            || !options.BaseAddress.IsAbsoluteUri
-            || Uri.Compare(options.GraphQLEndpoint, options.BaseAddress, UriComponents.SchemeAndServer,
+        if (!options.BaseAddress.IsAbsoluteUri
+            || Uri.Compare(options.GraphQlEndpoint, options.BaseAddress, UriComponents.SchemeAndServer,
                 UriFormat.UriEscaped, StringComparison.OrdinalIgnoreCase) != 0)
         {
             failures.Add(
-                $"{nameof(GitLabClientOptions.GraphQLEndpoint)} must use the same scheme, host and port as {nameof(GitLabClientOptions.BaseAddress)}.");
+                $"{nameof(GitLabClientOptions.GraphQlEndpoint)} must use the same scheme, host and port as {nameof(GitLabClientOptions.BaseAddress)}.");
         }
     }
 

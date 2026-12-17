@@ -3,7 +3,7 @@ namespace GitLab.Client.Infrastructure.GraphQL;
 /// <summary>
 ///     Resolves GitLab's versionless GraphQL endpoint without treating it as a REST v4 route.
 /// </summary>
-internal static class GitLabGraphQLEndpoint
+internal static class GitLabGraphQlEndpoint
 {
     private const string RestApiPathSuffix = "/api/v4/";
 
@@ -16,7 +16,7 @@ internal static class GitLabGraphQLEndpoint
     {
         ArgumentNullException.ThrowIfNull(options);
 
-        return options.GraphQLEndpoint ?? Derive(options.BaseAddress);
+        return options.GraphQlEndpoint ?? Derive(options.BaseAddress);
     }
 
     private static Uri Derive(Uri? restBaseAddress)
@@ -31,7 +31,7 @@ internal static class GitLabGraphQLEndpoint
             || !restBaseAddress.AbsolutePath.EndsWith(RestApiPathSuffix, StringComparison.Ordinal))
         {
             throw new InvalidOperationException(
-                $"{nameof(GitLabClientOptions.BaseAddress)} must end with '{RestApiPathSuffix}' to derive the GraphQL endpoint. Configure {nameof(GitLabClientOptions.GraphQLEndpoint)} explicitly for a non-standard GitLab route.");
+                $"{nameof(GitLabClientOptions.BaseAddress)} must end with '{RestApiPathSuffix}' to derive the GraphQL endpoint. Configure {nameof(GitLabClientOptions.GraphQlEndpoint)} explicitly for a non-standard GitLab route.");
         }
 
         // Resolve one directory above the REST v4 root. This preserves a self-managed instance's path

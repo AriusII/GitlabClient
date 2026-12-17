@@ -5,7 +5,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task GetAsync_BuildsProjectScopedRoute_AndDeserializesMergeRequest()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 501,
                               "iid": 7,
@@ -22,7 +22,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -47,7 +47,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task GetAsync_EncodesNamespacedProjectPath()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 1,
                               "iid": 1,
@@ -61,7 +61,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -76,7 +76,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task ListAsync_AppliesStateAndPerPageQuery()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "id": 1, "iid": 1, "title": "First", "state": "opened", "source_branch": "a", "target_branch": "main", "web_url": "https://gitlab.example/group/project/-/merge_requests/1" },
                               { "id": 2, "iid": 2, "title": "Second", "state": "opened", "source_branch": "b", "target_branch": "main", "web_url": "https://gitlab.example/group/project/-/merge_requests/2" }
@@ -85,14 +85,14 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         MergeRequestsClient repository = new(connection);
 
-        List<GitLabMergeRequest> results = new();
+        List<GitLabMergeRequest> results = [];
         await foreach (GitLabMergeRequest mergeRequest in repository.ListAsync(
                            42,
                            new MergeRequestListOptions { State = MergeRequestStateFilter.Opened, PerPage = 20 },
@@ -112,7 +112,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task CreateAsync_PostsRequestBody_AndDeserializesCreatedMergeRequest()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 900,
                               "iid": 12,
@@ -133,7 +133,7 @@ public sealed class MergeRequestsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -186,11 +186,11 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task CreateAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "400 Bad request" }""";
+        const string json = """{ "message": "400 Bad request" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -212,7 +212,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task MergeAsync_PutsToTheMergeRoute_SendsTheOptions_AndReturnsTheMergedMergeRequest()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 501,
                               "iid": 7,
@@ -235,7 +235,7 @@ public sealed class MergeRequestsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -268,7 +268,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task MergeAsync_WithoutOptions_StillSendsAJsonBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 1, "iid": 1, "title": "x", "state": "merged",
                               "source_branch": "a", "target_branch": "main",
@@ -284,7 +284,7 @@ public sealed class MergeRequestsEndpointTests
             sentContentType = request.Content?.Headers.ContentType?.MediaType;
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -301,11 +301,11 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task MergeAsync_WhenGitLabReportsAConflict_ThrowsGitLabConflictException()
     {
-        const string Json = """{ "message": "SHA does not match HEAD of source branch" }""";
+        const string json = """{ "message": "SHA does not match HEAD of source branch" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Conflict)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -322,7 +322,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task UpdateAsync_PutsTheMergeRequest_AndWritesTheStateEventAsItsWireValue()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 1, "iid": 7, "title": "Renamed", "state": "closed",
                               "source_branch": "a", "target_branch": "main",
@@ -336,7 +336,7 @@ public sealed class MergeRequestsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -385,7 +385,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task RebaseAsync_PutsSkipCi_AndReadsTheAcceptedResult()
     {
-        const string Json = """{ "rebase_in_progress": true }""";
+        const string json = """{ "rebase_in_progress": true }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -393,7 +393,7 @@ public sealed class MergeRequestsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Accepted)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -418,7 +418,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task CancelMergeWhenPipelineSucceedsAsync_PostsWithNoBody()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 1, "iid": 7, "title": "x", "state": "opened",
                               "source_branch": "a", "target_branch": "main",
@@ -429,7 +429,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -449,11 +449,11 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task GetMergeRefAsync_ReadsTheMergeCommitSha()
     {
-        const string Json = """{ "commit_id": "854a3a7a17acbcc0bbbea170986e768382c662d4" }""";
+        const string json = """{ "commit_id": "854a3a7a17acbcc0bbbea170986e768382c662d4" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -472,7 +472,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task GetChangesAsync_AppliesUnidiff_AndDeserializesTheFileDiffs()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 501,
                               "iid": 7,
@@ -499,7 +499,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -524,7 +524,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task ListDiffsAsync_AppliesTheDiffOptions_AndStreamsTheEntries()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "old_path": "a.cs", "new_path": "a.cs", "a_mode": "100644", "b_mode": "100644", "diff": "@@", "new_file": false, "renamed_file": false, "deleted_file": false },
                               { "old_path": "b.cs", "new_path": "b.cs", "a_mode": "100644", "b_mode": "100644", "diff": "@@", "new_file": true, "renamed_file": false, "deleted_file": false }
@@ -533,7 +533,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -560,11 +560,11 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task GetRawDiffsAsync_StreamsTheRawPatchBody()
     {
-        const string Patch = "diff --git a/a.cs b/a.cs";
+        const string patch = "diff --git a/a.cs b/a.cs";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Patch, Encoding.UTF8, "text/plain")
+            Content = new StringContent(patch, Encoding.UTF8, "text/plain")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -587,13 +587,13 @@ public sealed class MergeRequestsEndpointTests
         Assert.Equal(
             "https://gitlab.example/api/v4/projects/42/merge_requests/7/raw_diffs",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
-        Assert.Equal(Patch, body);
+        Assert.Equal(patch, body);
     }
 
     [Fact]
     public async Task ListCommitsAsync_StreamsTheMergeRequestCommits()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": "ed899a2f4b50b4370feeea94676502b42383c746",
@@ -607,7 +607,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -630,7 +630,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task AddContextCommitsAsync_PostsTheShas_AndReturnsTheAttachedCommits()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "id": "abc123", "short_id": "abc123", "title": "Context", "web_url": "https://gitlab.example/group/project/-/commit/abc123" }
                             ]
@@ -642,7 +642,7 @@ public sealed class MergeRequestsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -685,7 +685,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task SetTimeEstimateAsync_PostsTheDuration_AndReadsTheTotals()
     {
-        const string Json = """
+        const string json = """
                             {
                               "time_estimate": 12600,
                               "total_time_spent": 3600,
@@ -700,7 +700,7 @@ public sealed class MergeRequestsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -727,11 +727,11 @@ public sealed class MergeRequestsEndpointTests
     [InlineData("reset_spent_time")]
     public async Task TimeTrackingResets_PostToTheirOwnRoutes(string route)
     {
-        const string Json = """{ "time_estimate": 0, "total_time_spent": 0 }""";
+        const string json = """{ "time_estimate": 0, "total_time_spent": 0 }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -752,7 +752,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task AddSpentTimeAsync_PostsTheDurationAndSummary()
     {
-        const string Json = """{ "time_estimate": 0, "total_time_spent": 1800 }""";
+        const string json = """{ "time_estimate": 0, "total_time_spent": 1800 }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -760,7 +760,7 @@ public sealed class MergeRequestsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -785,7 +785,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task GetTimeStatsAsync_ReadsTheTotals()
     {
-        const string Json = """
+        const string json = """
                             {
                               "time_estimate": 7200,
                               "total_time_spent": 5400,
@@ -796,7 +796,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -815,7 +815,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task ListReviewersAsync_DeserializesTheReviewerAndItsState()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "user": {
@@ -833,7 +833,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -858,7 +858,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task GetVersionAsync_AddressesTheVersionById_AndReadsItsCommitsAndDiffs()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 110,
                               "head_commit_sha": "33e2ee8579fda5bc36accc9c6fbd0b4fefda9e30",
@@ -879,7 +879,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -902,7 +902,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task ListBlocksAsync_DeserializesBothSidesOfTheDependency()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1,
@@ -923,7 +923,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -948,11 +948,11 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task GetBlockAsync_AddressesOneDependency()
     {
-        const string Json = """{ "id": 5, "project_id": 42 }""";
+        const string json = """{ "id": 5, "project_id": 42 }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -971,7 +971,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task CreateBlockAsync_PostsTheBlockingMergeRequest()
     {
-        const string Json = """{ "id": 5, "project_id": 42 }""";
+        const string json = """{ "id": 5, "project_id": 42 }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -979,7 +979,7 @@ public sealed class MergeRequestsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -1088,7 +1088,7 @@ public sealed class MergeRequestsEndpointTests
     [InlineData("related_issues")]
     public async Task IssueListings_HangOffTheMergeRequestRoute(string route)
     {
-        const string Json = """
+        const string json = """
                             [
                               { "id": 1, "iid": 2, "title": "Bug", "state": "opened", "web_url": "https://gitlab.example/group/project/-/issues/2" }
                             ]
@@ -1096,7 +1096,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -1131,7 +1131,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task ListParticipantsAsync_StreamsTheUsers()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "id": 9, "username": "ada", "name": "Ada Lovelace", "state": "active", "web_url": "https://gitlab.example/ada" }
                             ]
@@ -1139,7 +1139,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -1162,7 +1162,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task CreatePipelineAsync_PostsToTheMergeRequestPipelinesRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 61,
                               "iid": 3,
@@ -1181,7 +1181,7 @@ public sealed class MergeRequestsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -1207,7 +1207,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task ListPipelinesAsync_StreamsTheMergeRequestPipelines()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "id": 61, "project_id": 42, "sha": "a91957a8", "ref": "refs/merge-requests/7/head", "status": "success", "web_url": "https://gitlab.example/group/project/-/pipelines/61" }
                             ]
@@ -1215,7 +1215,7 @@ public sealed class MergeRequestsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -1307,7 +1307,7 @@ public sealed class MergeRequestsEndpointTests
     [Fact]
     public async Task CancelAutoMergeAsync_PostsAndDeserializesTheMergeRequest()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 501, "iid": 7, "title": "x", "state": "opened",
                               "source_branch": "feature", "target_branch": "main",
@@ -1316,7 +1316,7 @@ public sealed class MergeRequestsEndpointTests
                             """;
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Created)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         MergeRequestsClient repository = new(new GitLabApiConnection(httpClient));

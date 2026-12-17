@@ -54,7 +54,7 @@ public sealed class ResourceGroupsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ResourceGroupsClient repository = new(connection);
 
-        List<GitLabResourceGroup> groups = new();
+        List<GitLabResourceGroup> groups = [];
         await foreach (GitLabResourceGroup item in repository.ListAsync(1, TestContext.Current.CancellationToken))
         {
             groups.Add(item);
@@ -160,7 +160,7 @@ public sealed class ResourceGroupsEndpointTests
         GitLabApiConnection connection = new(httpClient);
         ResourceGroupsClient repository = new(connection);
 
-        List<GitLabJob> jobs = new();
+        List<GitLabJob> jobs = [];
         await foreach (GitLabJob item in repository.ListUpcomingJobsAsync(1, "review/production",
                            TestContext.Current.CancellationToken))
         {
@@ -176,11 +176,11 @@ public sealed class ResourceGroupsEndpointTests
     [Fact]
     public async Task UpdateAsync_OnUnknownProcessMode_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "error": "process_mode does not have a valid value" }""";
+        const string json = """{ "error": "process_mode does not have a valid value" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

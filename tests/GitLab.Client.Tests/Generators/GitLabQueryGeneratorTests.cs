@@ -68,10 +68,12 @@ public sealed class GitLabQueryGeneratorTests
         GeneratorAssertions.AssertNoDiagnostics(result);
         GeneratorAssertions.AssertCompiles(result);
 
-        string[] optionsSources = result.GeneratedSources
-            .Where(static pair => pair.Key.EndsWith("QueryExtensions.g.cs", StringComparison.Ordinal))
-            .Select(static pair => pair.Value)
-            .ToArray();
+        string[] optionsSources =
+        [
+            .. result.GeneratedSources
+                .Where(static pair => pair.Key.EndsWith("QueryExtensions.g.cs", StringComparison.Ordinal))
+                .Select(static pair => pair.Value)
+        ];
 
         Assert.Equal(2, optionsSources.Length);
         Assert.Equal(2, result.GeneratedSources.Keys.Count(static key =>
@@ -320,10 +322,12 @@ public sealed class GitLabQueryGeneratorTests
             cancellationToken);
 
         GeneratorRunResult run = Assert.Single(driver.GetRunResult().Results);
-        ImmutableArray<(object Value, IncrementalStepRunReason Reason)> outputs = run
-            .TrackedSteps["GitLabQuery.OptionsSourceInput"]
-            .SelectMany(static step => step.Outputs)
-            .ToImmutableArray();
+        ImmutableArray<(object Value, IncrementalStepRunReason Reason)> outputs =
+        [
+            .. run
+                .TrackedSteps["GitLabQuery.OptionsSourceInput"]
+                .SelectMany(static step => step.Outputs)
+        ];
 
         // The new type has to produce one new output. The collection upstream necessarily changes, so
         // Roslyn labels the equal projection for the existing type Unchanged rather than Cached; either
@@ -342,16 +346,18 @@ public sealed class GitLabQueryGeneratorTests
             $"The '{trackingName}' pipeline stage must remain tracked so its incremental invariant is observable.");
 
         (object Value, IncrementalStepRunReason Reason)[] outputs =
-            steps.SelectMany(static step => step.Outputs).ToArray();
+            [.. steps.SelectMany(static step => step.Outputs)];
         Assert.NotEmpty(outputs);
         Assert.All(outputs, output => Assert.Equal(expectedReason, output.Reason));
     }
 
     private static void AssertOnlyQueryDiagnostic(GeneratorHarnessResult result, string expectedId)
     {
-        Diagnostic[] queryDiagnostics = result.GeneratorDiagnostics
-            .Where(static diagnostic => diagnostic.Id.StartsWith("GLQ", StringComparison.Ordinal))
-            .ToArray();
+        Diagnostic[] queryDiagnostics =
+        [
+            .. result.GeneratorDiagnostics
+                .Where(static diagnostic => diagnostic.Id.StartsWith("GLQ", StringComparison.Ordinal))
+        ];
 
         Diagnostic diagnostic = Assert.Single(queryDiagnostics);
         Assert.Equal(expectedId, diagnostic.Id);

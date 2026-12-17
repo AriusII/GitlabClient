@@ -5,7 +5,7 @@ public sealed class ProtectedTagsEndpointTests
     [Fact]
     public async Task ListAsync_BuildsProtectedTagsRoute_AndDeserializesEachProtectedTag()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "name": "release/*",
@@ -36,7 +36,7 @@ public sealed class ProtectedTagsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -45,7 +45,7 @@ public sealed class ProtectedTagsEndpointTests
 
         ProtectedTagListOptions options = new() { Page = 2, PerPage = 50 };
 
-        List<GitLabProtectedTag> tags = new();
+        List<GitLabProtectedTag> tags = [];
         await foreach (GitLabProtectedTag tag in repository.ListAsync(42, options,
                            TestContext.Current.CancellationToken))
         {
@@ -74,7 +74,7 @@ public sealed class ProtectedTagsEndpointTests
     [Fact]
     public async Task GetAsync_EscapesWildcardTagName_AndDeserializesProtectedTag()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "release/*",
                               "create_access_levels": [
@@ -88,7 +88,7 @@ public sealed class ProtectedTagsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -109,11 +109,11 @@ public sealed class ProtectedTagsEndpointTests
     [Fact]
     public async Task ListAsync_PreservesTheExistingPositionalCancellationTokenOverload()
     {
-        const string Json = """[]""";
+        const string json = """[]""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -131,11 +131,11 @@ public sealed class ProtectedTagsEndpointTests
     [Fact]
     public async Task GetAsync_EncodesNamespacedProjectPath()
     {
-        const string Json = """{ "name": "v1.0.0", "create_access_levels": [] }""";
+        const string json = """{ "name": "v1.0.0", "create_access_levels": [] }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -154,11 +154,11 @@ public sealed class ProtectedTagsEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Protected Tag Not Found" }""";
+        const string json = """{ "message": "404 Protected Tag Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -175,7 +175,7 @@ public sealed class ProtectedTagsEndpointTests
     [Fact]
     public async Task ProtectAsync_PostsScalarCreateAccessLevel_AndDeserializesTheArrayComingBack()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "v*",
                               "create_access_levels": [
@@ -193,7 +193,7 @@ public sealed class ProtectedTagsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -222,7 +222,7 @@ public sealed class ProtectedTagsEndpointTests
     [Fact]
     public async Task ProtectAsync_OmitsCreateAccessLevel_WhenNotSpecified()
     {
-        const string Json = """{ "name": "v*", "create_access_levels": [] }""";
+        const string json = """{ "name": "v*", "create_access_levels": [] }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -230,7 +230,7 @@ public sealed class ProtectedTagsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -247,7 +247,7 @@ public sealed class ProtectedTagsEndpointTests
     [Fact]
     public async Task ProtectAsync_SerializesEachSupportedAllowedToCreatePrincipal()
     {
-        const string Json = """{ "name": "release/*", "create_access_levels": [] }""";
+        const string json = """{ "name": "release/*", "create_access_levels": [] }""";
 
         string? sentBody = null;
         using StubHttpMessageHandler handler = new(request =>
@@ -255,7 +255,7 @@ public sealed class ProtectedTagsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -303,11 +303,11 @@ public sealed class ProtectedTagsEndpointTests
     [Fact]
     public async Task UnprotectAsync_OnForbiddenResponse_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

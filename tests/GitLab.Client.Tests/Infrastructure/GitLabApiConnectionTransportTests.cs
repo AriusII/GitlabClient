@@ -148,7 +148,7 @@ public sealed class GitLabApiConnectionTransportTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         GitLabApiConnection connection = new(httpClient);
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
 
         GitLabFileUpload upload = new() { Content = content, FileName = "logo.png", ContentType = "image/png" };
 
@@ -191,7 +191,7 @@ public sealed class GitLabApiConnectionTransportTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         GitLabApiConnection connection = new(httpClient);
 
-        TrackingStream content = new("PNG-BYTES"u8.ToArray());
+        TrackingStream content = new([.. "PNG-BYTES"u8]);
 
         await connection.PostFileAsync(
             UploadsRoute,
@@ -215,7 +215,7 @@ public sealed class GitLabApiConnectionTransportTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         GitLabApiConnection connection = new(httpClient);
 
-        using MemoryStream content = new("AVATAR"u8.ToArray());
+        using MemoryStream content = new([.. "AVATAR"u8]);
 
         await connection.PutFileAsync(
             new Uri("projects/42", UriKind.Relative),
@@ -248,7 +248,7 @@ public sealed class GitLabApiConnectionTransportTests
         };
         GitLabApiConnection connection = new(httpClient);
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
         GitLabFileUpload upload = new() { Content = content, FileName = "logo.png" };
 
         GitLabProject project = await connection.PostFileAsync(
@@ -274,7 +274,7 @@ public sealed class GitLabApiConnectionTransportTests
         };
         GitLabApiConnection connection = new(httpClient);
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
         GitLabFileUpload upload = new() { Content = content, FileName = "logo.png" };
 
         // No exception is the assertion: the old CreateOperationTimeout-bound call would have thrown
@@ -295,7 +295,7 @@ public sealed class GitLabApiConnectionTransportTests
         };
         GitLabApiConnection connection = new(httpClient);
 
-        using MemoryStream content = new("AVATAR"u8.ToArray());
+        using MemoryStream content = new([.. "AVATAR"u8]);
 
         await connection.PutFileAsync(
             new Uri("projects/42", UriKind.Relative),
@@ -318,7 +318,7 @@ public sealed class GitLabApiConnectionTransportTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress, Timeout = Timeout.InfiniteTimeSpan };
         GitLabApiConnection connection = new(httpClient);
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
         GitLabFileUpload upload = new() { Content = content, FileName = "logo.png" };
 
         using CancellationTokenSource cancellation = new(TimeSpan.FromMilliseconds(100));

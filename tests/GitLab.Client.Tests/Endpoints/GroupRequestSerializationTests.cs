@@ -80,7 +80,7 @@ public sealed class GroupRequestSerializationTests
             ? GitLabJsonContext.Default.CreateGroupRequest
             : GitLabJsonContext.Default.UpdateGroupRequest;
 
-        List<string> actual = typeInfo.Properties.Select(static property => property.Name).ToList();
+        List<string> actual = [.. typeInfo.Properties.Select(static property => property.Name)];
         actual.Sort(StringComparer.Ordinal);
 
         List<string> sortedExpected = [.. expected];

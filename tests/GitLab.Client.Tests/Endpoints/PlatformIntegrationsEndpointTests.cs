@@ -7,7 +7,7 @@ public sealed class PlatformIntegrationsEndpointTests
     [Fact]
     public async Task GetAllowedAgentsAsync_RequestsTheAllowedAgentsRoute_AndDeserializesTheJob()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 91,
                               "status": "running",
@@ -18,7 +18,7 @@ public sealed class PlatformIntegrationsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -36,11 +36,11 @@ public sealed class PlatformIntegrationsEndpointTests
     [Fact]
     public async Task GetIamUserInfoAsync_RequestsTheUserinfoRoute_AndReturnsTheRawClaims()
     {
-        const string Json = """{ "sub": "42", "email": "octo@example.com" }""";
+        const string json = """{ "sub": "42", "email": "octo@example.com" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -57,11 +57,11 @@ public sealed class PlatformIntegrationsEndpointTests
     [Fact]
     public async Task GetGoogleCloudIntegrationSetupScriptAsync_BuildsTheRoute_WithTheProvidedOptions()
     {
-        const string Script = "#!/bin/sh\necho setup\n";
+        const string script = "#!/bin/sh\necho setup\n";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Script, Encoding.UTF8, "text/plain")
+            Content = new StringContent(script, Encoding.UTF8, "text/plain")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -84,7 +84,7 @@ public sealed class PlatformIntegrationsEndpointTests
         Assert.Equal("text/plain", response.ContentType);
 
         using StreamReader reader = new(response.Content);
-        Assert.Equal(Script, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(script, await reader.ReadToEndAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -149,11 +149,11 @@ public sealed class PlatformIntegrationsEndpointTests
     [Fact]
     public async Task ExchangeTokenAsync_OnValidationError_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": "audience is invalid" }""";
+        const string json = """{ "message": "audience is invalid" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

@@ -68,7 +68,7 @@ public sealed class GitLabBatchPlanTests
         int peakConcurrency = 0;
         int startedOperations = 0;
 
-        List<GitLabBatchOperation<int>> operations = new(operationCount);
+        List<GitLabBatchOperation<int>> operations = [with(operationCount)];
         for (int index = 0; index < operationCount; index++)
         {
             int result = index;

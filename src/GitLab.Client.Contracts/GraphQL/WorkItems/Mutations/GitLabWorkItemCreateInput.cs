@@ -13,7 +13,7 @@ public sealed record GitLabWorkItemCreateInput
     /// <param name="workItemTypeId">The namespace-specific global ID of the requested work-item type.</param>
     /// <exception cref="ArgumentException"><paramref name="title" /> or <paramref name="namespacePath" /> is blank.</exception>
     /// <exception cref="ArgumentNullException"><paramref name="workItemTypeId" /> is null.</exception>
-    public GitLabWorkItemCreateInput(string title, string namespacePath, GitLabGraphQLGlobalId workItemTypeId)
+    public GitLabWorkItemCreateInput(string title, string namespacePath, GitLabGraphQlGlobalId workItemTypeId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(title);
         ArgumentException.ThrowIfNullOrWhiteSpace(namespacePath);
@@ -34,7 +34,7 @@ public sealed record GitLabWorkItemCreateInput
 
     /// <summary>The namespace-specific global ID of the work-item type to create.</summary>
     [JsonPropertyName("workItemTypeId")]
-    public GitLabGraphQLGlobalId WorkItemTypeId { get; }
+    public GitLabGraphQlGlobalId WorkItemTypeId { get; }
 
     /// <summary>Whether GitLab should mark the new work item confidential.</summary>
     [JsonPropertyName("confidential")]

@@ -4,51 +4,51 @@ namespace GitLab.Client.Endpoints;
 ///     Direct GraphQL endpoint client. Document-specific response metadata remains caller-supplied while the
 ///     protocol envelope itself always uses the library's dedicated source-generated context.
 /// </summary>
-internal sealed class GraphQLClient : IGraphQLClient
+internal sealed class GraphQlClient : IGraphQlClient
 {
     private const string SubscriptionOperationPrefix = "subscription";
-    private readonly IGitLabGraphQLConnection connection;
+    private readonly IGitLabGraphQlConnection _connection;
 
-    public GraphQLClient(IGitLabGraphQLConnection connection)
+    public GraphQlClient(IGitLabGraphQlConnection connection)
     {
-        this.connection = connection;
-        WorkItems = new GraphQLWorkItemsClient(this);
+        _connection = connection;
+        WorkItems = new GraphQlWorkItemsClient(this);
     }
 
     internal static IReadOnlyDictionary<string, string> CuratedSchemaDocuments =>
-        GraphQLWorkItemsDocuments.CuratedSchemaDocuments;
+        GraphQlWorkItemsDocuments.CuratedSchemaDocuments;
 
-    public IGraphQLWorkItemsClient WorkItems { get; }
+    public IGraphQlWorkItemsClient WorkItems { get; }
 
-    public Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TVariables, TData>(
+    public Task<GitLabGraphQlResponse<TData>> ExecuteAsync<TVariables, TData>(
         string query,
         TVariables variables,
         JsonTypeInfo<TVariables> variablesTypeInfo,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
         string? operationName = null,
         CancellationToken cancellationToken = default)
     {
         return ExecuteAsync(
-            GitLabGraphQLRequest.Create(query, variables, variablesTypeInfo, operationName),
+            GitLabGraphQlRequest.Create(query, variables, variablesTypeInfo, operationName),
             responseTypeInfo,
             cancellationToken);
     }
 
-    public Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TData>(
+    public Task<GitLabGraphQlResponse<TData>> ExecuteAsync<TData>(
         string query,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
         string? operationName = null,
         CancellationToken cancellationToken = default)
     {
         return ExecuteAsync(
-            GitLabGraphQLRequest.CreateQuery(query, operationName),
+            GitLabGraphQlRequest.CreateQuery(query, operationName),
             responseTypeInfo,
             cancellationToken);
     }
 
-    public Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TData>(
-        GitLabGraphQLRequest request,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+    public Task<GitLabGraphQlResponse<TData>> ExecuteAsync<TData>(
+        GitLabGraphQlRequest request,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -57,16 +57,16 @@ internal sealed class GraphQLClient : IGraphQLClient
 
         // A GraphQL HTTP 200 can hold both partial data and top-level errors. The connection deliberately
         // only maps non-success HTTP responses to transport exceptions, so this envelope is returned intact.
-        return connection.ExecuteAsync(
+        return _connection.ExecuteAsync(
             request,
-            GitLabGraphQLJsonContext.Default.GitLabGraphQLRequest,
+            GitLabGraphQLJsonContext.Default.GitLabGraphQlRequest,
             responseTypeInfo,
             cancellationToken);
     }
 
-    public Task<GitLabGraphQLResponse<TData>[]> ExecuteBatchAsync<TData>(
-        IReadOnlyList<GitLabGraphQLRequest> requests,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>[]> responseTypeInfo,
+    public Task<GitLabGraphQlResponse<TData>[]> ExecuteBatchAsync<TData>(
+        IReadOnlyList<GitLabGraphQlRequest> requests,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>[]> responseTypeInfo,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(requests);
@@ -80,10 +80,10 @@ internal sealed class GraphQLClient : IGraphQLClient
         // The GraphQL endpoint accepts a JSON array for server-side multiplexing. Copy into the concrete array
         // registered in the source-generated context; serializing IReadOnlyList<T> would need a separate runtime
         // contract and weaken the AOT guarantee.
-        GitLabGraphQLRequest[] multiplexedRequests = new GitLabGraphQLRequest[requests.Count];
+        GitLabGraphQlRequest[] multiplexedRequests = new GitLabGraphQlRequest[requests.Count];
         for (int index = 0; index < multiplexedRequests.Length; index++)
         {
-            GitLabGraphQLRequest request = requests[index];
+            GitLabGraphQlRequest request = requests[index];
             ArgumentNullException.ThrowIfNull(request);
             ValidateRequest(request);
             multiplexedRequests[index] = request;
@@ -91,18 +91,18 @@ internal sealed class GraphQLClient : IGraphQLClient
 
         // GitLab preserves multiplex response order. Do not flatten envelopes: a response may carry both partial
         // data and top-level GraphQL errors and consumers need that information per submitted document.
-        return connection.ExecuteAsync(
+        return _connection.ExecuteAsync(
             multiplexedRequests,
-            GitLabGraphQLJsonContext.Default.GitLabGraphQLRequestArray,
+            GitLabGraphQLJsonContext.Default.GitLabGraphQlRequestArray,
             responseTypeInfo,
             cancellationToken);
     }
 
-    public Task<GitLabGraphQLResponse<TData>> ExecuteMultipartAsync<TData>(
-        GitLabGraphQLRequest request,
+    public Task<GitLabGraphQlResponse<TData>> ExecuteMultipartAsync<TData>(
+        GitLabGraphQlRequest request,
         GitLabFileUpload file,
         IReadOnlyList<string> variablePaths,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -121,7 +121,7 @@ internal sealed class GraphQLClient : IGraphQLClient
             ArgumentException.ThrowIfNullOrWhiteSpace(variablePath);
         }
 
-        return connection.ExecuteMultipartAsync(
+        return _connection.ExecuteMultipartAsync(
             request,
             responseTypeInfo,
             file,
@@ -129,9 +129,9 @@ internal sealed class GraphQLClient : IGraphQLClient
             cancellationToken);
     }
 
-    private static void ValidateRequest(GitLabGraphQLRequest request)
+    private static void ValidateRequest(GitLabGraphQlRequest request)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(request.Query, nameof(GitLabGraphQLRequest.Query));
+        ArgumentException.ThrowIfNullOrWhiteSpace(request.Query, nameof(GitLabGraphQlRequest.Query));
 
         if (IsSubscriptionDocument(request.Query))
         {

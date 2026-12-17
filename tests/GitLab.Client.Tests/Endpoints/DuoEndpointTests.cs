@@ -570,7 +570,7 @@ public sealed class DuoEndpointTests
     [Fact]
     public async Task GetOrbitContextAsync_PostsTheTokenList_AndDeserializesNestedEntities()
     {
-        const string Json = """
+        const string json = """
                             {
                               "version": "1.3.0",
                               "entities": [
@@ -592,7 +592,7 @@ public sealed class DuoEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.OK)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -614,7 +614,7 @@ public sealed class DuoEndpointTests
     [Fact]
     public async Task GetOrbitSkillsAsync_GetsTheCollectionRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "skills": [
                                 {
@@ -628,7 +628,7 @@ public sealed class DuoEndpointTests
                             }
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -645,7 +645,7 @@ public sealed class DuoEndpointTests
     [Fact]
     public async Task GetOrbitSkillAsync_EscapesSkillName_AndDeserializesFiles()
     {
-        const string Json = """
+        const string json = """
                             {
                               "name": "orbit",
                               "version": "0.29.0",
@@ -661,7 +661,7 @@ public sealed class DuoEndpointTests
                             }
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -679,10 +679,10 @@ public sealed class DuoEndpointTests
     [Fact]
     public async Task GetOrbitSkillFileAsync_UsesTheRawFileRoute_AndStreamsText()
     {
-        const string RawFile = "# Orbit skill usage";
+        const string rawFile = "# Orbit skill usage";
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(RawFile, Encoding.UTF8, "text/markdown")
+            Content = new StringContent(rawFile, Encoding.UTF8, "text/markdown")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -700,7 +700,7 @@ public sealed class DuoEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/orbit/skills/orbit-skill/references%2Fusage.md",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal("text/markdown", file.ContentType);
-        Assert.Equal(RawFile, content);
+        Assert.Equal(rawFile, content);
     }
 
     [Fact]

@@ -331,7 +331,7 @@ public sealed class ProjectsEndpointTests
     [Fact]
     public async Task ListTransferLocationsAsync_DeserializesTheTrimmedGroupShape()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 27,
@@ -344,7 +344,7 @@ public sealed class ProjectsEndpointTests
                             ]
                             """;
 
-        using Harness harness = new(HttpStatusCode.OK, Json);
+        using Harness harness = new(HttpStatusCode.OK, json);
 
         List<GitLabPublicGroupDetails> locations = [];
 
@@ -417,7 +417,7 @@ public sealed class ProjectsEndpointTests
     [Fact]
     public async Task ShareAsync_PostsTheGroupLink_AndParsesItBack()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 11,
                               "project_id": 42,
@@ -427,7 +427,7 @@ public sealed class ProjectsEndpointTests
                             }
                             """;
 
-        using Harness harness = new(HttpStatusCode.Created, Json);
+        using Harness harness = new(HttpStatusCode.Created, json);
 
         ShareProjectRequest request = new() { GroupId = 27, GroupAccess = 30, ExpiresAt = new DateOnly(2026, 12, 31) };
 
@@ -474,7 +474,7 @@ public sealed class ProjectsEndpointTests
     [Fact]
     public async Task ListStarrersAsync_DeserializesTheStarWrapper_NotABareUser()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "starred_since": "2026-01-28T14:47:30.642Z",
@@ -489,7 +489,7 @@ public sealed class ProjectsEndpointTests
                             ]
                             """;
 
-        using Harness harness = new(HttpStatusCode.OK, Json);
+        using Harness harness = new(HttpStatusCode.OK, json);
 
         List<GitLabProjectStarrer> starrers = [];
 
@@ -535,7 +535,7 @@ public sealed class ProjectsEndpointTests
     [Fact]
     public async Task GetStatisticsAsync_DeserializesTheFetchBreakdown()
     {
-        const string Json = """
+        const string json = """
                             {
                               "fetches": {
                                 "total": 50,
@@ -547,7 +547,7 @@ public sealed class ProjectsEndpointTests
                             }
                             """;
 
-        using Harness harness = new(HttpStatusCode.OK, Json);
+        using Harness harness = new(HttpStatusCode.OK, json);
 
         GitLabProjectDailyStatistics statistics =
             await harness.Repository.GetStatisticsAsync(42, TestContext.Current.CancellationToken);
@@ -561,7 +561,7 @@ public sealed class ProjectsEndpointTests
     [Fact]
     public async Task GetStorageAsync_DeserializesTheGitalyShard()
     {
-        const string Json = """
+        const string json = """
                             {
                               "project_id": 42,
                               "disk_path": "@hashed/6b/86/6b86b273.git",
@@ -570,7 +570,7 @@ public sealed class ProjectsEndpointTests
                             }
                             """;
 
-        using Harness harness = new(HttpStatusCode.OK, Json);
+        using Harness harness = new(HttpStatusCode.OK, json);
 
         GitLabProjectStorage storage =
             await harness.Repository.GetStorageAsync(42, TestContext.Current.CancellationToken);
@@ -620,7 +620,7 @@ public sealed class ProjectsEndpointTests
     [Fact]
     public async Task SecuritySettings_ReadAndWriteTheSameRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "project_id": 42,
                               "secret_push_protection_enabled": true,
@@ -628,7 +628,7 @@ public sealed class ProjectsEndpointTests
                             }
                             """;
 
-        using Harness read = new(HttpStatusCode.OK, Json);
+        using Harness read = new(HttpStatusCode.OK, json);
 
         GitLabProjectSecuritySettings settings =
             await read.Repository.GetSecuritySettingsAsync(42, TestContext.Current.CancellationToken);
@@ -636,7 +636,7 @@ public sealed class ProjectsEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/projects/42/security_settings", read.RequestUri);
         Assert.True(settings.SecretPushProtectionEnabled);
 
-        using Harness write = new(HttpStatusCode.OK, Json);
+        using Harness write = new(HttpStatusCode.OK, json);
 
         await write.Repository.UpdateSecuritySettingsAsync(42,
             new UpdateProjectSecuritySettingsRequest { SecretPushProtectionEnabled = true },
@@ -649,7 +649,7 @@ public sealed class ProjectsEndpointTests
     [Fact]
     public async Task CreateCiConfigMergeRequestAsync_ReturnsTheMergeRequestGitLabOpened()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 900,
                               "iid": 3,
@@ -661,7 +661,7 @@ public sealed class ProjectsEndpointTests
                             }
                             """;
 
-        using Harness harness = new(HttpStatusCode.Created, Json);
+        using Harness harness = new(HttpStatusCode.Created, json);
 
         GitLabMergeRequest mergeRequest =
             await harness.Repository.CreateCiConfigMergeRequestAsync(42, TestContext.Current.CancellationToken);
@@ -674,7 +674,7 @@ public sealed class ProjectsEndpointTests
     [Fact]
     public async Task ListAuditEventsAsync_SendsTheDateWindow_AndKeepsDetailsAsRawJson()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 5,
@@ -688,7 +688,7 @@ public sealed class ProjectsEndpointTests
                             ]
                             """;
 
-        using Harness harness = new(HttpStatusCode.OK, Json);
+        using Harness harness = new(HttpStatusCode.OK, json);
 
         List<GitLabProjectAuditEvent> events = [];
 
@@ -713,9 +713,9 @@ public sealed class ProjectsEndpointTests
     [Fact]
     public async Task GetAuditEventAsync_AddsTheEventIdAsAPathSegment()
     {
-        const string Json = """{ "id": 5, "entity_type": "Project" }""";
+        const string json = """{ "id": 5, "entity_type": "Project" }""";
 
-        using Harness harness = new(HttpStatusCode.OK, Json);
+        using Harness harness = new(HttpStatusCode.OK, json);
 
         GitLabProjectAuditEvent auditEvent =
             await harness.Repository.GetAuditEventAsync("gitlab-org/gitlab", 5,

@@ -4,6 +4,6 @@
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     RespectNullableAnnotations = true)]
-[JsonSerializable(typeof(GraphQLProtocolVariables))]
-[JsonSerializable(typeof(GitLabGraphQLResponse<GraphQLProtocolResponseData>))]
-internal sealed partial class GraphQLProtocolTestJsonContext : JsonSerializerContext;
+[JsonSerializable(typeof(GraphQlProtocolVariables))]
+[JsonSerializable(typeof(GitLabGraphQlResponse<GraphQlProtocolResponseData>))]
+internal sealed partial class GraphQlProtocolTestJsonContext : JsonSerializerContext;

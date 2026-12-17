@@ -64,7 +64,7 @@ public sealed class SearchEndpointTests
 
     private static async Task<List<T>> CollectAsync<T>(IAsyncEnumerable<T> source)
     {
-        List<T> items = new();
+        List<T> items = [];
         await foreach (T item in source.ConfigureAwait(false))
         {
             items.Add(item);
@@ -183,7 +183,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchUsersAsync_HitsTheInstanceRoute_WithTheUsersScope_AndDeserializesUsers()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 3,
@@ -196,7 +196,7 @@ public sealed class SearchEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -218,11 +218,11 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchGroupsAsync_HitsTheInstanceRoute_WithTheGroupsScope()
     {
-        const string Json = """
+        const string json = """
                             [{ "id": 19, "name": "Platform", "path": "platform", "full_path": "platform" }]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         SearchClient repository = new(connection);
@@ -240,11 +240,11 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchCommitsAsync_HitsTheInstanceRoute_WithTheCommitsScope()
     {
-        const string Json = """
+        const string json = """
                             [{ "id": "aabbcc", "short_id": "aabbcc", "title": "Fix search", "web_url": "https://gitlab.example/group/project/-/commit/aabbcc" }]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         SearchClient repository = new(connection);
@@ -260,11 +260,11 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchNotesAsync_HitsTheInstanceRoute_WithTheNotesScope()
     {
-        const string Json = """
+        const string json = """
                             [{ "id": 77, "body": "Search result" }]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         SearchClient repository = new(connection);
@@ -280,11 +280,11 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchMilestonesAsync_HitsTheInstanceRoute_WithTheMilestonesScope()
     {
-        const string Json = """
+        const string json = """
                             [{ "id": 25, "iid": 4, "title": "19.0", "state": "active", "web_url": "https://gitlab.example/group/project/-/milestones/4" }]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         SearchClient repository = new(connection);
@@ -358,7 +358,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchGroupMilestonesAsync_HitsTheGroupRoute_WithTheMilestonesScope()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 88,
@@ -373,7 +373,7 @@ public sealed class SearchEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -390,7 +390,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchGroupNotesAsync_HitsTheGroupRoute_WithTheNotesScope()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 302,
@@ -401,7 +401,7 @@ public sealed class SearchEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -418,7 +418,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchGroupCommitsAsync_EncodesNamespacedGroupPath_WithTheCommitsScope()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": "12d65c8dd2b2676fa3ac47d955accc085a37a9c1",
@@ -430,7 +430,7 @@ public sealed class SearchEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -448,7 +448,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchGroupUsersAsync_HitsTheGroupRoute_WithTheUsersScope()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 3,
@@ -460,7 +460,7 @@ public sealed class SearchEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -477,11 +477,11 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchGroupGroupsAsync_EncodesTheGroupPath_AndUsesTheGroupsScope()
     {
-        const string Json = """
+        const string json = """
                             [{ "id": 20, "name": "Child", "path": "child", "full_path": "platform/child" }]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         SearchClient repository = new(connection);
@@ -497,7 +497,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchProjectUsersAsync_HitsTheProjectRoute_WithTheUsersScope()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 3,
@@ -509,7 +509,7 @@ public sealed class SearchEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -602,7 +602,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchProjectCommitsAsync_HitsTheProjectRoute_WithTheCommitsScope_AndDeserializesCommits()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": "12d65c8dd2b2676fa3ac47d955accc085a37a9c1",
@@ -615,7 +615,7 @@ public sealed class SearchEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -635,7 +635,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchProjectNotesAsync_HitsTheProjectRoute_WithTheNotesScope_AndDeserializesNotes()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 302,
@@ -652,7 +652,7 @@ public sealed class SearchEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -675,7 +675,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchProjectMilestonesAsync_HitsTheProjectRoute_WithTheMilestonesScope()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 88,
@@ -691,7 +691,7 @@ public sealed class SearchEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -763,13 +763,13 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task ListSearchMigrationsAsync_HitsTheAdminMigrationsRoute_AndReturnsTheRawJson()
     {
-        const string Json = """
+        const string json = """
                             [
                               { "version": 20230427555555, "name": "BackfillHiddenOnMergeRequests" }
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -788,7 +788,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task GetSearchMigrationAsync_EscapesTheMigrationId_AndDeserializesTheMigration()
     {
-        const string Json = """
+        const string json = """
                             {
                               "version": 20230427555555,
                               "name": "Backfill/Hidden On MergeRequests",
@@ -800,7 +800,7 @@ public sealed class SearchEndpointTests
                             }
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -822,7 +822,7 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchProjectSemanticCodeAsync_HitsTheSemanticRoute_AndDeserializesGroupedResults()
     {
-        const string Json = """
+        const string json = """
                             {
                               "confidence": "high",
                               "results": [
@@ -839,7 +839,7 @@ public sealed class SearchEndpointTests
                             }
                             """;
 
-        using StubHttpMessageHandler handler = RespondWith(Json);
+        using StubHttpMessageHandler handler = RespondWith(json);
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
@@ -866,11 +866,11 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchProjectsAsync_OnUnauthorized_ThrowsGitLabAuthenticationException()
     {
-        const string Json = """{ "message": "401 Unauthorized" }""";
+        const string json = """{ "message": "401 Unauthorized" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Unauthorized)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -888,11 +888,11 @@ public sealed class SearchEndpointTests
     [Fact]
     public async Task SearchGroupIssuesAsync_OnRateLimit_ThrowsGitLabRateLimitExceededException()
     {
-        const string Json = """{ "message": "Retry later" }""";
+        const string json = """{ "message": "Retry later" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.TooManyRequests)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

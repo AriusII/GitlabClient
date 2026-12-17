@@ -1,6 +1,6 @@
 namespace GitLab.Client.Endpoints;
 
-internal static class GraphQLWorkItemsDocuments
+internal static class GraphQlWorkItemsDocuments
 {
     // The portable default deliberately requests no widgets. Widgets vary by type, tier, and permissions; callers
     // opt into one of the closed profiles below rather than paying for or depending on every widget implicitly.

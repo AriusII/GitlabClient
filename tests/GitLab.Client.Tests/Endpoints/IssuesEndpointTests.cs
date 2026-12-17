@@ -76,9 +76,9 @@ public sealed class IssuesEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Issue Not Found" }""";
+        const string json = """{ "message": "404 Issue Not Found" }""";
 
-        using StubHttpMessageHandler handler = Responds(Json, HttpStatusCode.NotFound);
+        using StubHttpMessageHandler handler = Responds(json, HttpStatusCode.NotFound);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
@@ -266,7 +266,7 @@ public sealed class IssuesEndpointTests
     [Fact]
     public async Task CreateAsync_PostsToIssuesRoute_WithSerializedBody_AndDeserializesCreatedIssue()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 91,
                               "iid": 12,
@@ -282,7 +282,7 @@ public sealed class IssuesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -479,7 +479,7 @@ public sealed class IssuesEndpointTests
     public async Task MergeRequestListings_BuildTheirOwnRoutes_AndDeserializeMergeRequests(bool closedBy,
         string expectedSegment)
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 5,
@@ -494,7 +494,7 @@ public sealed class IssuesEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = Responds(Json);
+        using StubHttpMessageHandler handler = Responds(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
@@ -546,7 +546,7 @@ public sealed class IssuesEndpointTests
     [Fact]
     public async Task GetUserAgentDetailAsync_DeserializesTheSpamCheckRecord()
     {
-        const string Json = """
+        const string json = """
                             {
                               "user_agent": "Mozilla/5.0",
                               "ip_address": "127.0.0.1",
@@ -554,7 +554,7 @@ public sealed class IssuesEndpointTests
                             }
                             """;
 
-        using StubHttpMessageHandler handler = Responds(Json);
+        using StubHttpMessageHandler handler = Responds(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
@@ -572,7 +572,7 @@ public sealed class IssuesEndpointTests
     [Fact]
     public async Task ListLinksAsync_DeserializesTheLinkFields_GitLabGraftsOntoTheLinkedIssue()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 84,
@@ -589,7 +589,7 @@ public sealed class IssuesEndpointTests
                             ]
                             """;
 
-        using StubHttpMessageHandler handler = Responds(Json);
+        using StubHttpMessageHandler handler = Responds(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
@@ -658,9 +658,9 @@ public sealed class IssuesEndpointTests
     [Fact]
     public async Task GetLinkAsync_AddsTheLinkIdToTheRoute()
     {
-        const string Json = """{ "id": 100, "link_type": "relates_to" }""";
+        const string json = """{ "id": 100, "link_type": "relates_to" }""";
 
-        using StubHttpMessageHandler handler = Responds(Json);
+        using StubHttpMessageHandler handler = Responds(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
@@ -778,11 +778,11 @@ public sealed class IssuesEndpointTests
     [Fact]
     public async Task GetStatisticsAsync_BuildsTheInstanceRoute_AndDeserializesTheNestedCounts()
     {
-        const string Json = """
+        const string json = """
                             { "statistics": { "counts": { "all": 20, "closed": 5, "opened": 15 } } }
                             """;
 
-        using StubHttpMessageHandler handler = Responds(Json);
+        using StubHttpMessageHandler handler = Responds(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
@@ -801,9 +801,9 @@ public sealed class IssuesEndpointTests
     [Fact]
     public async Task GetProjectStatisticsAsync_BuildsTheProjectScopedRoute()
     {
-        const string Json = """{ "statistics": { "counts": { "all": 1, "closed": 0, "opened": 1 } } }""";
+        const string json = """{ "statistics": { "counts": { "all": 1, "closed": 0, "opened": 1 } } }""";
 
-        using StubHttpMessageHandler handler = Responds(Json);
+        using StubHttpMessageHandler handler = Responds(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
@@ -817,9 +817,9 @@ public sealed class IssuesEndpointTests
     [Fact]
     public async Task GetProjectStatisticsAsync_ProjectsFiltersOntoTheQueryString()
     {
-        const string Json = """{ "statistics": { "counts": { "all": 1, "closed": 0, "opened": 1 } } }""";
+        const string json = """{ "statistics": { "counts": { "all": 1, "closed": 0, "opened": 1 } } }""";
 
-        using StubHttpMessageHandler handler = Responds(Json);
+        using StubHttpMessageHandler handler = Responds(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
@@ -838,9 +838,9 @@ public sealed class IssuesEndpointTests
     [Fact]
     public async Task GetGroupStatisticsAsync_BuildsTheGroupScopedRoute()
     {
-        const string Json = """{ "statistics": { "counts": { "all": 1, "closed": 0, "opened": 1 } } }""";
+        const string json = """{ "statistics": { "counts": { "all": 1, "closed": 0, "opened": 1 } } }""";
 
-        using StubHttpMessageHandler handler = Responds(Json);
+        using StubHttpMessageHandler handler = Responds(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
@@ -854,9 +854,9 @@ public sealed class IssuesEndpointTests
     [Fact]
     public async Task GetGroupStatisticsAsync_ProjectsFiltersOntoTheQueryString()
     {
-        const string Json = """{ "statistics": { "counts": { "all": 1, "closed": 0, "opened": 1 } } }""";
+        const string json = """{ "statistics": { "counts": { "all": 1, "closed": 0, "opened": 1 } } }""";
 
-        using StubHttpMessageHandler handler = Responds(Json);
+        using StubHttpMessageHandler handler = Responds(json);
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
@@ -914,7 +914,7 @@ public sealed class IssuesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
 
         GitLabMetricImage image = await repository.UploadMetricImageAsync(
             42,
@@ -961,7 +961,7 @@ public sealed class IssuesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         IssuesClient repository = new(connection);
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
 
         await repository.UploadMetricImageAsync(
             42,

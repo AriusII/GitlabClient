@@ -98,7 +98,7 @@ public sealed class JobTokenScopeEndpointTests
         GitLabApiConnection connection = new(httpClient);
         JobTokenScopeClient repository = new(connection);
 
-        List<GitLabProject> projects = new();
+        List<GitLabProject> projects = [];
         await foreach (GitLabProject item in repository.ListAllowlistAsync(1,
                            new JobTokenScopeAllowlistListOptions { Page = 2, PerPage = 50 },
                            TestContext.Current.CancellationToken))
@@ -173,7 +173,7 @@ public sealed class JobTokenScopeEndpointTests
         GitLabApiConnection connection = new(httpClient);
         JobTokenScopeClient repository = new(connection);
 
-        List<GitLabJobTokenScopeGroup> groups = new();
+        List<GitLabJobTokenScopeGroup> groups = [];
         await foreach (GitLabJobTokenScopeGroup item in repository.ListGroupsAllowlistAsync(1, null,
                            TestContext.Current.CancellationToken))
         {
@@ -262,11 +262,11 @@ public sealed class JobTokenScopeEndpointTests
     [Fact]
     public async Task GetAsync_OnForbidden_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -282,12 +282,12 @@ public sealed class JobTokenScopeEndpointTests
     [Fact]
     public async Task AddToAllowlistAsync_OnUnprocessableEntity_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "target_project_id": ["is not a valid project"] } }""";
+        const string json = """{ "message": { "target_project_id": ["is not a valid project"] } }""";
 
         using StubHttpMessageHandler handler = new(_ =>
             new HttpResponseMessage(HttpStatusCode.UnprocessableEntity)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

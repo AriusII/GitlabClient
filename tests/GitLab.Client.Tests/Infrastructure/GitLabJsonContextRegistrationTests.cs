@@ -42,9 +42,11 @@ public sealed class GitLabJsonContextRegistrationTests
     [Fact]
     public void EveryPayloadModel_HasJsonMetadata()
     {
-        List<Type> missing = GetPayloadModelTypes()
-            .Where(static type => GitLabJsonContext.Default.GetTypeInfo(type) is null)
-            .ToList();
+        List<Type> missing =
+        [
+            .. GetPayloadModelTypes()
+                .Where(static type => GitLabJsonContext.Default.GetTypeInfo(type) is null)
+        ];
 
         Assert.True(missing.Count == 0, BuildMissingMessage(missing));
     }
@@ -52,10 +54,12 @@ public sealed class GitLabJsonContextRegistrationTests
     [Fact]
     public void QueryOptionModels_AreNeverRegistered()
     {
-        List<Type> registered = GetModelTypes()
-            .Where(IsQueryOptionsModel)
-            .Where(static type => GitLabJsonContext.Default.GetTypeInfo(type) is not null)
-            .ToList();
+        List<Type> registered =
+        [
+            .. GetModelTypes()
+                .Where(IsQueryOptionsModel)
+                .Where(static type => GitLabJsonContext.Default.GetTypeInfo(type) is not null)
+        ];
 
         Assert.True(
             registered.Count == 0,
@@ -114,26 +118,30 @@ public sealed class GitLabJsonContextRegistrationTests
 
     private static List<Type> GetModelTypes()
     {
-        return typeof(GitLabProject).Assembly
-            .GetExportedTypes()
-            // Requests and responses are intentionally split into child namespaces. Restricting this
-            // guard to exactly GitLab.Client.Models would let a newly added Models.Requests or
-            // Models.Responses DTO miss source-generated metadata until an endpoint happened to use it.
-            .Where(static type => type.Namespace is { } currentNamespace &&
-                                  (string.Equals(currentNamespace, ModelsNamespacePrefix,
-                                       StringComparison.Ordinal) ||
-                                   currentNamespace.StartsWith(ModelsNamespacePrefix + ".",
-                                       StringComparison.Ordinal)))
-            .Where(static type => type is { IsClass: true, IsAbstract: false })
-            .OrderBy(static type => type.Name, StringComparer.Ordinal)
-            .ToList();
+        return
+        [
+            .. typeof(GitLabProject).Assembly
+                .GetExportedTypes()
+                // Requests and responses are intentionally split into child namespaces. Restricting this
+                // guard to exactly GitLab.Client.Models would let a newly added Models.Requests or
+                // Models.Responses DTO miss source-generated metadata until an endpoint happened to use it.
+                .Where(static type => type.Namespace is { } currentNamespace &&
+                                      (string.Equals(currentNamespace, ModelsNamespacePrefix,
+                                           StringComparison.Ordinal) ||
+                                       currentNamespace.StartsWith(ModelsNamespacePrefix + ".",
+                                           StringComparison.Ordinal)))
+                .Where(static type => type is { IsClass: true, IsAbstract: false })
+                .OrderBy(static type => type.Name, StringComparer.Ordinal)
+        ];
     }
 
     private static List<Type> GetPayloadModelTypes()
     {
-        return GetModelTypes()
-            .Where(static type => !IsQueryOptionsModel(type))
-            .ToList();
+        return
+        [
+            .. GetModelTypes()
+                .Where(static type => !IsQueryOptionsModel(type))
+        ];
     }
 
     private static bool IsQueryOptionsModel(Type type)

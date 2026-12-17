@@ -1167,7 +1167,7 @@ public sealed record GitLabApplicationSettings
     public string? ZoektMaxProjectsForLegacySearch { get; init; }
 
     [JsonPropertyName("zoekt_max_restarts_15m")]
-    public string? ZoektMaxRestarts15m { get; init; }
+    public string? ZoektMaxRestarts15M { get; init; }
 
     public string? DuoWorkflowOauthApplicationId { get; init; }
 

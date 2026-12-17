@@ -4,7 +4,7 @@ namespace GitLab.Client.Tests.DependencyInjection.GraphQL;
 ///     Verifies that GraphQL joins the existing client composition root without creating a second HTTP
 ///     pipeline or a separately scoped endpoint client.
 /// </summary>
-public sealed class GraphQLServiceCollectionRegistrationTests
+public sealed class GraphQlServiceCollectionRegistrationTests
 {
     [Fact]
     public void AddGitLabClient_RegistersTheSharedGraphQLTransportAsASingleton()
@@ -12,13 +12,13 @@ public sealed class GraphQLServiceCollectionRegistrationTests
         using ServiceProvider provider = BuildProvider(out ServiceCollection services);
 
         ServiceDescriptor descriptor = Assert.Single(services,
-            candidate => candidate.ServiceType == typeof(IGitLabGraphQLConnection));
+            candidate => candidate.ServiceType == typeof(IGitLabGraphQlConnection));
 
         Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
-        Assert.IsType<GitLabGraphQLConnection>(provider.GetRequiredService<IGitLabGraphQLConnection>());
+        Assert.IsType<GitLabGraphQlConnection>(provider.GetRequiredService<IGitLabGraphQlConnection>());
         Assert.Same(
-            provider.GetRequiredService<IGitLabGraphQLConnection>(),
-            provider.GetRequiredService<IGitLabGraphQLConnection>());
+            provider.GetRequiredService<IGitLabGraphQlConnection>(),
+            provider.GetRequiredService<IGitLabGraphQlConnection>());
     }
 
     [Fact]
@@ -26,15 +26,15 @@ public sealed class GraphQLServiceCollectionRegistrationTests
     {
         using ServiceProvider provider = BuildProvider(out ServiceCollection services);
 
-        IGraphQLClient directlyResolved = provider.GetRequiredService<IGraphQLClient>();
+        IGraphQlClient directlyResolved = provider.GetRequiredService<IGraphQlClient>();
         IGitLabClient root = provider.GetRequiredService<IGitLabClient>();
 
         ServiceDescriptor descriptor = Assert.Single(services,
-            candidate => candidate.ServiceType == typeof(IGraphQLClient));
+            candidate => candidate.ServiceType == typeof(IGraphQlClient));
 
         Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
-        Assert.Same(directlyResolved, root.GraphQL);
-        Assert.Same(directlyResolved, provider.GetRequiredService<IGraphQLClient>());
+        Assert.Same(directlyResolved, root.GraphQl);
+        Assert.Same(directlyResolved, provider.GetRequiredService<IGraphQlClient>());
     }
 
     [Fact]
@@ -42,15 +42,15 @@ public sealed class GraphQLServiceCollectionRegistrationTests
     {
         using ServiceProvider provider = BuildProvider(out ServiceCollection services);
 
-        IGraphQLClient graphQL = provider.GetRequiredService<IGraphQLClient>();
-        IGraphQLWorkItemsClient directlyResolved = provider.GetRequiredService<IGraphQLWorkItemsClient>();
+        IGraphQlClient graphQl = provider.GetRequiredService<IGraphQlClient>();
+        IGraphQlWorkItemsClient directlyResolved = provider.GetRequiredService<IGraphQlWorkItemsClient>();
 
         ServiceDescriptor descriptor = Assert.Single(services,
-            candidate => candidate.ServiceType == typeof(IGraphQLWorkItemsClient));
+            candidate => candidate.ServiceType == typeof(IGraphQlWorkItemsClient));
 
         Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
-        Assert.Same(graphQL.WorkItems, directlyResolved);
-        Assert.Same(directlyResolved, provider.GetRequiredService<IGraphQLWorkItemsClient>());
+        Assert.Same(graphQl.WorkItems, directlyResolved);
+        Assert.Same(directlyResolved, provider.GetRequiredService<IGraphQlWorkItemsClient>());
     }
 
     private static ServiceProvider BuildProvider(out ServiceCollection services)

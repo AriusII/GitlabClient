@@ -30,7 +30,7 @@ public sealed class VariablesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         VariablesClient repository = new(connection);
 
-        List<GitLabVariable> variables = new();
+        List<GitLabVariable> variables = [];
         await foreach (GitLabVariable item in repository.ListProjectVariablesAsync(1,
                            new VariableListOptions { Page = 3, PerPage = 50 }, TestContext.Current.CancellationToken))
         {
@@ -119,7 +119,7 @@ public sealed class VariablesEndpointTests
     [Fact]
     public async Task CreateProjectVariableAsync_PostsSerializedBody_AndDeserializesCreatedVariable()
     {
-        const string Json = """
+        const string json = """
                             {
                               "variable_type": "file",
                               "key": "DEPLOY_KEY",
@@ -138,7 +138,7 @@ public sealed class VariablesEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -277,7 +277,7 @@ public sealed class VariablesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         VariablesClient repository = new(connection);
 
-        List<GitLabVariable> variables = new();
+        List<GitLabVariable> variables = [];
         await foreach (GitLabVariable item in repository.ListGroupVariablesAsync("gitlab-org/subgroup",
                            new VariableListOptions { PerPage = 20 }, TestContext.Current.CancellationToken))
         {
@@ -479,11 +479,11 @@ public sealed class VariablesEndpointTests
     [Fact]
     public async Task GetProjectVariableAsync_OnNotFound_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Variable Not Found" }""";
+        const string json = """{ "message": "404 Variable Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -502,11 +502,11 @@ public sealed class VariablesEndpointTests
     [Fact]
     public async Task CreateProjectVariableAsync_OnDuplicateKey_ThrowsGitLabValidationException()
     {
-        const string Json = """{ "message": { "key": ["(TEST_VARIABLE_1) has already been taken"] } }""";
+        const string json = """{ "message": { "key": ["(TEST_VARIABLE_1) has already been taken"] } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.BadRequest)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };
@@ -535,7 +535,7 @@ public sealed class VariablesEndpointTests
         GitLabApiConnection connection = new(httpClient);
         VariablesClient repository = new(connection);
 
-        List<GitLabVariable> variables = new();
+        List<GitLabVariable> variables = [];
         await foreach (GitLabVariable item in repository.ListInstanceVariablesAsync(
                            new VariableListOptions { PerPage = 20 }, TestContext.Current.CancellationToken))
         {
@@ -663,11 +663,11 @@ public sealed class VariablesEndpointTests
     [Fact]
     public async Task GetInstanceVariableAsync_WithoutAdminRights_ThrowsGitLabForbiddenException()
     {
-        const string Json = """{ "message": "403 Forbidden" }""";
+        const string json = """{ "message": "403 Forbidden" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = new Uri("https://gitlab.example/api/v4/") };

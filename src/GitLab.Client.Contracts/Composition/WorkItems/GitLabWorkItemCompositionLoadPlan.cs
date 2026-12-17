@@ -28,12 +28,12 @@ public sealed record GitLabWorkItemCompositionLoadPlan
     public static GitLabWorkItemCompositionLoadPlan Empty { get; } = new(GitLabWorkItemCompositionSection.None);
 
     /// <summary>A plan containing the stable GraphQL work-item projection without optional widgets.</summary>
-    public static GitLabWorkItemCompositionLoadPlan GraphQLCore { get; } =
-        new(GitLabWorkItemCompositionSection.GraphQLCore);
+    public static GitLabWorkItemCompositionLoadPlan GraphQlCore { get; } =
+        new(GitLabWorkItemCompositionSection.GraphQlCore);
 
     /// <summary>A plan containing the GraphQL core and every curated widget fragment.</summary>
-    public static GitLabWorkItemCompositionLoadPlan CuratedGraphQL { get; } =
-        new(GitLabWorkItemCompositionSection.GraphQLCore | GitLabWorkItemCompositionSection.GraphQLWidgets);
+    public static GitLabWorkItemCompositionLoadPlan CuratedGraphQl { get; } =
+        new(GitLabWorkItemCompositionSection.GraphQlCore | GitLabWorkItemCompositionSection.GraphQlWidgets);
 
     /// <summary>A plan containing every supported REST and GraphQL source slice.</summary>
     public static GitLabWorkItemCompositionLoadPlan Complete { get; } =
@@ -58,9 +58,9 @@ public sealed record GitLabWorkItemCompositionLoadPlan
 
     private static GitLabWorkItemCompositionSection Normalize(GitLabWorkItemCompositionSection sections)
     {
-        return (sections & GitLabWorkItemCompositionSection.GraphQLWidgets) !=
+        return (sections & GitLabWorkItemCompositionSection.GraphQlWidgets) !=
                GitLabWorkItemCompositionSection.None
-            ? sections | GitLabWorkItemCompositionSection.GraphQLCore
+            ? sections | GitLabWorkItemCompositionSection.GraphQlCore
             : sections;
     }
 }

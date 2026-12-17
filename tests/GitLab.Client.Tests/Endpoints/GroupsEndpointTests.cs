@@ -63,11 +63,11 @@ public sealed class GroupsEndpointTests
     [Fact]
     public async Task GetAsync_OnErrorResponse_ThrowsGitLabApiExceptionWithMessage()
     {
-        const string Json = """{ "message": "404 Group Not Found" }""";
+        const string json = """{ "message": "404 Group Not Found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -83,7 +83,7 @@ public sealed class GroupsEndpointTests
     [Fact]
     public async Task GetAsync_DeserializesTheSettingsAndNestedObjects_AddedForTheDepthPass()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 9970,
                               "name": "Twitter",
@@ -210,7 +210,7 @@ public sealed class GroupsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -461,7 +461,7 @@ public sealed class GroupsEndpointTests
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         GroupsClient repository = new(new GitLabApiConnection(httpClient));
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
 
         // FieldName is left at its "file" default on purpose: the repository must override it, because
         // GitLab answers 200 and silently ignores an avatar part sent under any other name.
@@ -634,7 +634,7 @@ public sealed class GroupsEndpointTests
     [Fact]
     public async Task ListProjectsAsync_BuildsTheProjectsRoute_AndDeserializesEachProject()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 4,
@@ -649,7 +649,7 @@ public sealed class GroupsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -821,7 +821,7 @@ public sealed class GroupsEndpointTests
     public async Task CreateApplicationAsync_PostsApplicationBody_OnGroupApplicationsRoute()
     {
         string? sentBody = null;
-        const string Json = """
+        const string json = """
                             {
                               "id": 5,
                               "application_id": "2a3e5b5b0a04d2d1b8a4b3e7f3e4e9c1",
@@ -838,7 +838,7 @@ public sealed class GroupsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
@@ -864,7 +864,7 @@ public sealed class GroupsEndpointTests
     [Fact]
     public async Task ListApplicationsAsync_BuildsGroupApplicationsRoute_WithPagingFilters()
     {
-        const string Json = """
+        const string json = """
                             [{
                               "id": 5,
                               "application_id": "2a3e5b5b0a04d2d1b8a4b3e7f3e4e9c1",
@@ -877,7 +877,7 @@ public sealed class GroupsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -901,7 +901,7 @@ public sealed class GroupsEndpointTests
     [Fact]
     public async Task GetUpdateAndDeleteApplicationAsync_UseTheGroupApplicationIdRoute()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 5,
                               "application_id": "2a3e5b5b0a04d2d1b8a4b3e7f3e4e9c1",
@@ -926,11 +926,11 @@ public sealed class GroupsEndpointTests
             {
                 var method when method == HttpMethod.Get => new HttpResponseMessage(HttpStatusCode.OK)
                 {
-                    Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                    Content = new StringContent(json, Encoding.UTF8, "application/json")
                 },
                 var method when method == HttpMethod.Put => new HttpResponseMessage(HttpStatusCode.OK)
                 {
-                    Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                    Content = new StringContent(json, Encoding.UTF8, "application/json")
                 },
                 _ => new HttpResponseMessage(HttpStatusCode.NoContent)
             };
@@ -965,7 +965,7 @@ public sealed class GroupsEndpointTests
         string assigneeId,
         string notIterationId)
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 41,
@@ -980,7 +980,7 @@ public sealed class GroupsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -1022,11 +1022,11 @@ public sealed class GroupsEndpointTests
     [Fact]
     public async Task GetIssueStatisticsAsync_DeserializesGitLabsDoublyNestedCounts()
     {
-        const string Json = """{ "statistics": { "counts": { "all": 20, "closed": 5, "opened": 15 } } }""";
+        const string json = """{ "statistics": { "counts": { "all": 20, "closed": 5, "opened": 15 } } }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -1048,7 +1048,7 @@ public sealed class GroupsEndpointTests
     [Fact]
     public async Task ListBillableMembersAsync_BuildsTheRoute_AndDeserializesTheBillingMetadata()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1,
@@ -1070,7 +1070,7 @@ public sealed class GroupsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -1104,7 +1104,7 @@ public sealed class GroupsEndpointTests
     [InlineData("saml_users")]
     public async Task TheGroupUserListings_ShareOneFilterSet(string route)
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1,
@@ -1117,7 +1117,7 @@ public sealed class GroupsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -1143,7 +1143,7 @@ public sealed class GroupsEndpointTests
     [Fact]
     public async Task ListUploadsAsync_BuildsTheUploadsRoute_AndDeserializesEachUpload()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "id": 1,
@@ -1162,7 +1162,7 @@ public sealed class GroupsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -1186,7 +1186,7 @@ public sealed class GroupsEndpointTests
     [Fact]
     public async Task UploadFileAsync_PostsMultipart_AndReturnsTheMarkdownSnippet()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 5,
                               "alt": "img",
@@ -1202,14 +1202,14 @@ public sealed class GroupsEndpointTests
             sentBody = request.Content?.ReadAsStringAsync().GetAwaiter().GetResult();
             return new HttpResponseMessage(HttpStatusCode.Created)
             {
-                Content = new StringContent(Json, Encoding.UTF8, "application/json")
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
             };
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         GroupsClient repository = new(new GitLabApiConnection(httpClient));
 
-        using MemoryStream content = new("PNG-BYTES"u8.ToArray());
+        using MemoryStream content = new([.. "PNG-BYTES"u8]);
 
         GitLabGroupUploadedFile uploaded = await repository.UploadFileAsync(
             9970,
@@ -1250,7 +1250,7 @@ public sealed class GroupsEndpointTests
     {
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new ByteArrayContent("PNG-BYTES"u8.ToArray())
+            Content = new ByteArrayContent([.. "PNG-BYTES"u8])
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -1270,7 +1270,7 @@ public sealed class GroupsEndpointTests
     {
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new ByteArrayContent("PNG-BYTES"u8.ToArray())
+            Content = new ByteArrayContent([.. "PNG-BYTES"u8])
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -1395,7 +1395,7 @@ public sealed class GroupsEndpointTests
     [Fact]
     public async Task GetAuditEventAsync_BuildsTheGroupAndAuditEventRoute_AndDeserializesTheDetails()
     {
-        const string Json = """
+        const string json = """
                             {
                               "id": 5,
                               "author_id": 1,
@@ -1409,7 +1409,7 @@ public sealed class GroupsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

@@ -29,7 +29,7 @@ public interface IGitLabClient
     ///     GitLab GraphQL documents (<c>POST /api/graphql</c>). This is separate from REST v4 and is the
     ///     supported API surface for modern Work Items.
     /// </summary>
-    IGraphQLClient GraphQL { get; }
+    IGraphQlClient GraphQl { get; }
 
     /// <summary>
     ///     Pure local composition of REST and GraphQL DTOs already obtained by the caller. This area never initiates

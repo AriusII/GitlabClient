@@ -7,7 +7,7 @@ public sealed class ExperimentsEndpointTests
     [Fact]
     public async Task ListAsync_RequestsTheExperimentsRoute_AndDeserializesNestedShapes()
     {
-        const string Json = """
+        const string json = """
                             [
                               {
                                 "key": "code_quality_walkthrough",
@@ -28,14 +28,14 @@ public sealed class ExperimentsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
         GitLabApiConnection connection = new(httpClient);
         ExperimentsClient repository = new(connection);
 
-        List<GitLabExperiment> experiments = new();
+        List<GitLabExperiment> experiments = [];
         await foreach (GitLabExperiment experiment in repository.ListAsync(TestContext.Current.CancellationToken))
         {
             experiments.Add(experiment);
@@ -56,7 +56,7 @@ public sealed class ExperimentsEndpointTests
     [Fact]
     public async Task GetAssignmentAsync_RequestsTheAssignmentsRoute_WithoutAQueryString_WhenContextIsOmitted()
     {
-        const string Json = """
+        const string json = """
                             {
                               "experiment": "lightweight_trial_registration_redesign",
                               "variant": "candidate",
@@ -67,7 +67,7 @@ public sealed class ExperimentsEndpointTests
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -89,11 +89,11 @@ public sealed class ExperimentsEndpointTests
     [Fact]
     public async Task GetAssignmentAsync_ProjectsTheContextDictionary_AsBracketedQueryParameters()
     {
-        const string Json = """{ "experiment": "e", "variant": "control", "context_key": "k", "cached": false }""";
+        const string json = """{ "experiment": "e", "variant": "control", "context_key": "k", "cached": false }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -110,11 +110,11 @@ public sealed class ExperimentsEndpointTests
     [Fact]
     public async Task GetAssignmentAsync_EscapesASpecialCharacterInAContextKey()
     {
-        const string Json = """{ "experiment": "e", "variant": "control", "context_key": "k", "cached": false }""";
+        const string json = """{ "experiment": "e", "variant": "control", "context_key": "k", "cached": false }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -133,11 +133,11 @@ public sealed class ExperimentsEndpointTests
     [Fact]
     public async Task GetAssignmentAsync_EscapesASlashBearingExperimentName()
     {
-        const string Json = """{ "experiment": "e", "variant": "control", "context_key": "k", "cached": false }""";
+        const string json = """{ "experiment": "e", "variant": "control", "context_key": "k", "cached": false }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };
@@ -223,11 +223,11 @@ public sealed class ExperimentsEndpointTests
     [Fact]
     public async Task GetAssignmentAsync_OnNotFoundResponse_ThrowsGitLabNotFoundException()
     {
-        const string Json = """{ "message": "404 Not found" }""";
+        const string json = """{ "message": "404 Not found" }""";
 
         using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.NotFound)
         {
-            Content = new StringContent(Json, Encoding.UTF8, "application/json")
+            Content = new StringContent(json, Encoding.UTF8, "application/json")
         });
 
         using HttpClient httpClient = new(handler) { BaseAddress = BaseAddress };

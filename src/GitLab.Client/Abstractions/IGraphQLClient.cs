@@ -6,7 +6,7 @@ namespace GitLab.Client.Abstractions;
 /// <remarks>
 ///     GraphQL is distinct from the versioned REST v4 API: it has its own versionless schema and uses a
 ///     document to select the response shape. Supply source-generated metadata for the exact closed
-///     <see cref="GitLabGraphQLResponse{TData}" /> consumed by the document; this keeps the escape hatch
+///     <see cref="GitLabGraphQlResponse{TData}" /> consumed by the document; this keeps the escape hatch
 ///     Native-AOT and trimming safe without reflection-based JSON serialization.
 ///     <para>
 ///         GraphQL subscriptions are intentionally out of scope for this HTTP client. GitLab delivers
@@ -20,13 +20,13 @@ namespace GitLab.Client.Abstractions;
 ///         normal typed transport exceptions.
 ///     </para>
 /// </remarks>
-public interface IGraphQLClient
+public interface IGraphQlClient
 {
     /// <summary>
     ///     Typed GraphQL operations for GitLab Work Items. These operations retain the GraphQL response envelope so
     ///     callers can inspect both partial data and GraphQL errors.
     /// </summary>
-    IGraphQLWorkItemsClient WorkItems { get; }
+    IGraphQlWorkItemsClient WorkItems { get; }
 
     /// <summary>
     ///     Creates and executes one typed GraphQL query or mutation document with source-generated variables and
@@ -43,11 +43,11 @@ public interface IGraphQLClient
     /// <param name="operationName">Optional operation name for multi-operation documents.</param>
     /// <param name="cancellationToken">Cancels the HTTP operation.</param>
     /// <returns>The GraphQL response envelope, including any partial data and top-level errors.</returns>
-    Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TVariables, TData>(
+    Task<GitLabGraphQlResponse<TData>> ExecuteAsync<TVariables, TData>(
         string query,
         TVariables variables,
         JsonTypeInfo<TVariables> variablesTypeInfo,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
         string? operationName = null,
         CancellationToken cancellationToken = default);
 
@@ -62,9 +62,9 @@ public interface IGraphQLClient
     /// <param name="operationName">Optional operation name for multi-operation documents.</param>
     /// <param name="cancellationToken">Cancels the HTTP operation.</param>
     /// <returns>The GraphQL response envelope, including any partial data and top-level errors.</returns>
-    Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TData>(
+    Task<GitLabGraphQlResponse<TData>> ExecuteAsync<TData>(
         string query,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
         string? operationName = null,
         CancellationToken cancellationToken = default);
 
@@ -76,9 +76,9 @@ public interface IGraphQLClient
     /// </param>
     /// <param name="cancellationToken">Cancels the HTTP operation.</param>
     /// <returns>The GraphQL response envelope, including any partial data and top-level errors.</returns>
-    Task<GitLabGraphQLResponse<TData>> ExecuteAsync<TData>(
-        GitLabGraphQLRequest request,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+    Task<GitLabGraphQlResponse<TData>> ExecuteAsync<TData>(
+        GitLabGraphQlRequest request,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
         CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -99,16 +99,16 @@ public interface IGraphQLClient
     ///     client-side parallelism and is best suited to documents with the same selected <typeparamref name="TData" />
     ///     shape.
     /// </remarks>
-    Task<GitLabGraphQLResponse<TData>[]> ExecuteBatchAsync<TData>(
-        IReadOnlyList<GitLabGraphQLRequest> requests,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>[]> responseTypeInfo,
+    Task<GitLabGraphQlResponse<TData>[]> ExecuteBatchAsync<TData>(
+        IReadOnlyList<GitLabGraphQlRequest> requests,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>[]> responseTypeInfo,
         CancellationToken cancellationToken = default);
 
     /// <summary>Executes one GraphQL multipart upload using the GraphQL multipart request specification.</summary>
-    Task<GitLabGraphQLResponse<TData>> ExecuteMultipartAsync<TData>(
-        GitLabGraphQLRequest request,
+    Task<GitLabGraphQlResponse<TData>> ExecuteMultipartAsync<TData>(
+        GitLabGraphQlRequest request,
         GitLabFileUpload file,
         IReadOnlyList<string> variablePaths,
-        JsonTypeInfo<GitLabGraphQLResponse<TData>> responseTypeInfo,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
         CancellationToken cancellationToken = default);
 }
