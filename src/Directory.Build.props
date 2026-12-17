@@ -4,7 +4,7 @@
 
   <PropertyGroup>
 
-    <GitLabClientDistributionVersion Condition="'$(GitLabClientDistributionVersion)' == ''">2.0.0</GitLabClientDistributionVersion>
+    <GitLabClientDistributionVersion Condition="'$(GitLabClientDistributionVersion)' == ''">19.6.4.0</GitLabClientDistributionVersion>
     <Version Condition="'$(Version)' == ''">$(GitLabClientDistributionVersion)</Version>
 
     <IsPackable>false</IsPackable>
