@@ -305,6 +305,40 @@ internal sealed class DuoWorkflowsClient(IGitLabApiConnection connection) : IDuo
             cancellationToken);
     }
 
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    public Task<GitLabDuoWorkflowFlowCallbackHook> RegisterFlowCallbackAsync(
+        RegisterDuoWorkflowFlowCallbackRequest request, CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("The flow-callback route is not part of the pinned GitLab 19.6 contract.");
+    }
+
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    public IAsyncEnumerable<GitLabDuoWorkflowFlowCallbackHook> ListFlowCallbacksAsync(
+        DuoWorkflowFlowCallbackListOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("The flow-callback route is not part of the pinned GitLab 19.6 contract.");
+    }
+
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    public Task<GitLabDuoWorkflowFlowCallbackHook> GetFlowCallbackAsync(long flowCallbackId,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("The flow-callback route is not part of the pinned GitLab 19.6 contract.");
+    }
+
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    public Task DeleteFlowCallbackAsync(long flowCallbackId, CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("The flow-callback route is not part of the pinned GitLab 19.6 contract.");
+    }
+
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    public Task SubmitRiskClassificationResultsAsync(SubmitDuoWorkflowRiskClassificationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("The risk-classification route is not part of the pinned GitLab 19.6 contract.");
+    }
+
     private static GitLabRouteBuilder Route()
     {
         return GitLabRouteBuilder.Create("ai").Literal("duo_workflows");

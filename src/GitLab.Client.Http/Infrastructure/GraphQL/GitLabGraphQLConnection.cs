@@ -98,8 +98,10 @@ internal sealed class GitLabGraphQlConnection : IGitLabGraphQlConnection
 
     private static bool TrySetMultipartVariableToNull(JsonObject operations, string variablePath)
     {
-        string[] segments = variablePath.Split('.', StringSplitOptions.RemoveEmptyEntries);
-        if (segments.Length < 2 || !string.Equals(segments[0], "variables", StringComparison.Ordinal))
+        string[] segments = variablePath.Split('.');
+        if (segments.Length < 2 ||
+            segments.Any(string.IsNullOrEmpty) ||
+            !string.Equals(segments[0], "variables", StringComparison.Ordinal))
         {
             return false;
         }

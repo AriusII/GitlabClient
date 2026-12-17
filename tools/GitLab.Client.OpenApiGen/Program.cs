@@ -61,6 +61,16 @@ internal static class Program
             throw new JsonException(
                 $"GraphQL semantic inventory '{command.GraphQlInventoryPath}' has schema version {inventory.SchemaVersion}; expected {GraphQlInventorySchemaVersion}.");
         }
+        if (!string.Equals(inventory.GitLabTag, provenance.GitLabTag, StringComparison.Ordinal))
+        {
+            throw new JsonException(
+                $"GraphQL semantic inventory '{command.GraphQlInventoryPath}' is for GitLab tag '{inventory.GitLabTag}', but pinned provenance is '{provenance.GitLabTag}'.");
+        }
+        if (!string.Equals(inventory.GitLabCommit, provenance.GitLabCommit, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new JsonException(
+                $"GraphQL semantic inventory '{command.GraphQlInventoryPath}' is for GitLab commit '{inventory.GitLabCommit}', but pinned provenance is '{provenance.GitLabCommit}'.");
+        }
 
         string contractsRoot = Path.GetDirectoryName(command.ProvenancePath)
                                ?? throw new ArgumentException(

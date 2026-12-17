@@ -23,6 +23,6 @@ public sealed record CreateBoardListRequest
     /// <summary>Creates an assignee list (GitLab Premium).</summary>
     public long? AssigneeId { get; init; }
 
-    /// <summary>Creates a status list (GitLab Ultimate).</summary>
+    /// <summary>Creates a status list (GitLab Premium and Ultimate).</summary>
     public long? StatusId { get; init; }
 }

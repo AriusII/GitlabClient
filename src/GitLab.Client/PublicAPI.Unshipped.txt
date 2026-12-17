@@ -900,40 +900,40 @@ GitLab.Client.DependencyInjection.GitLabClientServiceCollectionExtensions.extens
 GitLab.Client.DependencyInjection.GitLabClientServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddGitLabClient(string! accessToken) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
 GitLab.Client.DependencyInjection.GitLabClientServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddGitLabClient(System.Action<GitLab.Client.Configuration.GitLabClientOptions!>! configureOptions) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
 GitLab.Client.DependencyInjection.GitLabClientServiceCollectionExtensions.extension(Microsoft.Extensions.DependencyInjection.IServiceCollection!).AddGitLabClient(System.Uri! baseAddress, string! accessToken) -> Microsoft.Extensions.DependencyInjection.IHttpClientBuilder!
-GitLab.Client.Models.CreateBoardListRequest.StatusId.get -> long?
-GitLab.Client.Models.CreateBoardListRequest.StatusId.init -> void
+GitLab.Client.Models.Requests.CreateBoardListRequest.StatusId.get -> long?
+GitLab.Client.Models.Requests.CreateBoardListRequest.StatusId.init -> void
 GitLab.Client.Models.GitLabBoardList.StatusId.get -> long?
 GitLab.Client.Models.GitLabBoardList.StatusId.init -> void
 GitLab.Client.Models.GitLabMetadata.Plan.get -> string?
 GitLab.Client.Models.GitLabMetadata.Plan.init -> void
-GitLab.Client.Models.ProjectSearchListOptions.AuthorUsername.get -> string?
-GitLab.Client.Models.ProjectSearchListOptions.AuthorUsername.init -> void
-GitLab.Client.Models.ProjectSearchListOptions.LabelName.get -> string?
-GitLab.Client.Models.ProjectSearchListOptions.LabelName.init -> void
-GitLab.Client.Models.ProjectSearchListOptions.NotLabelName.get -> string?
-GitLab.Client.Models.ProjectSearchListOptions.NotLabelName.init -> void
-GitLab.Client.Models.ProjectSearchListOptions.OrderBy.get -> string?
-GitLab.Client.Models.ProjectSearchListOptions.OrderBy.init -> void
-GitLab.Client.Models.ProjectSearchListOptions.Sort.get -> string?
-GitLab.Client.Models.ProjectSearchListOptions.Sort.init -> void
-GitLab.Client.Models.ProjectSearchListOptions.SourceBranch.get -> string?
-GitLab.Client.Models.ProjectSearchListOptions.SourceBranch.init -> void
-GitLab.Client.Models.ProjectSearchListOptions.TargetBranch.get -> string?
-GitLab.Client.Models.ProjectSearchListOptions.TargetBranch.init -> void
-GitLab.Client.Models.SearchListOptions.AuthorUsername.get -> string?
-GitLab.Client.Models.SearchListOptions.AuthorUsername.init -> void
-GitLab.Client.Models.SearchListOptions.LabelName.get -> string?
-GitLab.Client.Models.SearchListOptions.LabelName.init -> void
-GitLab.Client.Models.SearchListOptions.NotLabelName.get -> string?
-GitLab.Client.Models.SearchListOptions.NotLabelName.init -> void
-GitLab.Client.Models.SearchListOptions.OrderBy.get -> string?
-GitLab.Client.Models.SearchListOptions.OrderBy.init -> void
-GitLab.Client.Models.SearchListOptions.Sort.get -> string?
-GitLab.Client.Models.SearchListOptions.Sort.init -> void
-GitLab.Client.Models.SearchListOptions.SourceBranch.get -> string?
-GitLab.Client.Models.SearchListOptions.SourceBranch.init -> void
-GitLab.Client.Models.SearchListOptions.TargetBranch.get -> string?
-GitLab.Client.Models.SearchListOptions.TargetBranch.init -> void
+GitLab.Client.Query.ProjectSearchListOptions.AuthorUsername.get -> string?
+GitLab.Client.Query.ProjectSearchListOptions.AuthorUsername.init -> void
+GitLab.Client.Query.ProjectSearchListOptions.LabelName.get -> string?
+GitLab.Client.Query.ProjectSearchListOptions.LabelName.init -> void
+GitLab.Client.Query.ProjectSearchListOptions.NotLabelName.get -> string?
+GitLab.Client.Query.ProjectSearchListOptions.NotLabelName.init -> void
+GitLab.Client.Query.ProjectSearchListOptions.OrderBy.get -> string?
+GitLab.Client.Query.ProjectSearchListOptions.OrderBy.init -> void
+GitLab.Client.Query.ProjectSearchListOptions.Sort.get -> string?
+GitLab.Client.Query.ProjectSearchListOptions.Sort.init -> void
+GitLab.Client.Query.ProjectSearchListOptions.SourceBranch.get -> string?
+GitLab.Client.Query.ProjectSearchListOptions.SourceBranch.init -> void
+GitLab.Client.Query.ProjectSearchListOptions.TargetBranch.get -> string?
+GitLab.Client.Query.ProjectSearchListOptions.TargetBranch.init -> void
+GitLab.Client.Query.SearchListOptions.AuthorUsername.get -> string?
+GitLab.Client.Query.SearchListOptions.AuthorUsername.init -> void
+GitLab.Client.Query.SearchListOptions.LabelName.get -> string?
+GitLab.Client.Query.SearchListOptions.LabelName.init -> void
+GitLab.Client.Query.SearchListOptions.NotLabelName.get -> string?
+GitLab.Client.Query.SearchListOptions.NotLabelName.init -> void
+GitLab.Client.Query.SearchListOptions.OrderBy.get -> string?
+GitLab.Client.Query.SearchListOptions.OrderBy.init -> void
+GitLab.Client.Query.SearchListOptions.Sort.get -> string?
+GitLab.Client.Query.SearchListOptions.Sort.init -> void
+GitLab.Client.Query.SearchListOptions.SourceBranch.get -> string?
+GitLab.Client.Query.SearchListOptions.SourceBranch.init -> void
+GitLab.Client.Query.SearchListOptions.TargetBranch.get -> string?
+GitLab.Client.Query.SearchListOptions.TargetBranch.init -> void
 GitLab.Client.Abstractions.ISidekiqClient.GetConcurrencyLimitAsync(string! workerClass, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabSidekiqConcurrencyLimit!>!
 GitLab.Client.Abstractions.ISidekiqClient.UpdateConcurrencyLimitAsync(string! workerClass, GitLab.Client.Models.Requests.UpdateSidekiqConcurrencyLimitRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabSidekiqConcurrencyLimit!>!
 GitLab.Client.Abstractions.ISidekiqClient.DeleteConcurrencyLimitAsync(string! workerClass, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabSidekiqConcurrencyLimit!>!
@@ -945,6 +945,14 @@ GitLab.Client.Abstractions.IOrganizationsClient.AddUserAsync(long organizationId
 GitLab.Client.Abstractions.IOrganizationsClient.UpdateUserAsync(long organizationId, long userId, GitLab.Client.Models.Requests.UpdateOrganizationUserRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabOrganizationUser!>!
 GitLab.Client.Abstractions.IOrganizationsClient.RemoveUserAsync(long organizationId, long userId, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 GitLab.Client.Abstractions.IOrganizationsClient.ListUsersAsync(long organizationId, GitLab.Client.Query.OrganizationUserListOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Collections.Generic.IAsyncEnumerable<GitLab.Client.Models.GitLabOrganizationUser!>!
+GitLab.Client.Models.GitLabApplicationSettings.ProjectRepositoriesBlameLimit.get -> string?
+GitLab.Client.Models.GitLabApplicationSettings.ProjectRepositoriesBlameLimit.init -> void
+GitLab.Client.Models.GitLabApplicationSettings.ProjectRepositoriesBlameUnauthenticatedLimit.get -> string?
+GitLab.Client.Models.GitLabApplicationSettings.ProjectRepositoriesBlameUnauthenticatedLimit.init -> void
+GitLab.Client.Models.Requests.UpdateApplicationSettingsRequest.ProjectRepositoriesBlameLimit.get -> string?
+GitLab.Client.Models.Requests.UpdateApplicationSettingsRequest.ProjectRepositoriesBlameLimit.init -> void
+GitLab.Client.Models.Requests.UpdateApplicationSettingsRequest.ProjectRepositoriesBlameUnauthenticatedLimit.get -> string?
+GitLab.Client.Models.Requests.UpdateApplicationSettingsRequest.ProjectRepositoriesBlameUnauthenticatedLimit.init -> void
 GitLab.Client.Abstractions.IMergeRequestsClient.CancelAutoMergeAsync(GitLab.Client.Domain.ProjectId projectId, long mergeRequestIid, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.Responses.GitLabMergeRequest!>!
 GitLab.Client.Abstractions.IMergeRequestsClient.SetSuggestedReviewersAsync(GitLab.Client.Domain.ProjectId projectId, long mergeRequestIid, GitLab.Client.Models.Requests.SetSuggestedReviewersRequest! request, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<GitLab.Client.Models.GitLabAiSuggestedReviewer!>!>!
 GitLab.Client.Abstractions.IJobsClient.GetRuntimeEnvironmentKeyAsync(long jobId, GitLab.Client.Query.JobRuntimeEnvironmentKeyOptions? options = null, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<GitLab.Client.Models.GitLabRuntimeEnvironmentKey!>!

@@ -142,19 +142,99 @@ internal sealed class GraphQlClient : IGraphQlClient
 
     private static bool IsSubscriptionDocument(string query)
     {
-        ReadOnlySpan<char> remaining = query.AsSpan().TrimStart();
+        bool inBlockString = false;
+        bool inLineComment = false;
+        bool inQuotedString = false;
 
-        while (!remaining.IsEmpty && remaining[0] == '#')
+        for (int index = 0; index < query.Length; index++)
         {
-            int newlineIndex = remaining.IndexOfAny('\r', '\n');
-            if (newlineIndex < 0)
+            char current = query[index];
+
+            if (inLineComment)
             {
-                return false;
+                if (current is '\r' or '\n')
+                {
+                    inLineComment = false;
+                }
+
+                continue;
             }
 
-            remaining = remaining[(newlineIndex + 1)..].TrimStart();
+            if (inQuotedString)
+            {
+                if (current == '\\')
+                {
+                    index++;
+                }
+                else if (current == '"')
+                {
+                    if (index + 2 < query.Length && query[index + 1] == '"' && query[index + 2] == '"')
+                    {
+                        inBlockString = false;
+                        index += 2;
+                    }
+                    else
+                    {
+                        inQuotedString = false;
+                    }
+                }
+
+                continue;
+            }
+
+            if (inBlockString)
+            {
+                if (current == '"' && index + 2 < query.Length && query[index + 1] == '"' &&
+                    query[index + 2] == '"')
+                {
+                    inBlockString = false;
+                    index += 2;
+                }
+
+                continue;
+            }
+
+            if (current == '#')
+            {
+                inLineComment = true;
+                continue;
+            }
+
+            if (current == '"')
+            {
+                if (index + 2 < query.Length && query[index + 1] == '"' && query[index + 2] == '"')
+                {
+                    inBlockString = true;
+                    index += 2;
+                }
+                else
+                {
+                    inQuotedString = true;
+                }
+
+                continue;
+            }
+
+            if (MatchesSubscriptionKeyword(query, index))
+            {
+                return true;
+            }
         }
 
-        return remaining.StartsWith(SubscriptionOperationPrefix.AsSpan(), StringComparison.Ordinal);
+        return false;
+    }
+
+    private static bool MatchesSubscriptionKeyword(string query, int index)
+    {
+        if (!query.AsSpan(index).StartsWith(SubscriptionOperationPrefix.AsSpan(), StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        bool startsAtBoundary = index == 0 || !char.IsLetterOrDigit(query[index - 1]) && query[index - 1] != '_';
+        int end = index + SubscriptionOperationPrefix.Length;
+        bool endsAtBoundary = end == query.Length ||
+                              !char.IsLetterOrDigit(query[end]) && query[end] != '_';
+        return startsAtBoundary && endsAtBoundary;
     }
 }

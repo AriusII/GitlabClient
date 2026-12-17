@@ -13,6 +13,11 @@ namespace GitLab.Client.Abstractions;
 /// </summary>
 public interface IPackagesPyPiClient
 {
+    /// <summary>Forwards a package file from an upstream PyPI registry.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    Task<GitLabRedirectResponse> ForwardPackageFileAsync(ProjectId projectId, string packageName,
+        string upstreamPath, CancellationToken cancellationToken = default);
+
     /// <summary>
     ///     Downloads a package file from a group-level PyPI registry. <paramref name="sha256" /> and
     ///     <paramref name="fileIdentifier" /> come from the Simple-index page's file links.

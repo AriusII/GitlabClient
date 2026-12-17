@@ -21,4 +21,17 @@ internal sealed class InternalClient(IGitLabApiConnection connection) : IInterna
             GitLabJsonContext.Default.JsonElement,
             cancellationToken);
     }
+
+    [Obsolete("GitLab 19.6 may not support Swagger documentation; use the pinned OpenAPI contract tooling instead.")]
+    public Task<JsonElement> GetSwaggerDocumentationAsync(CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("The Swagger documentation route is not part of the pinned GitLab 19.6 contract.");
+    }
+
+    [Obsolete("GitLab 19.6 may not support Swagger documentation; use the pinned OpenAPI contract tooling instead.")]
+    public Task<JsonElement> GetSwaggerDocumentationAsync(string name, string? locale = null,
+        CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("The Swagger documentation route is not part of the pinned GitLab 19.6 contract.");
+    }
 }

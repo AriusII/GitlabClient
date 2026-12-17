@@ -217,4 +217,28 @@ public interface IDuoWorkflowsClient
     /// <summary>Uploads an image attached to an experimental Duo workflow session.</summary>
     Task UploadSessionFileAsync(string workflowId, GitLabFileUpload file,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Registers a Duo workflow flow callback.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    Task<GitLabDuoWorkflowFlowCallbackHook> RegisterFlowCallbackAsync(
+        RegisterDuoWorkflowFlowCallbackRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>Lists Duo workflow flow callbacks.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    IAsyncEnumerable<GitLabDuoWorkflowFlowCallbackHook> ListFlowCallbacksAsync(
+        DuoWorkflowFlowCallbackListOptions? options = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets a Duo workflow flow callback.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    Task<GitLabDuoWorkflowFlowCallbackHook> GetFlowCallbackAsync(long flowCallbackId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Deletes a Duo workflow flow callback.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    Task DeleteFlowCallbackAsync(long flowCallbackId, CancellationToken cancellationToken = default);
+
+    /// <summary>Submits Duo workflow risk classification results.</summary>
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    Task SubmitRiskClassificationResultsAsync(SubmitDuoWorkflowRiskClassificationRequest request,
+        CancellationToken cancellationToken = default);
 }

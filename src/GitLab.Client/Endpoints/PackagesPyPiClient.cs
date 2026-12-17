@@ -134,4 +134,11 @@ internal sealed class PackagesPyPiClient(IGitLabApiConnection connection) : IPac
 
         return formFields;
     }
+
+    [Obsolete("This compatibility route is not present in the GitLab 19.6 pinned contract.")]
+    public Task<GitLabRedirectResponse> ForwardPackageFileAsync(ProjectId projectId, string packageName,
+        string upstreamPath, CancellationToken cancellationToken = default)
+    {
+        throw new NotSupportedException("The PyPI forward-package route is not part of the pinned GitLab 19.6 contract.");
+    }
 }

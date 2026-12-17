@@ -9,13 +9,17 @@ internal sealed class GraphQlWorkItemsClient(IGraphQlClient graphQlClient) : IGr
         CancellationToken cancellationToken = default)
     {
         GitLabWorkItemTypesQueryVariables variables = new(namespacePath, first, after);
-
-        return ExecuteWorkItemAsync(
+        return ExecuteNamespaceFallbackAsync(
+            GraphQlWorkItemsDocuments.GetWorkItemTypesDocument.Replace(
+                "namespace: group(fullPath: $fullPath)",
+                "namespace: project(fullPath: $fullPath)",
+                StringComparison.Ordinal),
             GraphQlWorkItemsDocuments.GetWorkItemTypesDocument,
             variables,
             GitLabGraphQLJsonContext.Default.GitLabWorkItemTypesQueryVariables,
             GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemTypesQueryData,
             "GetWorkItemTypes",
+            data => data.Namespace,
             cancellationToken);
     }
 
@@ -28,12 +32,17 @@ internal sealed class GraphQlWorkItemsClient(IGraphQlClient graphQlClient) : IGr
         GitLabWorkItemTypesQueryVariables
             variables = new(namespacePath, page.First, page.After, page.Last, page.Before);
 
-        return ExecuteWorkItemAsync(
+        return ExecuteNamespaceFallbackAsync(
+            GraphQlWorkItemsDocuments.GetWorkItemTypesDocument.Replace(
+                "namespace: group(fullPath: $fullPath)",
+                "namespace: project(fullPath: $fullPath)",
+                StringComparison.Ordinal),
             GraphQlWorkItemsDocuments.GetWorkItemTypesDocument,
             variables,
             GitLabGraphQLJsonContext.Default.GitLabWorkItemTypesQueryVariables,
             GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemTypesQueryData,
             "GetWorkItemTypes",
+            data => data.Namespace,
             cancellationToken);
     }
 
@@ -73,13 +82,18 @@ internal sealed class GraphQlWorkItemsClient(IGraphQlClient graphQlClient) : IGr
         CancellationToken cancellationToken = default)
     {
         GitLabWorkItemByLocatorQueryVariables variables = new(locator);
-
-        return ExecuteWorkItemAsync(
-            GraphQlWorkItemsDocuments.GetWorkItemsQueryDocument(widgetProfile),
+        string groupDocument = GraphQlWorkItemsDocuments.GetWorkItemsQueryDocument(widgetProfile);
+        return ExecuteNamespaceFallbackAsync(
+            groupDocument.Replace(
+                "namespace: group(fullPath: $fullPath)",
+                "namespace: project(fullPath: $fullPath)",
+                StringComparison.Ordinal),
+            groupDocument,
             variables,
             GitLabGraphQLJsonContext.Default.GitLabWorkItemByLocatorQueryVariables,
             GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemByLocatorQueryData,
             "GetWorkItemByLocator",
+            data => data.Namespace,
             cancellationToken);
     }
 
@@ -101,12 +115,18 @@ internal sealed class GraphQlWorkItemsClient(IGraphQlClient graphQlClient) : IGr
     {
         GitLabWorkItemsQueryVariables variables = new(namespacePath, first, after);
 
-        return ExecuteWorkItemAsync(
-            GraphQlWorkItemsDocuments.GetWorkItemsQueryDocument(widgetProfile),
+        string groupDocument = GraphQlWorkItemsDocuments.GetWorkItemsQueryDocument(widgetProfile);
+        return ExecuteNamespaceFallbackAsync(
+            groupDocument.Replace(
+                "namespace: group(fullPath: $fullPath)",
+                "namespace: project(fullPath: $fullPath)",
+                StringComparison.Ordinal),
+            groupDocument,
             variables,
             GitLabGraphQLJsonContext.Default.GitLabWorkItemsQueryVariables,
             GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemsQueryData,
             "ListWorkItems",
+            data => data.Namespace,
             cancellationToken);
     }
 
@@ -127,12 +147,18 @@ internal sealed class GraphQlWorkItemsClient(IGraphQlClient graphQlClient) : IGr
         ArgumentNullException.ThrowIfNull(page);
         GitLabWorkItemsQueryVariables variables = new(namespacePath, page.First, page.After, page.Last, page.Before);
 
-        return ExecuteWorkItemAsync(
-            GraphQlWorkItemsDocuments.GetWorkItemsQueryDocument(widgetProfile),
+        string groupDocument = GraphQlWorkItemsDocuments.GetWorkItemsQueryDocument(widgetProfile);
+        return ExecuteNamespaceFallbackAsync(
+            groupDocument.Replace(
+                "namespace: group(fullPath: $fullPath)",
+                "namespace: project(fullPath: $fullPath)",
+                StringComparison.Ordinal),
+            groupDocument,
             variables,
             GitLabGraphQLJsonContext.Default.GitLabWorkItemsQueryVariables,
             GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemsQueryData,
             "ListWorkItems",
+            data => data.Namespace,
             cancellationToken);
     }
 
@@ -179,6 +205,37 @@ internal sealed class GraphQlWorkItemsClient(IGraphQlClient graphQlClient) : IGr
             GitLabGraphQLJsonContext.Default.GitLabGraphQlResponseGitLabWorkItemDeleteMutationData,
             "DeleteWorkItem",
             cancellationToken);
+    }
+
+    private async Task<GitLabGraphQlResponse<TData>> ExecuteNamespaceFallbackAsync<TVariables, TData>(
+        string projectDocument,
+        string groupDocument,
+        TVariables variables,
+        JsonTypeInfo<TVariables> variablesTypeInfo,
+        JsonTypeInfo<GitLabGraphQlResponse<TData>> responseTypeInfo,
+        string operationName,
+        Func<TData, GitLabWorkItemNamespace?> namespaceSelector,
+        CancellationToken cancellationToken)
+    {
+        GitLabGraphQlResponse<TData> projectResponse = await graphQlClient.ExecuteAsync(
+            projectDocument,
+            variables,
+            variablesTypeInfo,
+            responseTypeInfo,
+            operationName,
+            cancellationToken).ConfigureAwait(false);
+        if (projectResponse.Data is { } projectData && namespaceSelector(projectData) is not null)
+        {
+            return projectResponse;
+        }
+
+        return await graphQlClient.ExecuteAsync(
+            groupDocument,
+            variables,
+            variablesTypeInfo,
+            responseTypeInfo,
+            operationName,
+            cancellationToken).ConfigureAwait(false);
     }
 
     private Task<GitLabGraphQlResponse<TData>> ExecuteWorkItemAsync<TVariables, TData>(

@@ -12,7 +12,7 @@ public sealed class GitLabRouteBuilderTests
     private static readonly Uri BaseAddress = new("https://gitlab.example/api/v4/");
 
     private static readonly FieldInfo CachedPathField = typeof(GitLabRouteBuilder).GetField(
-        "t_cachedPath", BindingFlags.Static | BindingFlags.NonPublic)!;
+        "s_tCachedPath", BindingFlags.Static | BindingFlags.NonPublic)!;
 
     private static readonly string[] LabelsWithSpaceAndComma = ["bug", "needs review", "a,b"];
 

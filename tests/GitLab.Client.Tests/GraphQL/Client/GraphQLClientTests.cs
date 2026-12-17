@@ -160,6 +160,24 @@ public sealed class GraphQlClientTests
     }
 
     [Fact]
+    public async Task ExecuteAsync_MultiOperationDocumentContainingSubscription_IsRejectedBeforeSending()
+    {
+        using StubHttpMessageHandler handler = new(_ =>
+            throw new InvalidOperationException("Subscription requests must not reach HTTP."));
+        using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
+        GraphQlClient client = CreateClient(httpClient);
+
+        await Assert.ThrowsAsync<NotSupportedException>(() =>
+            client.ExecuteAsync(
+                "# leading comment\nquery ReadWorkItems { workItems { id } }\nsubscription WorkItemUpdates { workItemUpdated { id } }",
+                ResponseTypeInfo,
+                operationName: "ReadWorkItems",
+                cancellationToken: TestContext.Current.CancellationToken));
+
+        Assert.Null(handler.LastRequest);
+    }
+
+    [Fact]
     public async Task ExecuteAsync_WithHttp401_UsesAuthenticationException()
     {
         using StubHttpMessageHandler handler = new(_ => JsonResponse(HttpStatusCode.Unauthorized,
@@ -267,6 +285,25 @@ public sealed class GraphQlClientTests
         Assert.Equal("variables.file",
             mapDocument.RootElement.GetProperty("0")[0].GetString());
         Assert.Equal("Uploaded", response.Data?.Project?.Name);
+    }
+
+    [Fact]
+    public async Task ExecuteMultipartAsync_RejectsEmptyVariablePathSegmentsBeforeSending()
+    {
+        using StubHttpMessageHandler handler = new(_ =>
+            throw new InvalidOperationException("Malformed multipart requests must not reach HTTP."));
+        using HttpClient httpClient = new(handler) { BaseAddress = RestBaseAddress };
+        GraphQlClient client = CreateClient(httpClient);
+        using MemoryStream upload = new(Encoding.UTF8.GetBytes("work item"));
+
+        await Assert.ThrowsAsync<ArgumentException>(() => client.ExecuteMultipartAsync(
+            CreateUploadRequest(),
+            new GitLabFileUpload { Content = upload, FileName = "work-items.csv", ContentType = "text/csv" },
+            ["variables..file"],
+            ResponseTypeInfo,
+            TestContext.Current.CancellationToken));
+
+        Assert.Null(handler.LastRequest);
     }
 
     [Fact]
