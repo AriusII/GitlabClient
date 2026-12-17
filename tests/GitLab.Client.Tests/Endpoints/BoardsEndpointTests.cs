@@ -90,7 +90,14 @@ public sealed class BoardsEndpointTests
                                        "lists": [
                                          {
                                            "id": 546,
-                                           "status_id": 88,
+                                           "status": {
+                                             "id": 88,
+                                             "name": "In progress",
+                                             "category": "in_progress",
+                                             "color": "#428BCA",
+                                             "icon_name": "status-running",
+                                             "position": 3
+                                           },
                                            "position": 1,
                                            "max_issue_count": 0,
                                            "max_issue_weight": 0,
@@ -142,7 +149,14 @@ public sealed class BoardsEndpointTests
     private const string BoardListJson = """
                                          {
                                            "id": 546,
-                                           "status_id": 88,
+                                           "status": {
+                                             "id": 88,
+                                             "name": "In progress",
+                                             "category": "in_progress",
+                                             "color": "#428BCA",
+                                             "icon_name": "status-running",
+                                             "position": 3
+                                           },
                                            "position": 1,
                                            "max_issue_count": 5,
                                            "max_issue_weight": 20,
@@ -249,7 +263,13 @@ public sealed class BoardsEndpointTests
 
         GitLabBoardList labelList = board.Lists[0];
         Assert.Equal(546, labelList.Id);
-        Assert.Equal(88, labelList.StatusId);
+        Assert.Equal(88, labelList.Status?.Id);
+        Assert.Equal("In progress", labelList.Status?.Name);
+        Assert.Equal("in_progress", labelList.Status?.Category);
+        Assert.Equal("#428BCA", labelList.Status?.Color);
+        Assert.Equal("status-running", labelList.Status?.IconName);
+        Assert.Equal(3, labelList.Status?.Position);
+        Assert.Null(labelList.StatusId);
         Assert.Equal(1, labelList.Position);
         Assert.Equal("all_metrics", labelList.LimitMetric);
         Assert.Equal(0, labelList.MaxIssueCount);
@@ -472,6 +492,9 @@ public sealed class BoardsEndpointTests
 
         GitLabBoardList list = Assert.Single(lists);
         Assert.Equal(546, list.Id);
+        Assert.Equal(88, list.Status?.Id);
+        Assert.Equal("in_progress", list.Status?.Category);
+        Assert.Null(list.StatusId);
         Assert.Equal(1, list.Position);
         Assert.Equal(5, list.MaxIssueCount);
         Assert.Equal(20, list.MaxIssueWeight);
@@ -520,8 +543,38 @@ public sealed class BoardsEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/projects/12/boards/1/lists/546",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal(546, list.Id);
-        Assert.Equal(88, list.StatusId);
+        Assert.Equal(88, list.Status?.Id);
+        Assert.Equal("in_progress", list.Status?.Category);
+        Assert.Null(list.StatusId);
         Assert.Equal("Testing", list.Label?.Name);
+    }
+
+    [Fact]
+    public async Task GetListForProjectAsync_LegacyStatusIdPayload_StillDeserializes()
+    {
+        const string LegacyBoardListJson = """
+                                           {
+                                             "id": 546,
+                                             "status_id": 88,
+                                             "position": 1
+                                           }
+                                           """;
+
+        using StubHttpMessageHandler handler = new(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(LegacyBoardListJson, Encoding.UTF8, "application/json")
+        });
+
+        using HttpClient httpClient = CreateHttpClient(handler);
+        GitLabApiConnection connection = new(httpClient);
+        BoardsClient repository = new(connection);
+
+        GitLabBoardList list =
+            await repository.GetListForProjectAsync(12, 1, 546, TestContext.Current.CancellationToken);
+
+        Assert.Equal(546, list.Id);
+        Assert.Equal(88, list.StatusId);
+        Assert.Null(list.Status);
     }
 
     [Fact]
@@ -880,7 +933,9 @@ public sealed class BoardsEndpointTests
 
         GitLabBoardList list = Assert.Single(lists);
         Assert.Equal(546, list.Id);
-        Assert.Equal(88, list.StatusId);
+        Assert.Equal(88, list.Status?.Id);
+        Assert.Equal("in_progress", list.Status?.Category);
+        Assert.Null(list.StatusId);
         Assert.Equal(1, list.Position);
         Assert.Equal("Testing", list.Label?.Name);
         Assert.Equal("issue_count", list.LimitMetric);
@@ -905,6 +960,9 @@ public sealed class BoardsEndpointTests
         Assert.Equal("https://gitlab.example/api/v4/groups/5/boards/1/lists/546",
             handler.LastRequest?.RequestUri?.AbsoluteUri);
         Assert.Equal(546, list.Id);
+        Assert.Equal(88, list.Status?.Id);
+        Assert.Equal("in_progress", list.Status?.Category);
+        Assert.Null(list.StatusId);
     }
 
     [Fact]

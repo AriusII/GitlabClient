@@ -143,6 +143,7 @@ namespace GitLab.Client.Serialization;
 [JsonSerializable(typeof(GitLabBoard[]))]
 [JsonSerializable(typeof(GitLabBoardList))]
 [JsonSerializable(typeof(GitLabBoardList[]))]
+[JsonSerializable(typeof(GitLabWorkItemStatus))]
 [JsonSerializable(typeof(GitLabBasicLabel))]
 [JsonSerializable(typeof(CreateBoardRequest))]
 [JsonSerializable(typeof(UpdateBoardRequest))]
